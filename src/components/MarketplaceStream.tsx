@@ -13,6 +13,7 @@ export type MarketplaceListing = {
   condition: string | null
   listing_type: string
   created_at: string
+  contact_phone_number?: string | null
   category: { name: string } | null
   location: {
     province: string
@@ -32,6 +33,8 @@ type IconName =
   | "globe"
   | "users"
   | "cart"
+  | "copy"
+  | "check"
 
 function Icon({
   name,
@@ -76,6 +79,10 @@ function Icon({
       return <svg {...common}><circle cx="9" cy="8" r="3" /><path d="M3 20a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M18 20a5 5 0 0 0-3-4.6" /></svg>
     case "cart":
       return <svg {...common}><circle cx="9" cy="21" r="1" /><circle cx="20" cy="21" r="1" /><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" /></svg>
+    case "copy":
+      return <svg {...common}><rect x="9" y="9" width="13" height="13" rx="2" ry="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
+    case "check":
+      return <svg {...common}><path d="M20 6 9 17l-5-5" /></svg>
     default:
       return null
   }
@@ -172,6 +179,9 @@ export default function MarketplaceStream({
   const navigate = useNavigate()
   const scrollRef = useRef<HTMLDivElement>(null)
   const [isHovered, setIsHovered] = useState(false)
+  // Which card currently shows the desktop phone popover (id)
+  const [openPhoneId, setOpenPhoneId] = useState<string | null>(null)
+  const [copiedId, setCopiedId] = useState<string | null>(null)
 
   const filteredListings = useMemo(() => {
     const query = search.toLowerCase().trim()
@@ -208,6 +218,30 @@ export default function MarketplaceStream({
     if (scrollRef.current) scrollRef.current.scrollBy({ left: 300, behavior: "smooth" })
   }
 
+  /* ── CALL LOGIC (same behavior as ListingDetails) ── */
+  const handleCallClick = (listing: MarketplaceListing) => {
+    const phone = listing.contact_phone_number?.trim()
+    if (!phone) return
+
+    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+      navigator.userAgent
+    )
+    if (isMobile) {
+      window.location.href = `tel:${phone.replace(/\s+/g, "")}`
+    } else {
+      // desktop → toggle inline popover for this card
+      setOpenPhoneId((prev) => (prev === listing.id ? null : listing.id))
+    }
+  }
+
+  const copyPhoneNumber = (listing: MarketplaceListing) => {
+    const phone = listing.contact_phone_number?.trim()
+    if (!phone) return
+    navigator.clipboard.writeText(phone)
+    setCopiedId(listing.id)
+    setTimeout(() => setCopiedId(null), 2000)
+  }
+
   return (
     /* ── DEEP VISIBLE GRAY BACKGROUND (Professional Studio Look) ── */
     <div className="relative w-full overflow-hidden bg-[#e2e8f0] py-16 transition-colors duration-300 dark:bg-[#070d14] sm:py-24">
@@ -239,10 +273,10 @@ export default function MarketplaceStream({
             
             <h2 className="group/title text-3xl font-black tracking-tight text-slate-900 dark:text-white sm:text-5xl drop-shadow-sm cursor-default">
               <span className="inline-block transition-transform duration-500 group-hover/title:-translate-y-1">
-                Ibyashyizwe
+                Bishya
               </span>{" "}
               <span className="inline-block bg-clip-text text-transparent bg-gradient-to-r from-slate-900 to-slate-500 dark:from-white dark:to-slate-400 transition-all duration-500 group-hover/title:-translate-y-1 group-hover/title:from-[#2563eb] group-hover/title:to-[#82c4e0] dark:group-hover/title:from-[#82c4e0] dark:group-hover/title:to-white">
-                vuba
+                Ubu
               </span>
             </h2>
 
@@ -291,11 +325,16 @@ export default function MarketplaceStream({
           >
             {filteredListings.map((listing) => {
               const image = images[listing.id]
+              const hasValidPhone = Boolean(
+                listing.contact_phone_number &&
+                listing.contact_phone_number.trim().length > 0
+              )
+              const showPhonePopover = openPhoneId === listing.id && hasValidPhone
 
               return (
                 <div 
                   key={listing.id} 
-                  className="group relative flex w-[240px] shrink-0 snap-start flex-col overflow-hidden rounded-[1.25rem] border border-slate-200 bg-white p-3.5 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-xl dark:border-white/10 dark:bg-[#132433] dark:shadow-black/50"
+                  className="group relative flex w-[240px] shrink-0 snap-start flex-col overflow-hidden rounded-[1.25rem] border border-slate-200 bg-gradient-to-b from-white to-slate-50/80 p-3.5 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:border-[#FF5D00]/30 hover:shadow-xl dark:border-white/10 dark:from-[#132433] dark:to-[#0f1e2b] dark:shadow-black/50"
                 >
                   <div className="relative mb-3 aspect-square w-full overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-800">
                     {image ? (
@@ -311,7 +350,8 @@ export default function MarketplaceStream({
                     {listing.title}
                   </h3>
 
-                  <p className="mb-2 text-lg font-black text-slate-900 dark:text-white">
+                  {/* ── PRICE (ORANGE) ── */}
+                  <p className="mb-2 text-lg font-black text-[#FF5D00]">
                     {formatPrice(listing)}
                   </p>
 
@@ -320,19 +360,46 @@ export default function MarketplaceStream({
                     <span className="truncate max-w-[150px]">{formatLocation(listing)}</span>
                   </div>
 
+                  {/* ── DESKTOP PHONE POPOVER (same logic as ListingDetails) ── */}
+                  {showPhonePopover && (
+                    <div className="mb-2 flex items-center justify-between gap-1.5 rounded-lg border border-emerald-500/25 bg-emerald-500/10 p-2">
+                      <a
+                        href={`tel:${listing.contact_phone_number?.replace(/\s+/g, "")}`}
+                        className="truncate text-[11px] font-black text-emerald-700 hover:underline dark:text-emerald-300"
+                      >
+                        {listing.contact_phone_number}
+                      </a>
+                      <button
+                        onClick={() => copyPhoneNumber(listing)}
+                        className="flex shrink-0 items-center gap-1 rounded-md bg-white px-2 py-1 text-[9px] font-black text-emerald-600 shadow-sm transition hover:bg-emerald-50 dark:bg-white/10 dark:text-emerald-300"
+                      >
+                        {copiedId === listing.id ? (
+                          <><Icon name="check" size={10} />Byakopewe</>
+                        ) : (
+                          <><Icon name="copy" size={10} />Kopi</>
+                        )}
+                      </button>
+                    </div>
+                  )}
+
                   <div className="mt-auto flex items-center justify-end gap-2 border-t border-slate-100 pt-3 dark:border-white/10">
+                    {/* ── REBA (view) — orange with arrow-right ── */}
                     <button 
                       onClick={() => navigate(`/listing/${listing.id}`)}
-                      className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-600 transition-colors hover:bg-slate-200 dark:bg-white/10 dark:text-white dark:hover:bg-white/20"
+                      className="group/reba flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#FF5D00] px-3 text-xs font-black text-white shadow-sm transition-all hover:bg-[#e05200] hover:scale-[1.02] active:scale-95"
                     >
-                      <Icon name="cart" size={16} />
+                      Reba
+                      <Icon
+                        name="arrow-right"
+                        size={14}
+                        className="transition-transform duration-300 group-hover/reba:translate-x-0.5"
+                      />
                     </button>
+                    {/* ── CALL — same logic as ListingDetails ── */}
                     <button 
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        alert("Hamagara nyir'igicuruzwa")
-                      }}
-                      className="flex h-9 w-11 items-center justify-center rounded-lg bg-emerald-500 text-white shadow-sm transition-all hover:bg-emerald-600 hover:scale-105 active:scale-95 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+                      onClick={() => handleCallClick(listing)}
+                      disabled={!hasValidPhone}
+                      className="flex h-9 w-11 items-center justify-center rounded-lg bg-emerald-500 text-white shadow-sm transition-all hover:bg-emerald-600 hover:scale-105 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:scale-100 dark:bg-emerald-600 dark:hover:bg-emerald-500"
                     >
                       <Icon name="phone" size={16} />
                     </button>

@@ -9,8 +9,10 @@ import { supabase } from "../services/supabase"
 import SellCTA from "../components/SellCTA"
 import HomeFooter from "../components/HomeFooter"
 import MarketplaceStream from "../components/MarketplaceStream"
+
 type Listing = {
   id: string
+  seller_id: string | null
   title: string
   description: string | null
   price: number | null
@@ -18,6 +20,7 @@ type Listing = {
   condition: string | null
   listing_type: string
   created_at: string
+  contact_phone_number: string | null   // 👈 resolved phone
   category: { name: string } | null
   location: {
     province: string
@@ -240,10 +243,12 @@ export default function Home() {
     try {
       setLoading(true)
 
+      /* ── 1. Fetch listings (now includes seller_id + contact_phone_number) ── */
       const { data: listingData, error: listingError } = await supabase
         .from("listings")
         .select(`
           id,
+          seller_id,
           title,
           description,
           price,
@@ -251,6 +256,7 @@ export default function Home() {
           condition,
           listing_type,
           created_at,
+          contact_phone_number,
           category:categories(name),
           location:locations(province, district, sector)
         `)
@@ -260,15 +266,63 @@ export default function Home() {
 
       if (listingError) throw listingError
 
-      const loadedListings: Listing[] = (listingData || []).map((listing: any) => ({
+      const rawListings: Listing[] = (listingData || []).map((listing: any) => ({
         ...listing,
         category: Array.isArray(listing.category) ? listing.category[0] ?? null : listing.category ?? null,
         location: Array.isArray(listing.location) ? listing.location[0] ?? null : listing.location ?? null,
+        contact_phone_number: listing.contact_phone_number?.trim() || null,
       }))
 
-      const imageMap: Record<string, string> = {}
+      /* ── 2. Resolve phone for any listing missing its own ── */
+      const sellerIds = [
+        ...new Set(rawListings.map((l) => l.seller_id).filter(Boolean)),
+      ] as string[]
 
+      const profilePhoneBySeller = new Map<string, string>()
+      const priorPhoneBySeller = new Map<string, string>()
+
+      if (sellerIds.length > 0) {
+        // 2a. Seller profile phones
+        const { data: profileData } = await supabase
+          .from("profiles")
+          .select("id, phone")
+          .in("id", sellerIds)
+
+        ;(profileData || []).forEach((p: any) => {
+          const phone = p.phone?.trim()
+          if (phone && !profilePhoneBySeller.has(p.id)) {
+            profilePhoneBySeller.set(p.id, phone)
+          }
+        })
+
+        // 2b. Fallback: sellers' most recent listing that has a phone
+        const { data: priorData } = await supabase
+          .from("listings")
+          .select("seller_id, contact_phone_number, created_at")
+          .in("seller_id", sellerIds)
+          .not("contact_phone_number", "is", null)
+          .order("created_at", { ascending: false })
+
+        ;(priorData || []).forEach((row: any) => {
+          const phone = row.contact_phone_number?.trim()
+          if (phone && !priorPhoneBySeller.has(row.seller_id)) {
+            priorPhoneBySeller.set(row.seller_id, phone)
+          }
+        })
+      }
+
+      const loadedListings: Listing[] = rawListings.map((l) => ({
+        ...l,
+        contact_phone_number:
+          l.contact_phone_number ||
+          (l.seller_id ? profilePhoneBySeller.get(l.seller_id) ?? null : null) ||
+          (l.seller_id ? priorPhoneBySeller.get(l.seller_id) ?? null : null),
+      }))
+
+      /* ── 3. Images (unchanged) ── */
+      const imageMap: Record<string, string> = {}
       const listingIds = loadedListings.map((listing) => listing.id)
+
       if (listingIds.length > 0) {
         const { data: imageData, error: imageError } = await supabase
           .from("listing_images")
