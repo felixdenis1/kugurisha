@@ -542,7 +542,8 @@ export default function Home() {
     />
   </div>
 
-  <div className="relative mx-auto max-w-7xl px-4 pb-20 pt-6 sm:px-6 sm:pb-24 sm:pt-10 lg:pb-28 lg:pt-12">
+  {/* ═════════ REDUCED BOTTOM PADDING HERE ═════════ */}
+  <div className="relative mx-auto max-w-7xl px-4 pb-8 sm:px-6 sm:pb-12 lg:pb-16">
     {/* ═════════ MAIN HERO GRID ═════════ */}
     <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
       <div className="kug-reveal relative z-10">
