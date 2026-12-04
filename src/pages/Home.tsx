@@ -483,7 +483,7 @@ export default function Home() {
               Kugurisha
             </div>
             <p className="mt-3 text-[10px] font-black uppercase tracking-[0.3em] text-[#569ab5]">
-             Gurisha Icyufite
+             Gurisha Kodesha
             </p>
             <div className="mt-9 h-1.5 w-52 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
               <div
@@ -568,27 +568,30 @@ export default function Home() {
           >
             {showSellHeadline ? (
               <span className="block animate-[fadeSlideUp_0.55s_cubic-bezier(0.16,1,0.3,1)_forwards]">
-                Ibyo ufite,
+                Kodesha Inzu,
                 <br />
                 <span className="relative inline-block">
                   <span className="bg-[linear-gradient(110deg,#FF5D00_0%,#FF7A29_40%,#FFA066_65%,#FF5D00_100%)] bg-[size:200%_100%] bg-clip-text text-transparent [animation:kg-shimmer_6s_ease-in-out_infinite]">
-                    bigurishirize hano.
+                    Cyangwa Amazu .
                   </span>
                   <span className="absolute -bottom-1.5 left-0 h-[4px] w-28 rounded-full bg-gradient-to-r from-[#FF5D00] via-[#FF7A29] to-transparent opacity-90" />
                 </span>
               </span>
             ) : (
               <span className="block animate-[fadeSlideUp_0.55s_cubic-bezier(0.16,1,0.3,1)_forwards]">
-                Ibyo ushaka,
+                Gurisha Ibibanza,
                 <br />
                 <span className="relative inline-block">
                   <span className="bg-[linear-gradient(110deg,#39778f_0%,#569ab5_40%,#82bfd4_65%,#39778f_100%)] bg-[size:200%_100%] bg-clip-text text-transparent [animation:kg-shimmer_6s_ease-in-out_infinite]">
-                    ubisanga hano.
+                    Inzu Cyangwa Ibinyabiziga.
                   </span>
                   <span className="absolute -bottom-1.5 left-0 h-[4px] w-28 rounded-full bg-gradient-to-r from-[#39778f] via-[#569ab5] to-transparent opacity-90" />
                 </span>
               </span>
-            )}
+              
+              
+            )
+            }
           </h1>
         </div>
 

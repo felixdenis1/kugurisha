@@ -4,47 +4,55 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom"
 
 import { ThemeProvider } from "./components/ThemeProvider"
 import MainLayout from "./layouts/MainLayout"
+import AdminLayout from "./layouts/AdminLayout"
 
+// Public pages
 import Home from "./pages/Home"
 import AllListings from "./pages/AllListings"
 import Categories from "./pages/Categories"
 import About from "./pages/About"
 import HowItWorks from "./pages/HowItWorks"
 
+// Auth
 import Login from "./pages/Login"
 import Register from "./pages/Register"
 import ForgotPassword from "./pages/ForgotPassword"
 import ResetPassword from "./pages/ResetPassword"
+
+// User
 import Profile from "./pages/Profile"
-import CreateListing from "./pages/CreateListing"
-import AdminCategories from "./pages/AdminCategories"
 import SellerDashboard from "./pages/SellerDashboard"
-import EditListing from "./pages/EditListing"
-import ListingDetails from "./pages/ListingDetails"
 import Favorites from "./pages/Favorites"
 import Notifications from "./pages/Notifications"
+
+// Listings
+import CreateListing from "./pages/CreateListing"
+import EditListing from "./pages/EditListing"
+import ListingDetails from "./pages/ListingDetails"
+
+// Messages / AI
 import Messages from "./pages/Messages"
 import MessagesInbox from "./pages/MessagesInbox"
 import AISearch from "./pages/AISearch"
-import AdminLayout from "./layouts/AdminLayout"
+
+// Admin
 import AdminDashboard from "./pages/AdminDashboard"
 import AdminUsers from "./pages/AdminUsers"
 import AdminListings from "./pages/AdminListings"
+import AdminCategories from "./pages/AdminCategories"
 import AdminReports from "./pages/AdminReports"
 import AdminAnalytics from "./pages/AdminAnalytics"
 import AdminConversations from "./pages/AdminConversations"
-import SystemAnalyticsCard from "./components/SystemAnalyticsCard"
 import AdminActivityLog from "./pages/AdminActivityLog"
 import AdminNotifications from "./pages/AdminNotifications"
-import NotFound from "./pages/NotFound"
 
-
-
-/* Legal / help pages (new) */
+// Legal / help
 import Terms from "./pages/Terms"
 import Privacy from "./pages/Privacy"
 import Help from "./pages/Help"
 import Cookies from "./pages/Cookies"
+
+import NotFound from "./pages/NotFound"
 
 function App() {
   return (
@@ -58,13 +66,13 @@ function App() {
           {/* Dedicated All Listings page */}
           <Route path="/listings" element={<AllListings />} />
 
-          {/* Shared layout for the standalone information pages. */}
+          {/* Shared layout for standalone information pages. */}
           <Route element={<MainLayout />}>
             <Route path="/categories" element={<Categories />} />
             <Route path="/about" element={<About />} />
             <Route path="/how-it-works" element={<HowItWorks />} />
 
-            {/* Legal & help (new) */}
+            {/* Legal & help */}
             <Route path="/terms" element={<Terms />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/help" element={<Help />} />
@@ -94,22 +102,21 @@ function App() {
 
           {/* AI search */}
           <Route path="/ai-search" element={<AISearch />} />
-<Route path="/SystemAnalyticsCard" element={<SystemAnalyticsCard />} />
-          {/* Admin Routes */}
-  <Route path="/admin" element={<AdminLayout />}>
-    <Route index element={<AdminDashboard />} />
-    <Route path="users" element={<AdminUsers />} />
-    <Route path="listings" element={<AdminListings />} />
-    <Route path="categories" element={<AdminCategories />} />
-    <Route path="reports" element={<AdminReports />} />
-    <Route path="/admin/conversations" element={<AdminConversations />} />
-    <Route path="analytics" element={<AdminAnalytics />} />
-    <Route path="activity-log" element={<AdminActivityLog />} />
-    <Route path="notifications" element={<AdminNotifications />} />
-  </Route>
 
+          {/* Admin */}
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<AdminDashboard />} />
+            <Route path="users" element={<AdminUsers />} />
+            <Route path="listings" element={<AdminListings />} />
+            <Route path="categories" element={<AdminCategories />} />
+            <Route path="reports" element={<AdminReports />} />
+            <Route path="conversations" element={<AdminConversations />} />
+            <Route path="analytics" element={<AdminAnalytics />} />
+            <Route path="activity-log" element={<AdminActivityLog />} />
+            <Route path="notifications" element={<AdminNotifications />} />
+          </Route>
 
-          {/* Convenience aliases (optional) */}
+          {/* Convenience aliases */}
           <Route path="/faq" element={<Navigate to="/help" replace />} />
 
           {/* Not found */}
