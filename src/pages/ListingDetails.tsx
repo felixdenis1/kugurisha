@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react"
 import { Link, useNavigate, useParams } from "react-router-dom"
 import { supabase } from "../services/supabase"
+import ShareButtons from "../components/ShareButtons"
+import SimilarListings from "../components/SimilarListings"
 
 type Listing = {
   id: string
@@ -12,6 +14,12 @@ type Listing = {
   condition: string | null
   status: string
   listing_type: string
+  category_id: string | null
+  rental_category: string | null
+  property_type: string | null
+  bedrooms: number | null
+  bathrooms: number | null
+  furnished: boolean | null
   contact_phone: boolean
   contact_phone_number: string | null
   contact_chat: boolean
@@ -108,6 +116,21 @@ const Icon = {
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M3 3v18m0-13.5c0 0 3-1.5 6-1.5s6 1.5 6 1.5 3-1.5 6-1.5v9c-3 0-6 1.5-6 1.5s-3-1.5-6-1.5-6 1.5-6 1.5" />
     </svg>
   ),
+  Bed: ({ className = "w-4 h-4" }: IconProps) => (
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M3 10h18M3 14h18M3 18h18M5 10V7a2 2 0 012-2h10a2 2 0 012 2v3" />
+    </svg>
+  ),
+  Bath: ({ className = "w-4 h-4" }: IconProps) => (
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M3 12h18M5 12v5a3 3 0 003 3h8a3 3 0 003-3v-5M7 12V6a2 2 0 012-2h1a2 2 0 012 2" />
+    </svg>
+  ),
+  Sofa: ({ className = "w-4 h-4" }: IconProps) => (
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M4 12V8a3 3 0 013-3h10a3 3 0 013 3v4M4 12h16v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5zM7 19v2M17 19v2" />
+    </svg>
+  ),
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
@@ -116,7 +139,7 @@ const Icon = {
 function formatPrice(price: number | null, listingType: string) {
   if (listingType === "free") return "Ubuntu"
   if (price === null || price === undefined) return "Vugana n'ugurisha"
-  return `${new Intl.NumberFormat("en-US").format(price)} RWF`
+  return `${new Intl.NumberFormat("rw-RW").format(price)} RWF`
 }
 
 function conditionLabel(condition: string | null) {
@@ -173,7 +196,6 @@ function extractHighlights(description: string | null | undefined): string[] {
 
 /* ──────────────────────────────────────────────────────────────────────────
    TYPEWRITER + BLUR PANEL HEADLINE
-   Self-writes each phrase, pauses, erases, moves on.
    ────────────────────────────────────────────────────────────────────────── */
 function TypewriterHeadline({ highlights }: { highlights: string[] }) {
   const [index, setIndex] = useState(0)
@@ -184,13 +206,11 @@ function TypewriterHeadline({ highlights }: { highlights: string[] }) {
     if (highlights.length === 0) return
     const current = highlights[index]
 
-    // finished typing → pause, then erase
     if (!erasing && subIndex === current.length) {
       const t = setTimeout(() => setErasing(true), 1600)
       return () => clearTimeout(t)
     }
 
-    // finished erasing → next phrase
     if (erasing && subIndex === 0) {
       const t = setTimeout(() => {
         setErasing(false)
@@ -199,7 +219,6 @@ function TypewriterHeadline({ highlights }: { highlights: string[] }) {
       return () => clearTimeout(t)
     }
 
-    // typing / erasing tick
     const t = setTimeout(
       () => setSubIndex((s) => s + (erasing ? -1 : 1)),
       erasing ? 18 : 34
@@ -214,9 +233,7 @@ function TypewriterHeadline({ highlights }: { highlights: string[] }) {
 
   return (
     <div className="relative">
-      {/* Blurred glass panel with animated gradient ring */}
       <div className="relative overflow-hidden rounded-[1.5rem]">
-        {/* Animated conic border */}
         <div
           className="pointer-events-none absolute -inset-[1px] rounded-[1.5rem] opacity-70 blur-[1px]"
           style={{
@@ -225,7 +242,6 @@ function TypewriterHeadline({ highlights }: { highlights: string[] }) {
             animation: "ldRingSpin 8s linear infinite",
           }}
         />
-        {/* Glass body */}
         <div className="relative rounded-[1.5rem] border border-white/40 bg-white/60 px-5 py-5 shadow-[0_16px_40px_-24px_rgba(16,36,54,0.45)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.06] sm:px-6 sm:py-6">
           <div className="mb-2 flex items-center gap-2">
             <span className="relative flex h-6 w-6 items-center justify-center rounded-md bg-[#FF5D00]/15 text-[#FF5D00]">
@@ -248,7 +264,6 @@ function TypewriterHeadline({ highlights }: { highlights: string[] }) {
             />
           </p>
 
-          {/* Dots */}
           {highlights.length > 1 && (
             <div className="mt-3 flex items-center gap-1.5">
               {highlights.map((_, i) => (
@@ -318,6 +333,7 @@ export default function ListingDetails() {
         .from("listings")
         .select(`
           id, seller_id, title, description, price, currency, condition, status, listing_type,
+          category_id, rental_category, property_type, bedrooms, bathrooms, furnished,
           contact_phone, contact_phone_number, contact_chat, created_at,
           categories ( name ),
           locations ( province, district, sector, cell, village )
@@ -549,6 +565,8 @@ export default function ListingDetails() {
 
   const hasValidPhone = Boolean(listing.contact_phone_number && listing.contact_phone_number.trim().length > 0)
   const isOwner = currentUserId && currentUserId === listing.seller_id
+  const isHouseRental = listing.listing_type === "rent" && listing.rental_category === "inzu"
+  const showHouseSpecs = isHouseRental && (listing.bedrooms != null || listing.bathrooms != null || listing.furnished)
 
   return (
     <div className="relative min-h-screen overflow-x-clip bg-[#f7f9fc] text-[#102436] dark:bg-[#080f19] dark:text-slate-100">
@@ -586,9 +604,8 @@ export default function ListingDetails() {
         }
       `}</style>
 
-      {/* ── LINER-GRADIENT AMBIENT LIGHTING ── */}
+      {/* ── AMBIENT LIGHTING ── */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        {/* Radial glows */}
         <div
           className="absolute -top-40 -left-40 h-[520px] w-[520px] rounded-full blur-[120px]"
           style={{
@@ -613,8 +630,6 @@ export default function ListingDetails() {
             animation: "ldDriftA 26s ease-in-out infinite",
           }}
         />
-
-        {/* Linear beams */}
         <div
           className="absolute inset-x-0 top-10 h-[280px]"
           style={{
@@ -633,8 +648,6 @@ export default function ListingDetails() {
             animation: "ldBeam 18s ease-in-out infinite reverse",
           }}
         />
-
-        {/* Fine grid for texture */}
         <div className="absolute inset-0 opacity-[0.035] [background-image:linear-gradient(#102436_1px,transparent_1px),linear-gradient(90deg,#102436_1px,transparent_1px)] [background-size:44px_44px] dark:opacity-[0.025] dark:[background-image:linear-gradient(#82bfd4_1px,transparent_1px),linear-gradient(90deg,#82bfd4_1px,transparent_1px)]" />
       </div>
 
@@ -659,8 +672,7 @@ export default function ListingDetails() {
       </div>
 
       {/* ── MAIN CONTENT ── */}
-      <main className="relative z-10 mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-        {/* TITLE (left) + TYPEWRITER IN BLUR PANEL (top) */}
+      <main className="relative z-10 mx-auto max-w-6xl px-4 py-6 pb-24 sm:px-6 sm:py-8 sm:pb-8 lg:px-8">
         <div className="mb-6 flex flex-col gap-4 lg:mb-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-xl">
             {listing.categories && (
@@ -674,6 +686,15 @@ export default function ListingDetails() {
             <p className="mt-2 text-3xl font-black tracking-tight text-[#FF5D00] sm:text-4xl">
               {formatPrice(listing.price, listing.listing_type)}
             </p>
+
+            {/* 🆕 Share buttons under the price */}
+            <div className="mt-4 max-w-sm">
+              <ShareButtons
+                title={listing.title}
+                price={listing.price}
+                url={typeof window !== "undefined" ? window.location.href : undefined}
+              />
+            </div>
           </div>
 
           <div className="w-full max-w-xl lg:w-[46%]">
@@ -682,10 +703,9 @@ export default function ListingDetails() {
         </div>
 
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-8">
-        {/* LEFT: COMPACT GALLERY + DESCRIPTION */}
+          {/* LEFT: GALLERY + DESCRIPTION */}
           <div className="space-y-5">
             <div className="ld-lift ld-glow group overflow-hidden rounded-[1.4rem] border border-slate-200/70 bg-white shadow-sm dark:border-white/10 dark:bg-[#0e1a27]">
-              {/* Hero — smaller card, but image is fully visible (no cropping) */}
               <div className="relative aspect-[4/3] overflow-hidden bg-slate-100 p-2 dark:bg-slate-900/60 sm:aspect-[16/10]">
                 {selectedImage ? (
                   <div className="flex h-full w-full items-center justify-center">
@@ -702,7 +722,6 @@ export default function ListingDetails() {
                   </div>
                 )}
 
-                {/* Soft vignette (hover only) — never hides image content */}
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
 
                 {listing.categories && (
@@ -728,7 +747,6 @@ export default function ListingDetails() {
                 </button>
               </div>
 
-              {/* Thumbnails */}
               {images.length > 1 && (
                 <div className="flex gap-2 overflow-x-auto border-t border-slate-100 bg-slate-50/60 p-2.5 dark:border-white/10 dark:bg-white/[0.02]">
                   {images.map((image) => (
@@ -748,7 +766,6 @@ export default function ListingDetails() {
               )}
             </div>
 
-            {/* FULL DESCRIPTION */}
             <div className="ld-lift ld-glow overflow-hidden rounded-[1.4rem] border border-slate-200/70 bg-white/80 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#0e1a27]/70">
               <div className="border-b border-slate-100 px-5 py-3 dark:border-white/10">
                 <div className="flex items-center gap-2">
@@ -786,6 +803,30 @@ export default function ListingDetails() {
                     </p>
                   </div>
                 </div>
+
+                {/* 🏠 House rental specs */}
+                {showHouseSpecs && (
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {listing.bedrooms != null && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-extrabold text-slate-600 dark:bg-white/[0.06] dark:text-slate-300">
+                        <Icon.Bed className="w-3 h-3" />
+                        {listing.bedrooms} {Number(listing.bedrooms) === 1 ? "icyumba" : "ibyumba"}
+                      </span>
+                    )}
+                    {listing.bathrooms != null && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-extrabold text-slate-600 dark:bg-white/[0.06] dark:text-slate-300">
+                        <Icon.Bath className="w-3 h-3" />
+                        {listing.bathrooms} ubwiherero
+                      </span>
+                    )}
+                    {listing.furnished && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-1 text-[10px] font-extrabold text-emerald-600 ring-1 ring-emerald-500/20 dark:text-emerald-400">
+                        <Icon.Sofa className="w-3 h-3" />
+                        Ifite ibikoresho
+                      </span>
+                    )}
+                  </div>
+                )}
 
                 <div className="mt-3 flex items-start gap-2 rounded-xl bg-emerald-500/5 p-2.5 transition-colors hover:bg-emerald-500/10 dark:bg-emerald-500/[0.08] dark:hover:bg-emerald-500/[0.12]">
                   <Icon.Pin className="w-3.5 h-3.5 mt-0.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
@@ -882,7 +923,6 @@ export default function ListingDetails() {
               </div>
             </div>
 
-            {/* SAFETY CARD */}
             <div className="ld-lift rounded-[1.4rem] border border-amber-500/25 bg-amber-500/[0.06] p-4 shadow-sm backdrop-blur-md dark:border-amber-500/20 dark:bg-amber-500/[0.05]">
               <div className="flex items-center gap-2">
                 <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400">
@@ -905,7 +945,26 @@ export default function ListingDetails() {
             </div>
           </aside>
         </div>
+
+        {/* 🆕 Similar listings — auto-hides if none */}
+        <SimilarListings
+          current={{
+            id: listing.id,
+            category_id: listing.category_id,
+            listing_type: listing.listing_type,
+            rental_category: listing.rental_category,
+            price: listing.price,
+          }}
+          limit={3}
+        />
       </main>
+
+      {/* Mobile floating share bar */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/70 bg-white/95 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] pt-2.5 shadow-[0_-8px_30px_-10px_rgba(16,36,54,0.15)] backdrop-blur-2xl dark:border-white/10 dark:bg-[#080f19]/95 sm:hidden">
+        <div className="mx-auto max-w-md">
+          <ShareButtons title={listing.title} price={listing.price} />
+        </div>
+      </div>
     </div>
   )
 }

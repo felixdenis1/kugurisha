@@ -36,6 +36,8 @@ type IconName =
   | "moon"
   | "arrow"
   | "check"
+  | "home"
+  | "key"
 
 function Icon({
   name,
@@ -110,6 +112,20 @@ function Icon({
       </>
     ),
     check: <path d="M4.5 12.75l6 6 9-13.5" />,
+    home: (
+      <>
+        <path d="m3 10 9-7 9 7" />
+        <path d="M5 9v11h14V9" />
+        <path d="M9 20v-6h6v6" />
+      </>
+    ),
+    key: (
+      <>
+        <circle cx="8" cy="15" r="4" />
+        <path d="m10.85 12.15 8.4-8.4" />
+        <path d="M18 5h4v4" />
+      </>
+    ),
   }
 
   return (
@@ -157,6 +173,12 @@ const primaryNav: NavParent[] = [
         icon: "store",
       },
       {
+        label: "Ibikodeshwa",
+        to: "/ibikodeshwa",
+        description: "Inzu, imodoka n'ibindi bikodeshwa",
+        icon: "key",
+      },
+      {
         label: "Ibyiciro",
         to: "/categories",
         description: "Shakisha ibicuruzwa ukurikije icyiciro",
@@ -194,6 +216,7 @@ const primaryNav: NavParent[] = [
 const accountLinks: { label: string; to: string; icon: IconName }[] = [
   { label: "Umwirondoro", to: "/profile", icon: "user" },
   { label: "Ibicuruzwa byanjye", to: "/dashboard", icon: "store" },
+  { label: "Ibikodeshwa byanjye", to: "/dashboard?tab=rentals", icon: "key" },
   { label: "Ibyakunzwe", to: "/favorites", icon: "heart" },
   { label: "Ubutumwa", to: "/messages", icon: "message" },
   { label: "Imenyesha", to: "/notifications", icon: "bell" },
@@ -211,6 +234,30 @@ type MiniNotification = {
   type: string
 }
 
+/* ✨ Two-tone cycling config: Gurisha = Brand Orange, Kodesha = Success Green */
+const SELL_STATES = [
+  {
+    key: "gurisha",
+    label: "Gurisha",
+    route: "/create-listing?type=sale",
+    // Brand Orange
+    gradient: "from-[#C45A1F] via-[#D97435] to-[#C45A1F]",
+    shadow: "shadow-[0_8px_20px_-6px_rgba(196,90,31,0.5)]",
+    hoverShadow: "hover:shadow-[0_12px_24px_-8px_rgba(217,116,53,0.6)]",
+    hoverBg: "hover:brightness-110",
+  },
+  {
+    key: "kodesha",
+    label: "Kodesha",
+    route: "/create-listing?type=rent",
+    // Emerald Green
+    gradient: "from-[#10B981] via-[#34D399] to-[#10B981]",
+    shadow: "shadow-[0_8px_20px_-6px_rgba(16,185,129,0.5)]",
+    hoverShadow: "hover:shadow-[0_12px_24px_-8px_rgba(52,211,153,0.6)]",
+    hoverBg: "hover:brightness-110",
+  },
+] as const
+
 export default function Header({
   searchValue,
   onSearchChange,
@@ -223,7 +270,7 @@ export default function Header({
   const [accountOpen, setAccountOpen] = useState(false)
   const [mobileAccountOpen, setMobileAccountOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
-  
+
   // NOTIFICATION DROPDOWN STATES
   const [notifOpen, setNotifOpen] = useState(false)
   const [miniNotifs, setMiniNotifs] = useState<MiniNotification[]>([])
@@ -233,15 +280,19 @@ export default function Header({
   const [loggingOut, setLoggingOut] = useState(false)
   const [openNav, setOpenNav] = useState<string | null>(null)
   const [mobileExpanded, setMobileExpanded] = useState<string | null>(null)
-  
+
   // Ambient Dynamic Color State
   const [glowIndex, setGlowIndex] = useState(0)
   const glowColors = [
-    "from-[#FF5D00]/20 to-purple-500/20",
-    "from-blue-500/20 to-emerald-500/20",
-    "from-emerald-500/20 to-[#FF5D00]/20",
-    "from-purple-500/20 to-blue-500/20",
+    "from-[#C45A1F]/20 to-purple-500/20",
+    "from-emerald-500/20 to-[#C45A1F]/20",
+    "from-emerald-500/20 to-[#C45A1F]/20",
+    "from-purple-500/20 to-emerald-500/20",
   ]
+
+  // 🆕 Auto-cycling CTA state
+  const [sellIndex, setSellIndex] = useState(0)
+  const sellState = SELL_STATES[sellIndex]
 
   const { theme, toggleTheme } = useTheme()
   const location = useLocation()
@@ -265,6 +316,14 @@ export default function Header({
     }, 4000)
     return () => clearInterval(timer)
   }, [glowColors.length])
+
+  // 🆕 Auto-cycle the Gurisha / Kodesha CTA every 4 seconds
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setSellIndex((prev) => (prev + 1) % SELL_STATES.length)
+    }, 4000)
+    return () => clearInterval(timer)
+  }, [])
 
   function closeMenus() {
     setMobileOpen(false)
@@ -426,7 +485,6 @@ export default function Header({
       if (active) setLoadingNotifs(true)
 
       try {
-        // Get Count
         const { count, error } = await supabase
           .from("notifications")
           .select("id", { count: "exact", head: true })
@@ -435,7 +493,6 @@ export default function Header({
 
         if (active && !error) setUnreadCount(count ?? 0)
 
-        // Get Latest 5 for Dropdown
         const { data, error: dataError } = await supabase
           .from("notifications")
           .select("id, title, body, is_read, created_at, type")
@@ -478,7 +535,6 @@ export default function Header({
     const unreadIds = miniNotifs.filter(n => !n.is_read).map(n => n.id)
     if (unreadIds.length === 0) return
 
-    // Optimistic UI update
     setMiniNotifs(curr => curr.map(n => ({ ...n, is_read: true })))
     setUnreadCount(0)
 
@@ -514,7 +570,7 @@ export default function Header({
       navigate("/", { replace: true })
     } catch (error) {
       console.error(error)
-      alert("Ntibyashobotse gusohoka. Ongera ugerageze.")
+      alert("Ntibyashobotse gusohoka. Ongera ugerageza.")
     } finally {
       setLoggingOut(false)
     }
@@ -533,9 +589,9 @@ export default function Header({
     >
       <header>
         <div className="mx-auto max-w-[1520px] px-2 sm:px-4 lg:px-6">
-          
+
           {/* PREMIUM GLASS BAR */}
-          <div 
+          <div
             className={`relative flex items-center justify-between gap-3 rounded-full px-4 sm:px-5 min-h-[76px] sm:min-h-[84px] transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
               scrolled
                 ? "bg-white/80 dark:bg-[#0a1017]/80 backdrop-blur-[40px] border border-slate-200/50 dark:border-white/10 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.1)] scale-[0.99]"
@@ -601,7 +657,7 @@ export default function Header({
                       <span className="text-[16px] font-extrabold tracking-[-0.01em]" style={{ fontFamily: '"Outfit", "Space Grotesk", sans-serif' }}>
                         {parent.label}
                       </span>
-                      <Icon name="chevron" size={14} strokeWidth={3} className={`transition-transform duration-300 opacity-60 ${isOpen ? "rotate-180 text-[#FF5D00]" : ""}`} />
+                      <Icon name="chevron" size={14} strokeWidth={3} className={`transition-transform duration-300 opacity-60 ${isOpen ? "rotate-180 text-[#C45A1F]" : ""}`} />
                     </button>
 
                     {isOpen && (
@@ -623,24 +679,24 @@ export default function Header({
                             onClick={closeMenus}
                             className={`group/item flex items-start gap-4 rounded-[20px] p-3.5 transition-all duration-300 ${
                               location.pathname.startsWith(child.to)
-                                ? "bg-[#FF5D00]/10 dark:bg-[#FF5D00]/15"
+                                ? "bg-[#C45A1F]/10 dark:bg-[#C45A1F]/15"
                                 : "hover:bg-slate-100/50 dark:hover:bg-white/5"
                             }`}
                           >
                             <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-all duration-500 group-hover/item:scale-110 group-hover/item:rotate-3 ${
                               child.highlight
-                                ? "bg-gradient-to-br from-[#FF5D00] to-[#FF8533] text-white shadow-lg shadow-[#FF5D00]/30"
+                                ? "bg-gradient-to-br from-[#C45A1F] to-[#A84A15] text-white shadow-lg shadow-[#C45A1F]/30"
                                 : "bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-slate-400"
                             }`}>
                               <Icon name={child.icon} size={20} strokeWidth={2.5} />
                             </span>
                             <span className="min-w-0 flex-1 pt-0.5">
                               <span className={`flex items-center gap-2 text-[15px] font-bold ${
-                                child.highlight ? "text-[#FF5D00]" : "text-slate-900 dark:text-white group-hover/item:text-[#FF5D00] dark:group-hover/item:text-[#FF5D00]"
+                                child.highlight ? "text-[#C45A1F]" : "text-slate-900 dark:text-white group-hover/item:text-[#C45A1F] dark:group-hover/item:text-[#C45A1F]"
                               }`}>
                                 {child.label}
                                 {child.badge && (
-                                  <span className="rounded-full bg-[#FF5D00] px-2 py-0.5 text-[10px] font-black uppercase tracking-widest text-white shadow-sm">
+                                  <span className="rounded-full bg-[#C45A1F] px-2 py-0.5 text-[10px] font-black uppercase tracking-widest text-white shadow-sm">
                                     {child.badge}
                                   </span>
                                 )}
@@ -660,7 +716,7 @@ export default function Header({
 
             {/* ACTIONS */}
             <div className="flex shrink-0 items-center gap-1 sm:gap-2 pr-1 sm:pr-2 relative z-10">
-              
+
               {/* SEARCH BUTTON */}
               <button
                 type="button"
@@ -686,7 +742,7 @@ export default function Header({
                 <Icon name={theme === "dark" ? "sun" : "moon"} size={22} strokeWidth={2.5} />
               </button>
 
-              {/* ═════════ NOTIFICATIONS DROPDOWN ═════════ */}
+              {/* NOTIFICATIONS DROPDOWN */}
               {userId && (
                 <div ref={notifRef} className="relative hidden sm:block">
                   <button
@@ -704,23 +760,20 @@ export default function Header({
                   >
                     <Icon name="bell" size={22} strokeWidth={2.5} />
                     {unreadCount > 0 && (
-                      <span className="absolute right-2 top-2 flex min-h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#FF5D00] px-1 text-[10px] font-black text-white ring-2 ring-white dark:ring-[#0a1017] shadow-lg animate-pulse">
+                      <span className="absolute right-2 top-2 flex min-h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#C45A1F] px-1 text-[10px] font-black text-white ring-2 ring-white dark:ring-[#0a1017] shadow-lg animate-pulse">
                         {unreadCount > 99 ? "99+" : unreadCount}
                       </span>
                     )}
                   </button>
 
-                  {/* THE NOTIFICATION PANEL */}
                   {notifOpen && (
                     <div className="absolute right-0 top-[calc(100%+16px)] w-[360px] overflow-hidden rounded-[24px] border border-slate-200/60 bg-white/95 shadow-[0_40px_80px_-20px_rgba(0,0,0,0.2)] backdrop-blur-[50px] dark:border-white/10 dark:bg-[#0a1017]/95 animate-in fade-in slide-in-from-top-4 duration-300 z-[9999]">
-                      
-                      {/* Panel Header */}
                       <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-white/5">
                         <h3 className="text-[11px] font-black uppercase tracking-widest text-slate-400">Imenyesha</h3>
                         {unreadCount > 0 && (
-                          <button 
+                          <button
                             onClick={markMiniNotifsAsRead}
-                            className="text-[10px] font-bold text-[#FF5D00] hover:underline flex items-center gap-1"
+                            className="text-[10px] font-bold text-[#C45A1F] hover:underline flex items-center gap-1"
                           >
                             <Icon name="check" size={12} strokeWidth={3} />
                             Soma zose
@@ -728,11 +781,10 @@ export default function Header({
                         )}
                       </div>
 
-                      {/* Panel Body */}
                       <div className="max-h-[360px] overflow-y-auto">
                         {loadingNotifs ? (
                            <div className="flex flex-col items-center justify-center py-10">
-                             <span className="h-6 w-6 animate-spin rounded-full border-2 border-[#FF5D00]/30 border-t-[#FF5D00]" />
+                             <span className="h-6 w-6 animate-spin rounded-full border-2 border-[#C45A1F]/30 border-t-[#C45A1F]" />
                            </div>
                         ) : miniNotifs.length === 0 ? (
                           <div className="px-6 py-10 text-center">
@@ -754,11 +806,11 @@ export default function Header({
                                   navigate("/notifications")
                                 }}
                                 className={`flex w-full items-start gap-3 border-b border-slate-50 p-4 text-left transition-colors last:border-0 hover:bg-slate-50 dark:border-white/5 dark:hover:bg-white/[0.03] ${
-                                  !notif.is_read ? "bg-orange-50/30 dark:bg-[#FF5D00]/5" : ""
+                                  !notif.is_read ? "bg-[#FDF1E9]/50 dark:bg-[#C45A1F]/5" : ""
                                 }`}
                               >
                                 <div className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
-                                  notif.type === "new_message" ? "bg-blue-100 text-blue-600" 
+                                  notif.type === "new_message" ? "bg-[#C45A1F]/10 text-[#C45A1F]"
                                   : notif.type.includes("listing") ? "bg-amber-100 text-amber-600"
                                   : "bg-slate-100 text-slate-500"
                                 }`}>
@@ -776,7 +828,7 @@ export default function Header({
                                   </p>
                                 </div>
                                 {!notif.is_read && (
-                                  <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#FF5D00]" />
+                                  <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#C45A1F]" />
                                 )}
                               </button>
                             ))}
@@ -784,7 +836,6 @@ export default function Header({
                         )}
                       </div>
 
-                      {/* Panel Footer */}
                       <button
                         onClick={() => {
                           closeMenus()
@@ -817,11 +868,11 @@ export default function Header({
                         setOpenNav(null)
                       }}
                     >
-                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#102436] dark:bg-white text-white dark:text-[#102436] shadow-sm">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#10B981] text-white shadow-sm">
                         <Icon name="user" size={16} strokeWidth={2.5} />
                       </span>
                       {unreadCount > 0 && (
-                        <span className="absolute right-1.5 top-1.5 flex min-h-[16px] min-w-[16px] items-center justify-center rounded-full bg-[#FF5D00] px-1 text-[9px] font-black text-white ring-2 ring-white dark:ring-[#0a1017]">
+                        <span className="absolute right-1.5 top-1.5 flex min-h-[16px] min-w-[16px] items-center justify-center rounded-full bg-[#C45A1F] px-1 text-[9px] font-black text-white ring-2 ring-white dark:ring-[#0a1017]">
                           {unreadCount > 99 ? "99+" : unreadCount}
                         </span>
                       )}
@@ -838,7 +889,7 @@ export default function Header({
                               onClick={closeMenus}
                               className="group/menu flex items-center gap-3 rounded-xl px-3 py-3 text-[14px] font-bold text-slate-700 dark:text-slate-200 transition-all duration-200 hover:bg-slate-100 dark:hover:bg-white/5"
                             >
-                              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100/80 dark:bg-white/5 text-slate-500 transition-all duration-200 group-hover/menu:bg-[#FF5D00]/10 group-hover/menu:text-[#FF5D00]">
+                              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100/80 dark:bg-white/5 text-slate-500 transition-all duration-200 group-hover/menu:bg-[#C45A1F]/10 group-hover/menu:text-[#C45A1F]">
                                 <Icon name={item.icon} size={16} strokeWidth={2.2} />
                               </span>
                               {item.label}
@@ -883,13 +934,13 @@ export default function Header({
                         setOpenNav(null)
                       }}
                     >
-                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#102436] dark:bg-white text-white dark:text-[#102436] shadow-sm transition-transform duration-300 group-hover:scale-105">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#10B981] text-white shadow-sm transition-transform duration-300 group-hover:scale-105">
                         <Icon name="user" size={16} strokeWidth={2.5} />
                       </span>
                       <span className="hidden text-[14px] font-bold tracking-tight text-slate-700 dark:text-slate-200 lg:inline">
                         Konti
                       </span>
-                      <Icon name="chevron" size={14} strokeWidth={3} className={`text-slate-400 transition-transform duration-300 ${accountOpen ? "rotate-180 text-[#FF5D00]" : ""}`} />
+                      <Icon name="chevron" size={14} strokeWidth={3} className={`text-slate-400 transition-transform duration-300 ${accountOpen ? "rotate-180 text-[#C45A1F]" : ""}`} />
                     </button>
 
                     {accountOpen && (
@@ -906,12 +957,12 @@ export default function Header({
                               onClick={closeMenus}
                               className="group/menu flex items-center gap-3 rounded-xl px-3 py-3 text-[14px] font-bold text-slate-700 dark:text-slate-200 transition-all duration-200 hover:bg-slate-100 dark:hover:bg-white/5"
                             >
-                              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100/80 dark:bg-white/5 text-slate-500 transition-all duration-200 group-hover/menu:bg-[#FF5D00]/10 group-hover/menu:text-[#FF5D00]">
+                              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100/80 dark:bg-white/5 text-slate-500 transition-all duration-200 group-hover/menu:bg-[#C45A1F]/10 group-hover/menu:text-[#C45A1F]">
                                 <Icon name={item.icon} size={16} strokeWidth={2.2} />
                               </span>
                               {item.label}
                               {item.to === "/notifications" && unreadCount > 0 && (
-                                <span className="ml-auto rounded-full bg-[#FF5D00] px-2.5 py-0.5 text-[10px] font-black text-white">
+                                <span className="ml-auto rounded-full bg-[#C45A1F] px-2.5 py-0.5 text-[10px] font-black text-white">
                                   {unreadCount}
                                 </span>
                               )}
@@ -944,17 +995,35 @@ export default function Header({
                 </Link>
               )}
 
-              {/* SELL CTA */}
+              {/* 🆕 AUTO-CYCLING SELL CTA — "Gurisha" ↔ "Kodesha" */}
               <Link
-                to="/create-listing"
+                to={sellState.route}
                 onClick={closeMenus}
-                className="group relative hidden h-11 sm:h-12 items-center gap-2 overflow-hidden rounded-full bg-[#102436] px-6 text-[15px] font-black tracking-tight text-white shadow-[0_8px_20px_-6px_rgba(15,23,42,0.4)] transition-all duration-300 hover:bg-[#FF5D00] hover:scale-[1.02] hover:shadow-[0_12px_24px_-8px_rgba(255,93,0,0.5)] active:scale-95 sm:flex dark:bg-white dark:text-[#102436] dark:hover:bg-[#FF5D00] dark:hover:text-white"
+                aria-label={`Ohereza itangazo: ${sellState.label}`}
+                className={`group relative hidden h-11 sm:h-12 items-center gap-2 overflow-hidden rounded-full bg-gradient-to-r ${sellState.gradient} px-6 text-[15px] font-black tracking-tight text-white ${sellState.shadow} ${sellState.hoverShadow} ${sellState.hoverBg} transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.02] active:scale-95 sm:flex`}
               >
-                <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-full dark:via-black/10" />
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/20 transition-transform duration-500 group-hover:rotate-90 dark:bg-black/10">
-                  <Icon name="plus" size={13} strokeWidth={3} />
+                {/* Shine sweep */}
+                <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-full" />
+
+                {/* Icon — rotates between + and key to hint at the two modes */}
+                <span className="relative flex h-5 w-5 items-center justify-center rounded-full bg-white/25 transition-transform duration-500 group-hover:rotate-90">
+                  <span className={`transition-all duration-500 ${sellState.key === "kodesha" ? "rotate-0 opacity-100" : "absolute rotate-90 opacity-0"}`}>
+                    <Icon name="key" size={12} strokeWidth={2.8} />
+                  </span>
+                  <span className={`transition-all duration-500 ${sellState.key === "gurisha" ? "rotate-0 opacity-100" : "absolute -rotate-90 opacity-0"}`}>
+                    <Icon name="plus" size={13} strokeWidth={3} />
+                  </span>
                 </span>
-                <span className="whitespace-nowrap relative z-10">Gurisha</span>
+
+                {/* Label with cross-fade */}
+                <span className="relative z-10 whitespace-nowrap">
+                  <span className={`inline-block transition-all duration-500 ${sellState.key === "gurisha" ? "translate-y-0 opacity-100" : "absolute translate-y-2 opacity-0"}`}>
+                    Gurisha
+                  </span>
+                  <span className={`inline-block transition-all duration-500 ${sellState.key === "kodesha" ? "translate-y-0 opacity-100" : "absolute -translate-y-2 opacity-0"}`}>
+                    Kodesha
+                  </span>
+                </span>
               </Link>
 
               {/* MOBILE MENU TOGGLE */}
@@ -980,7 +1049,7 @@ export default function Header({
             <div className="absolute left-0 right-0 top-full mt-4 flex justify-center px-4 animate-in slide-in-from-top-4 duration-300 z-[150]">
               <form
                 onSubmit={submitSearch}
-                className="flex w-full max-w-3xl items-center gap-3 rounded-full border border-slate-200/50 bg-white/90 dark:bg-[#0a1017]/90 px-6 py-2 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.1)] backdrop-blur-[40px] transition-all duration-300 focus-within:border-[#FF5D00] focus-within:shadow-[0_20px_40px_-15px_rgba(255,93,0,0.2)] dark:border-white/10"
+                className="flex w-full max-w-3xl items-center gap-3 rounded-full border border-slate-200/50 bg-white/90 dark:bg-[#0a1017]/90 px-6 py-2 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.1)] backdrop-blur-[40px] transition-all duration-300 focus-within:border-[#C45A1F] focus-within:shadow-[0_20px_40px_-15px_rgba(196,90,31,0.2)] dark:border-white/10"
               >
                 <span className="text-slate-500 dark:text-slate-400">
                   <Icon name="search" size={24} strokeWidth={2.5} />
@@ -995,7 +1064,7 @@ export default function Header({
                 />
                 <button
                   type="submit"
-                  className="rounded-full bg-[#FF5D00] px-8 py-3 text-[15px] font-black text-white shadow-md transition-all duration-200 hover:bg-[#FF8533] hover:scale-105 active:scale-95"
+                  className="rounded-full bg-[#C45A1F] px-8 py-3 text-[15px] font-black text-white shadow-md transition-all duration-200 hover:bg-[#A84A15] hover:scale-105 active:scale-95"
                 >
                   Shakisha
                 </button>
@@ -1053,18 +1122,18 @@ export default function Header({
                             >
                               <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
                                 child.highlight
-                                  ? "bg-gradient-to-br from-[#FF5D00] to-[#FF8533] text-white"
+                                  ? "bg-gradient-to-br from-[#C45A1F] to-[#A84A15] text-white"
                                   : "bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 shadow-sm border border-slate-100 dark:border-white/5"
                               }`}>
                                 <Icon name={child.icon} size={16} strokeWidth={2.2} />
                               </span>
                               <span className="min-w-0 flex-1 pt-0.5">
                                 <span className={`flex items-center gap-2 text-[15px] font-bold ${
-                                  child.highlight ? "text-[#FF5D00]" : "text-slate-900 dark:text-white"
+                                  child.highlight ? "text-[#C45A1F]" : "text-slate-900 dark:text-white"
                                 }`}>
                                   {child.label}
                                   {child.badge && (
-                                    <span className="rounded-full bg-[#FF5D00] px-1.5 py-0.5 text-[9px] font-black text-white">
+                                    <span className="rounded-full bg-[#C45A1F] px-1.5 py-0.5 text-[9px] font-black text-white">
                                       {child.badge}
                                     </span>
                                   )}
@@ -1083,14 +1152,25 @@ export default function Header({
 
                 <div className="my-3 h-[1px] bg-slate-100 dark:bg-white/5" />
 
-                <Link
-                  to="/create-listing"
-                  onClick={closeMenus}
-                  className="mt-1 flex items-center justify-center gap-2 rounded-full bg-[#102436] px-5 py-4 text-[16px] font-black text-white shadow-lg shadow-slate-900/20 dark:bg-white dark:text-[#102436]"
-                >
-                  <Icon name="plus" size={20} strokeWidth={2.5} />
-                  Gurisha ikintu
-                </Link>
+                {/* 🆕 Mobile dual CTA — Gurisha + Kodesha side by side */}
+                <div className="mt-1 grid grid-cols-2 gap-2">
+                  <Link
+                    to="/create-listing?type=sale"
+                    onClick={closeMenus}
+                    className="flex items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#C45A1F] to-[#A84A15] px-4 py-4 text-[15px] font-black text-white shadow-lg shadow-[#C45A1F]/30"
+                  >
+                    <Icon name="plus" size={18} strokeWidth={2.5} />
+                    Gurisha
+                  </Link>
+                  <Link
+                    to="/create-listing?type=rent"
+                    onClick={closeMenus}
+                    className="flex items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#10B981] to-[#059669] px-4 py-4 text-[15px] font-black text-white shadow-lg shadow-[#10B981]/30"
+                  >
+                    <Icon name="key" size={18} strokeWidth={2.5} />
+                    Kodesha
+                  </Link>
+                </div>
               </nav>
             </div>
           )}

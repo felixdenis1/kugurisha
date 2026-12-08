@@ -67,6 +67,33 @@ const Icon = {
   Clock: ({ className = "w-4 h-4" }: IconProps) => (
     <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
   ),
+  Home: ({ className = "w-4 h-4" }: IconProps) => (
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="m3 10 9-7 9 7" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M5 9v11h14V9" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 20v-6h6v6" /></svg>
+  ),
+  Door: ({ className = "w-4 h-4" }: IconProps) => (
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="2" strokeWidth={1.8} /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 3v18" /></svg>
+  ),
+  Building: ({ className = "w-4 h-4" }: IconProps) => (
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M3 21h18" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M5 21V7l8-4 8 4v14" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 21v-6h6v6" /></svg>
+  ),
+  Bed: ({ className = "w-4 h-4" }: IconProps) => (
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M3 10h18M3 14h18M3 18h18M5 10V7a2 2 0 012-2h10a2 2 0 012 2v3" /></svg>
+  ),
+  Bath: ({ className = "w-4 h-4" }: IconProps) => (
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M3 12h18M5 12v5a3 3 0 003 3h8a3 3 0 003-3v-5M7 12V6a2 2 0 012-2h1a2 2 0 012 2" /></svg>
+  ),
+  Sofa: ({ className = "w-4 h-4" }: IconProps) => (
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M4 12V8a3 3 0 013-3h10a3 3 0 013 3v4M4 12h16v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5zM7 19v2M17 19v2" /></svg>
+  ),
+  Car: ({ className = "w-4 h-4" }: IconProps) => (
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M5 13l1.5-4.5A2 2 0 018.4 7h7.2a2 2 0 011.9 1.5L19 13m-14 0h14m-14 0v5a1 1 0 001 1h1a1 1 0 001-1v-1h8v1a1 1 0 001 1h1a1 1 0 001-1v-5M7.5 16h.01M16.5 16h.01" /></svg>
+  ),
+  Tool: ({ className = "w-4 h-4" }: IconProps) => (
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 11-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.14a4.5 4.5 0 004.486-6.336l-3.276 3.277a3.004 3.004 0 01-2.25-2.25l3.276-3.276a4.5 4.5 0 00-6.336 4.486c.091 1.076-.071 2.264-.904 2.95l-.102.085m-1.745 1.437L5.909 7.5H4.5L2.25 3.75l1.5-1.5L7.5 4.5v1.409l4.26 4.26m-1.745 1.437l1.745-1.437m6.615 8.206L15.75 15.75M4.867 19.125h.008v.008h-.008v-.008z" /></svg>
+  ),
+  Box: ({ className = "w-4 h-4" }: IconProps) => (
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" /></svg>
+  ),
   ChevronDown: ({ className = "w-4 h-4" }: IconProps) => (
     <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19.5 8.25l-7.5 7.5-7.5-7.5" /></svg>
   ),
@@ -82,6 +109,33 @@ function safeUUID(): string {
     const v = c === "x" ? r : (r & 0x3) | 0x8
     return v.toString(16)
   })
+}
+
+type RentalCategory = "inzu" | "imodoka" | "ibikoresho" | "ibindi"
+type PropertyType = "icyumba" | "aparitama" | "inzu"
+
+/* 🏠 House categories FIRST — because houses are the primary rental use case */
+const RENTAL_CATEGORIES = [
+  { value: "inzu", label: "Inzu", icon: Icon.Home, hint: "Icyumba, aparitama, inzu" },
+  { value: "imodoka", label: "Imodoka", icon: Icon.Car, hint: "Imodoka, moto, bikes" },
+  { value: "ibikoresho", label: "Ibikoresho", icon: Icon.Tool, hint: "Ibyuma, ibikoresho" },
+  { value: "ibindi", label: "Ibindi", icon: Icon.Box, hint: "Ibindi bintu" },
+] as const
+
+const PROPERTY_TYPES = [
+  { value: "icyumba", label: "Icyumba", icon: Icon.Door, hint: "Icyumba cyigenga" },
+  { value: "aparitama", label: "Aparitama", icon: Icon.Building, hint: "Aparitama yigenga" },
+  { value: "inzu", label: "Inzu", icon: Icon.Home, hint: "Inzu yuzuye" },
+] as const
+
+const BEDROOM_OPTIONS = ["1", "2", "3", "4", "5", "6+"]
+const BATHROOM_OPTIONS = ["1", "2", "3", "4+"]
+
+const RENTAL_LABEL: Record<RentalCategory, string> = {
+  inzu: "Inzu",
+  imodoka: "Imodoka",
+  ibikoresho: "Ibikoresho",
+  ibindi: "Ibindi",
 }
 
 export default function CreateListing() {
@@ -102,6 +156,13 @@ export default function CreateListing() {
   const [listingType, setListingType] = useState("sale")
   const [condition, setCondition] = useState("used")
 
+  // Rental-only fields
+  const [rentalCategory, setRentalCategory] = useState<RentalCategory>("inzu")
+  const [propertyType, setPropertyType] = useState<PropertyType>("inzu")
+  const [bedrooms, setBedrooms] = useState("1")
+  const [bathrooms, setBathrooms] = useState("1")
+  const [furnished, setFurnished] = useState(false)
+
   const [province, setProvince] = useState("")
   const [district, setDistrict] = useState("")
   const [sector, setSector] = useState("")
@@ -116,7 +177,6 @@ export default function CreateListing() {
   const [message, setMessage] = useState("")
   const [success, setSuccess] = useState(false)
   const [draftSavedAt, setDraftSavedAt] = useState<number | null>(null)
-  // Tracks which field failed validation so we can highlight it
   const [errorField, setErrorField] = useState<string | null>(null)
 
   useEffect(() => {
@@ -215,16 +275,22 @@ export default function CreateListing() {
     const isLocationDone = province.trim().length >= 2
     const isPhoneDone = !contactPhone || (phoneNumber.trim() !== "" && validatePhone(phoneNumber))
     const isImagesDone = images.length > 0
+    const isRentalDone =
+      listingType !== "rent" ||
+      (rentalCategory === "inzu" ? Boolean(propertyType) : true)
     const steps = [
-      { key: "title", done: isTitleDone }, { key: "category", done: isCategoryDone },
-      { key: "price", done: isPriceDone }, { key: "description", done: isDescriptionDone },
-      { key: "location", done: isLocationDone }, { key: "phone", done: isPhoneDone },
+      { key: "title", done: isTitleDone },
+      { key: "category", done: isCategoryDone },
+      { key: "price", done: isPriceDone && isRentalDone },
+      { key: "description", done: isDescriptionDone },
+      { key: "location", done: isLocationDone },
+      { key: "phone", done: isPhoneDone },
       { key: "images", done: isImagesDone },
     ]
     const completedCount = steps.filter((s) => s.done).length
     const firstIncompleteKey = steps.find((s) => !s.done)?.key ?? "ready"
-    return { isTitleDone, isCategoryDone, isPriceDone, isDescriptionDone, isLocationDone, isPhoneDone, isImagesDone, completedCount, totalSteps: steps.length, firstIncompleteKey, progressPercent: Math.round((completedCount / steps.length) * 100) }
-  }, [title, categoryId, price, description, province, contactPhone, phoneNumber, images.length])
+    return { isTitleDone, isCategoryDone, isPriceDone, isDescriptionDone, isLocationDone, isPhoneDone, isImagesDone, isRentalDone, completedCount, totalSteps: steps.length, firstIncompleteKey, progressPercent: Math.round((completedCount / steps.length) * 100) }
+  }, [title, categoryId, price, description, province, contactPhone, phoneNumber, images.length, listingType, propertyType, rentalCategory])
 
   async function uploadImages(listingId: string, userId: string) {
     if (images.length === 0) return
@@ -250,13 +316,7 @@ export default function CreateListing() {
     }
   }
 
-  /**
-   * MASTER SUBMIT — called by EVERY button (desktop in-form, mobile sticky, tablet)
-   * Does NOT rely on form attribute, does NOT rely on native HTML5 validation.
-   * All validation happens here in JS so it works identically on all devices.
-   */
   async function submitListing() {
-    // Guard against double-tap (very common on mobile)
     if (submittingRef.current || saving) return
     submittingRef.current = true
     setSaving(true)
@@ -264,14 +324,18 @@ export default function CreateListing() {
     setSuccess(false)
     setErrorField(null)
 
-    // Synchronously scroll to top so the toast is guaranteed visible
     window.scrollTo({ top: 0, behavior: "smooth" })
 
     try {
-      // ─── VALIDATION (JS, works everywhere) ───
       if (!title.trim()) { setMessage("Andika izina ry'ikintu."); setErrorField("title"); scrollToField("title"); return }
       if (!categoryId) { setMessage("Hitamo category."); setErrorField("category"); scrollToField("category"); return }
       if (!province.trim()) { setMessage("Andika Province."); setErrorField("province"); scrollToField("province"); return }
+      if (listingType === "rent" && rentalCategory === "inzu" && !propertyType) {
+        setMessage("Hitamo ubwoko bw'inzu (Icyumba, Aparitama cyangwa Inzu).")
+        setErrorField("price")
+        scrollToField("price")
+        return
+      }
       if (contactPhone) {
         if (!phoneNumber.trim()) { setMessage("Shyiramo nimero ya telefoni."); setErrorField("phone"); scrollToField("phone"); return }
         if (!validatePhone(phoneNumber)) { setMessage("Nimero wanditse ntabwo yemewe (+250 cyangwa 07...)."); setErrorField("phone"); scrollToField("phone"); return }
@@ -290,6 +354,9 @@ export default function CreateListing() {
       const finalNormalizedPhone = contactPhone && phoneNumber.trim() ? normalizePhoneNumber(phoneNumber.trim()) : null
       const parsedPrice: number | null = price.trim() !== "" ? Number(price) : null
 
+      const isRent = listingType === "rent"
+      const isHouseRent = isRent && rentalCategory === "inzu"
+
       const { data: newListing, error: listingError } = await supabase.from("listings").insert({
         seller_id: user.id,
         title: title.trim(),
@@ -303,6 +370,11 @@ export default function CreateListing() {
         contact_phone_number: finalNormalizedPhone,
         contact_chat: true,
         status: "active",
+        rental_category: isRent ? rentalCategory : null,
+        property_type: isHouseRent ? propertyType : null,
+        bedrooms: isHouseRent ? (bedrooms === "6+" ? 6 : Number(bedrooms) || null) : null,
+        bathrooms: isHouseRent ? (bathrooms === "4+" ? 4 : Number(bathrooms) || null) : null,
+        furnished: isHouseRent ? furnished : false,
       }).select("id").single()
       if (listingError) throw listingError
 
@@ -321,7 +393,6 @@ export default function CreateListing() {
     }
   }
 
-  // Form onSubmit also calls submitListing — for Enter key on desktop
   function handleFormSubmit(e: FormEvent) {
     e.preventDefault()
     void submitListing()
@@ -329,6 +400,11 @@ export default function CreateListing() {
 
   const selectedCategoryName = categories.find((c) => c.id === categoryId)?.name
   const conditionLabelMap: Record<string, string> = { new: "Bishya", used: "Byakoreshejwe", refurbished: "Byavuguruwe" }
+  const propertyTypeLabel = PROPERTY_TYPES.find((p) => p.value === propertyType)?.label || "Inzu"
+
+  const previewRentalLabel = listingType === "rent"
+    ? (rentalCategory === "inzu" ? propertyTypeLabel : RENTAL_LABEL[rentalCategory])
+    : "Kugurisha"
 
   function getFieldCardClasses(isDone: boolean, isCurrentNext: boolean, isError: boolean) {
     if (isError) return "border-rose-500 bg-rose-50/60 ring-4 ring-rose-500/15 dark:border-rose-500 dark:bg-rose-500/[0.08]"
@@ -355,7 +431,6 @@ export default function CreateListing() {
     return <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-400 ring-1 ring-slate-200/50 dark:bg-white/[0.05] dark:text-slate-500 dark:ring-white/10"><IconComp className="w-3.5 h-3.5" /></span>
   }
 
-  /* ───────────── SHARED PREVIEW CARD ───────────── */
   const previewCard = (
     <div className="overflow-hidden rounded-[2rem] border border-slate-200/90 bg-white shadow-[0_30px_80px_-25px_rgba(16,36,54,0.28)] dark:border-white/10 dark:bg-slate-900">
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-900">
@@ -370,7 +445,9 @@ export default function CreateListing() {
         <div className="absolute left-3.5 right-3.5 top-3.5 flex items-center justify-between gap-2">
           <span className="rounded-full bg-black/60 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-white backdrop-blur-md">{selectedCategoryName || "Icyiciro"}</span>
           <div className="flex items-center gap-1.5">
-            <span className="rounded-full bg-[#102436]/85 px-2.5 py-1 text-[10px] font-extrabold text-white backdrop-blur-md">{listingType === "rent" ? "Gukodesha" : "Kugurisha"}</span>
+            <span className="rounded-full bg-[#102436]/85 px-2.5 py-1 text-[10px] font-extrabold text-white backdrop-blur-md">
+              {listingType === "rent" ? `Gukodesha · ${previewRentalLabel}` : "Kugurisha"}
+            </span>
             <span className="rounded-full bg-[#FF5D00] px-2.5 py-1 text-[10px] font-black text-white shadow-sm">{conditionLabelMap[condition] || "Used"}</span>
           </div>
         </div>
@@ -387,10 +464,28 @@ export default function CreateListing() {
       )}
       <div className="p-6">
         <h2 className="text-lg font-black leading-snug text-slate-900 dark:text-white">{title.trim() || "Izina ry'ikintu ugurisha..."}</h2>
-        <div className="mt-2.5 flex items-baseline gap-2">
+        <div className="mt-2.5 flex flex-wrap items-baseline gap-2">
           <span className="text-2xl font-black tracking-tight text-[#FF5D00]">{price && Number(price) > 0 ? `${Number(price).toLocaleString()} FRW` : "0 FRW"}</span>
           {listingType === "rent" && <span className="text-xs font-bold text-slate-400">/ ukwezi</span>}
         </div>
+
+        {/* House specs — only for house rentals */}
+        {listingType === "rent" && rentalCategory === "inzu" && (
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-extrabold text-slate-600 dark:bg-white/[0.06] dark:text-slate-300">
+              <Icon.Bed className="w-3 h-3" />{bedrooms} {bedrooms === "1" ? "icyumba" : "ibyumba"}
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-extrabold text-slate-600 dark:bg-white/[0.06] dark:text-slate-300">
+              <Icon.Bath className="w-3 h-3" />{bathrooms} ubwiherero
+            </span>
+            {furnished && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-1 text-[10px] font-extrabold text-emerald-600 ring-1 ring-emerald-500/20 dark:text-emerald-400">
+                <Icon.Sofa className="w-3 h-3" />Ifite ibikoresho
+              </span>
+            )}
+          </div>
+        )}
+
         <div className="mt-3 flex items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-slate-400"><Icon.Pin className="w-3.5 h-3.5 text-[#569ab5]" /><span>{formatLocation() || "Kigali, Rwanda"}</span></div>
         <p className="mt-3.5 line-clamp-3 rounded-2xl bg-slate-50 p-3.5 text-xs font-medium leading-relaxed text-slate-600 dark:bg-white/[0.04] dark:text-slate-300">{description.trim() || "Ibisobanuro by'ikintu cyawe bizagaragara hano..."}</p>
         <div className="mt-5 grid grid-cols-2 gap-2.5 border-t border-slate-100 pt-4 dark:border-white/10">
@@ -436,7 +531,7 @@ export default function CreateListing() {
         </div>
       </header>
 
-      {/* TOAST — fixed, always visible, z-index above everything */}
+      {/* TOAST */}
       {message && (
         <div className="fixed inset-x-0 top-[calc(56px+env(safe-area-inset-top,0px))] z-[60] mx-auto max-w-7xl px-3 pt-3 sm:top-[68px] sm:px-6 lg:px-8">
           <div className={`flex items-center justify-between gap-3 rounded-2xl border p-3 text-sm font-bold shadow-2xl sm:p-3.5 ${success ? "border-emerald-400 bg-emerald-500 text-white" : "border-rose-400 bg-rose-500 text-white"}`}>
@@ -456,7 +551,6 @@ export default function CreateListing() {
       <div className="relative mx-auto max-w-7xl px-3 pb-36 pt-6 sm:px-6 sm:pt-8 lg:px-8 lg:pt-10 lg:pb-10">
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-8 xl:grid-cols-[minmax(0,1fr)_460px]">
 
-          {/* FORM — novalidate so browser native validation never blocks us silently */}
           <form ref={formRef} onSubmit={handleFormSubmit} noValidate className="space-y-3 sm:space-y-3.5">
 
             {/* 1. TITLE */}
@@ -490,29 +584,108 @@ export default function CreateListing() {
               </div>
             </div>
 
-            {/* 3. PRICE */}
-            <div data-field="price" className={`group rounded-3xl border p-4 transition-all duration-300 sm:p-6 ${getFieldCardClasses(stepStatus.isPriceDone, stepStatus.firstIncompleteKey === "price", errorField === "price")}`}>
+            {/* 3. PRICE + TYPE + RENTAL */}
+            <div data-field="price" className={`group rounded-3xl border p-4 transition-all duration-300 sm:p-6 ${getFieldCardClasses(stepStatus.isPriceDone && stepStatus.isRentalDone, stepStatus.firstIncompleteKey === "price", errorField === "price")}`}>
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <label className="flex items-center gap-2 text-sm font-black text-slate-900 dark:text-white">
-                  <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-colors ${stepStatus.isPriceDone ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" : "bg-[#FF5D00]/10 text-[#FF5D00]"}`}><Icon.Tag className="w-4 h-4" /></span>
-                  Igiciro n'Imimerere <span className="text-rose-500">*</span>
+                  <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-colors ${stepStatus.isPriceDone && stepStatus.isRentalDone ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" : "bg-[#FF5D00]/10 text-[#FF5D00]"}`}><Icon.Tag className="w-4 h-4" /></span>
+                  Igiciro n'Ubwoko <span className="text-rose-500">*</span>
                 </label>
-                {renderStepBadge(stepStatus.isPriceDone, stepStatus.firstIncompleteKey === "price", Icon.Tag)}
+                {renderStepBadge(stepStatus.isPriceDone && stepStatus.isRentalDone, stepStatus.firstIncompleteKey === "price", Icon.Tag)}
               </div>
+
+              {/* Sale / Rent */}
               <div className="mb-4 grid grid-cols-2 gap-2.5">
                 {[{ value: "sale", label: "Kugurisha", icon: Icon.Tag }, { value: "rent", label: "Gukodesha", icon: Icon.Clock }].map((item) => {
                   const active = listingType === item.value
                   const ItemIcon = item.icon
                   return (
-                    <button key={item.value} type="button" onClick={() => setListingType(item.value)} className={`flex items-center justify-center gap-1.5 rounded-2xl border py-2.5 text-xs font-black transition-all ${active ? "border-[#102436] bg-[#102436] text-white shadow-md dark:border-[#FF5D00] dark:bg-[#FF5D00]" : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/[0.08]"}`}>
+                    <button key={item.value} type="button" onClick={() => { setListingType(item.value); if (item.value === "sale") setFurnished(false); if (errorField === "price") setErrorField(null) }} className={`flex items-center justify-center gap-1.5 rounded-2xl border py-2.5 text-xs font-black transition-all ${active ? "border-[#102436] bg-[#102436] text-white shadow-md dark:border-[#FF5D00] dark:bg-[#FF5D00]" : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/[0.08]"}`}>
                       <ItemIcon className="w-3.5 h-3.5" />{item.label}
                     </button>
                   )
                 })}
               </div>
+
+              {/* RENTAL-ONLY BLOCK */}
+              {listingType === "rent" && (
+                <div className="mb-4 space-y-3 rounded-2xl border border-[#FF5D00]/25 bg-[#FF5D00]/[0.04] p-3.5 dark:border-[#FF5D00]/30 dark:bg-[#FF5D00]/[0.06]">
+                  <div className="flex items-center gap-2">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#FF5D00] text-white">
+                      <Icon.Home className="w-3.5 h-3.5" />
+                    </span>
+                    <p className="text-[11px] font-black uppercase tracking-wider text-[#FF5D00]">
+                      Ubwoko bw'ikintu ugurisha
+                    </p>
+                  </div>
+
+                  {/* Category pills — Inzu FIRST */}
+                  <div className="grid grid-cols-4 gap-1.5">
+                    {RENTAL_CATEGORIES.map((item) => {
+                      const active = rentalCategory === item.value
+                      const ItemIcon = item.icon
+                      return (
+                        <button key={item.value} type="button" onClick={() => { setRentalCategory(item.value); if (errorField === "price") setErrorField(null) }} className={`flex flex-col items-center gap-1 rounded-xl border px-1.5 py-2 text-[10px] font-black transition-all ${active ? "border-[#FF5D00] bg-[#FF5D00] text-white shadow-md" : "border-slate-200 bg-white text-slate-600 hover:border-[#FF5D00]/40 hover:bg-[#FF5D00]/5 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/[0.08]"}`}>
+                          <ItemIcon className="w-4 h-4" />
+                          {item.label}
+                        </button>
+                      )
+                    })}
+                  </div>
+
+                  {/* House-only sub-options */}
+                  {rentalCategory === "inzu" && (
+                    <>
+                      <p className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        Ubwoko bw'inzu
+                      </p>
+                      <div className="grid grid-cols-3 gap-2">
+                        {PROPERTY_TYPES.map((item) => {
+                          const active = propertyType === item.value
+                          const ItemIcon = item.icon
+                          return (
+                            <button key={item.value} type="button" onClick={() => { setPropertyType(item.value); if (errorField === "price") setErrorField(null) }} className={`flex flex-col items-center gap-1 rounded-xl border px-2 py-2.5 text-[11px] font-black transition-all ${active ? "border-[#FF5D00] bg-[#FF5D00] text-white shadow-md" : "border-slate-200 bg-white text-slate-600 hover:border-[#FF5D00]/40 hover:bg-[#FF5D00]/5 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/[0.08]"}`}>
+                              <ItemIcon className="w-4 h-4" />
+                              {item.label}
+                            </button>
+                          )
+                        })}
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-2">
+                        <div>
+                          <label className="mb-1 block text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">Ibyumba</label>
+                          <div className="relative">
+                            <select value={bedrooms} onChange={(e) => setBedrooms(e.target.value)} className="w-full cursor-pointer appearance-none rounded-xl border border-slate-200/80 bg-white px-2.5 py-2 pr-7 text-xs font-bold text-slate-900 outline-none focus:border-[#FF5D00] dark:border-white/10 dark:bg-slate-900 dark:text-white">
+                              {BEDROOM_OPTIONS.map((n) => <option key={n} value={n}>{n}</option>)}
+                            </select>
+                            <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-slate-400"><Icon.ChevronDown className="w-3 h-3" /></span>
+                          </div>
+                        </div>
+                        <div>
+                          <label className="mb-1 block text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">Ubwiherero</label>
+                          <div className="relative">
+                            <select value={bathrooms} onChange={(e) => setBathrooms(e.target.value)} className="w-full cursor-pointer appearance-none rounded-xl border border-slate-200/80 bg-white px-2.5 py-2 pr-7 text-xs font-bold text-slate-900 outline-none focus:border-[#FF5D00] dark:border-white/10 dark:bg-slate-900 dark:text-white">
+                              {BATHROOM_OPTIONS.map((n) => <option key={n} value={n}>{n}</option>)}
+                            </select>
+                            <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-slate-400"><Icon.ChevronDown className="w-3 h-3" /></span>
+                          </div>
+                        </div>
+                        <div>
+                          <label className="mb-1 block text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">Ibikoresho?</label>
+                          <button type="button" onClick={() => setFurnished((v) => !v)} className={`flex w-full items-center justify-center gap-1 rounded-xl border py-2 text-[11px] font-black transition ${furnished ? "border-emerald-500 bg-emerald-500 text-white" : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-400"}`}>
+                            {furnished ? "Yego" : "Oya"}
+                          </button>
+                        </div>
+                      </div>
+                    </>
+                  )}
+                </div>
+              )}
+
               <div className="grid gap-3.5 sm:grid-cols-2">
                 <div className="relative">
-                  <input type="number" value={price} onChange={(e) => setPrice(e.target.value)} min="0" inputMode="numeric" placeholder="Igiciro" className="w-full rounded-2xl border border-slate-200/80 bg-slate-50/50 px-4 py-3.5 pr-14 text-sm font-bold text-slate-900 outline-none transition-all placeholder:font-semibold placeholder:text-slate-400 focus:border-[#FF5D00] focus:bg-white focus:ring-4 focus:ring-[#FF5D00]/10 dark:border-white/10 dark:bg-white/[0.03] dark:text-white dark:placeholder:text-slate-500" />
+                  <input type="number" value={price} onChange={(e) => { setPrice(e.target.value); if (errorField === "price") setErrorField(null) }} min="0" inputMode="numeric" placeholder={listingType === "rent" ? "Igiciro ku kwezi" : "Igiciro"} className="w-full rounded-2xl border border-slate-200/80 bg-slate-50/50 px-4 py-3.5 pr-14 text-sm font-bold text-slate-900 outline-none transition-all placeholder:font-semibold placeholder:text-slate-400 focus:border-[#FF5D00] focus:bg-white focus:ring-4 focus:ring-[#FF5D00]/10 dark:border-white/10 dark:bg-white/[0.03] dark:text-white dark:placeholder:text-slate-500" />
                   <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[11px] font-black text-slate-400">FRW</span>
                 </div>
                 <div className="relative">
@@ -535,7 +708,7 @@ export default function CreateListing() {
                 </label>
                 {renderStepBadge(stepStatus.isDescriptionDone, stepStatus.firstIncompleteKey === "description", Icon.Document)}
               </div>
-              <textarea id="listing-description" value={description} onChange={(e) => setDescription(e.target.value)} rows={4} maxLength={800} placeholder="Sobanura neza imimerere y'ikintu cyawe, ingano, ibara n'ibindi..." className="min-h-[120px] w-full resize-none rounded-2xl border border-slate-200/80 bg-slate-50/50 px-4 py-3.5 text-sm font-semibold text-slate-900 outline-none transition-all placeholder:font-medium placeholder:text-slate-400 focus:border-[#FF5D00] focus:bg-white focus:ring-4 focus:ring-[#FF5D00]/10 dark:border-white/10 dark:bg-white/[0.03] dark:text-white dark:placeholder:text-slate-500" />
+              <textarea id="listing-description" value={description} onChange={(e) => setDescription(e.target.value)} rows={4} maxLength={800} placeholder={listingType === "rent" && rentalCategory === "inzu" ? "Sobanura inzu: ibice byayo, ibikoresho biyirimo, amazi, umuriro, ..." : "Sobanura neza ikintu cyawe, ingano, imimerere n'ibindi..."} className="min-h-[120px] w-full resize-none rounded-2xl border border-slate-200/80 bg-slate-50/50 px-4 py-3.5 text-sm font-semibold text-slate-900 outline-none transition-all placeholder:font-medium placeholder:text-slate-400 focus:border-[#FF5D00] focus:bg-white focus:ring-4 focus:ring-[#FF5D00]/10 dark:border-white/10 dark:bg-white/[0.03] dark:text-white dark:placeholder:text-slate-500" />
               <div className="mt-1.5 flex justify-end"><span className={`text-[10px] font-bold ${description.length > 700 ? "text-amber-500" : "text-slate-400"}`}>{description.length}/800</span></div>
             </div>
 
@@ -602,7 +775,7 @@ export default function CreateListing() {
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <label className="flex items-center gap-2 text-sm font-black text-slate-900 dark:text-white">
                   <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-colors ${stepStatus.isImagesDone ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" : "bg-[#FF5D00]/10 text-[#FF5D00]"}`}><Icon.Camera className="w-4 h-4" /></span>
-                  Amafoto y'ikintu <span className="font-bold text-slate-400">({images.length}/5)</span>
+                  Amafoto <span className="font-bold text-slate-400">({images.length}/5)</span>
                 </label>
                 <div className="flex items-center gap-2">
                   <div className="hidden items-center gap-1 sm:flex">
@@ -658,7 +831,6 @@ export default function CreateListing() {
               )}
             </div>
 
-            {/* Mobile preview toggle */}
             <button type="button" onClick={() => setPreviewOpen((v) => !v)} className="flex w-full items-center justify-between rounded-2xl border border-slate-200 bg-white/80 px-4 py-3 text-sm font-bold text-slate-700 shadow-sm backdrop-blur transition hover:bg-white dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200 lg:hidden">
               <span className="flex items-center gap-2"><Icon.Eye className="w-4 h-4 text-[#569ab5]" />Reba uko bigenda kugaragara</span>
               {previewOpen ? <Icon.ChevronUp className="w-4 h-4" /> : <Icon.ChevronDown className="w-4 h-4" />}
@@ -666,13 +838,11 @@ export default function CreateListing() {
 
             {previewOpen && <div className="lg:hidden">{previewCard}</div>}
 
-            {/* DESKTOP in-form submit — calls submitListing directly */}
             <div className="hidden pt-2 lg:block">
               <SubmitButton saving={saving} onClick={submitListing} />
             </div>
           </form>
 
-          {/* RIGHT: live preview */}
           <aside className="hidden lg:sticky lg:top-24 lg:block">
             <div className="mb-3 flex items-center justify-between px-1">
               <div className="inline-flex items-center gap-2">
@@ -686,7 +856,6 @@ export default function CreateListing() {
         </div>
       </div>
 
-      {/* MOBILE / TABLET sticky action bar — button is type="button", calls submitListing directly */}
       <div className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200/70 bg-white/95 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] pt-2.5 shadow-[0_-8px_30px_-10px_rgba(16,36,54,0.15)] backdrop-blur-2xl dark:border-white/10 dark:bg-[#060f19]/95 lg:hidden">
         <div className="mx-auto flex max-w-3xl items-center gap-3">
           <div className="min-w-0 flex-1">
@@ -702,41 +871,14 @@ export default function CreateListing() {
   )
 }
 
-/* ───────────── SUBMIT BUTTON (shared) ─────────────
-   type="button" + onClick={submitListing} — no form attribute, no native submit.
-   This works identically on desktop, tablet, and mobile. */
-function SubmitButton({
-  saving,
-  onClick,
-  compact = false,
-}: {
-  saving: boolean
-  onClick: () => void | Promise<void>
-  compact?: boolean
-}) {
+function SubmitButton({ saving, onClick, compact = false }: { saving: boolean; onClick: () => void | Promise<void>; compact?: boolean }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={saving}
-      aria-busy={saving}
-      className={`group relative overflow-hidden rounded-full bg-gradient-to-r from-[#FF5D00] via-[#FF7424] to-[#e05200] text-center text-sm font-black text-white shadow-[0_16px_38px_-10px_rgba(255,93,0,0.65)] transition-all duration-300 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 ${
-        compact ? "shrink-0 px-6 py-3.5 text-sm" : "w-full py-4"
-      }`}
-      style={{ touchAction: "manipulation" }}
-    >
+    <button type="button" onClick={onClick} disabled={saving} aria-busy={saving} className={`group relative overflow-hidden rounded-full bg-gradient-to-r from-[#FF5D00] via-[#FF7424] to-[#e05200] text-center text-sm font-black text-white shadow-[0_16px_38px_-10px_rgba(255,93,0,0.65)] transition-all duration-300 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 ${compact ? "shrink-0 px-6 py-3.5 text-sm" : "w-full py-4"}`} style={{ touchAction: "manipulation" }}>
       <span className="relative z-10 flex items-center justify-center gap-2">
         {saving ? (
-          <>
-            <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-            <span>Birikoherezwa...</span>
-          </>
+          <><span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" /><span>Birikoherezwa...</span></>
         ) : (
-          <>
-            <Icon.Sparkles className="w-4 h-4" />
-            <span>Ohereza</span>
-            {!compact && <Icon.ArrowRight className="w-4 h-4" />}
-          </>
+          <><Icon.Sparkles className="w-4 h-4" /><span>Ohereza</span>{!compact && <Icon.ArrowRight className="w-4 h-4" />}</>
         )}
       </span>
     </button>

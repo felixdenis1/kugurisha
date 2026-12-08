@@ -12,7 +12,7 @@ import AllListings from "./pages/AllListings"
 import Categories from "./pages/Categories"
 import About from "./pages/About"
 import HowItWorks from "./pages/HowItWorks"
-
+import RentListings from "./pages/RentListings"
 // Auth
 import Login from "./pages/Login"
 import Register from "./pages/Register"
@@ -71,7 +71,7 @@ function App() {
             <Route path="/categories" element={<Categories />} />
             <Route path="/about" element={<About />} />
             <Route path="/how-it-works" element={<HowItWorks />} />
-
+<Route path="/ibikodeshwa" element={<RentListings />} />
             {/* Legal & help */}
             <Route path="/terms" element={<Terms />} />
             <Route path="/privacy" element={<Privacy />} />

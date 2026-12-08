@@ -9,6 +9,7 @@ import { supabase } from "../services/supabase"
 import SellCTA from "../components/SellCTA"
 import HomeFooter from "../components/HomeFooter"
 import MarketplaceStream from "../components/MarketplaceStream"
+import FeaturedRentals from "../components/FeaturedRentals"
 
 type Listing = {
   id: string
@@ -712,6 +713,8 @@ export default function Home() {
         </div>
       </div>
     </div>
+      {/* 🏠 Featured rentals — houses first */}
+  <FeaturedRentals limit={6} />
 
     {/* ═════════ INTERACTIVE MARKETPLACE STREAM (extracted) ═════════ */}
     <MarketplaceStream

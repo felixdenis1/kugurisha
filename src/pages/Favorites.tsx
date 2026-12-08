@@ -10,6 +10,11 @@ type FavoriteListing = {
   currency: string
   condition: string | null
   listing_type: string
+  rental_category?: string | null
+  property_type?: string | null
+  bedrooms?: number | null
+  bathrooms?: number | null
+  furnished?: boolean | null
   status: string
   created_at: string
   categories?: { name: string }[] | null
@@ -144,6 +149,16 @@ const Icon = {
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
     </svg>
   ),
+  Bed: ({ className = "w-4 h-4" }: IconProps) => (
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M3 14h18M3 18h18M5 10V7a2 2 0 012-2h10a2 2 0 012 2v3" />
+    </svg>
+  ),
+  Bath: ({ className = "w-4 h-4" }: IconProps) => (
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12h18M5 12v5a3 3 0 003 3h8a3 3 0 003-3v-5M7 12V6a2 2 0 012-2h1a2 2 0 012 2" />
+    </svg>
+  ),
 }
 
 /* Animated counter */
@@ -194,6 +209,7 @@ function Favorites() {
         user_id, listing_id, created_at,
         listings (
           id, title, description, price, currency, condition, listing_type, status, created_at,
+          rental_category, property_type, bedrooms, bathrooms, furnished,
           categories ( name ),
           locations ( province, district, sector )
         )
@@ -249,7 +265,7 @@ function Favorites() {
 
   function formatPrice(price: number | null, currency: string) {
     if (price === null) return "Baza igiciro"
-    return `${new Intl.NumberFormat("en-US").format(price)} ${currency}`
+    return `${new Intl.NumberFormat("rw-RW").format(price)} ${currency}`
   }
 
   function getListing(listing: FavoriteListing | FavoriteListing[] | null) {
@@ -275,6 +291,14 @@ function Favorites() {
       case "pending": return "Kirimo gutegurwa"
       default: return status
     }
+  }
+
+  function isHouseRental(listing: FavoriteListing) {
+    return listing.listing_type === "rent" && listing.rental_category === "inzu"
+  }
+
+  function hasSpecs(listing: FavoriteListing) {
+    return isHouseRental(listing) && (listing.bedrooms != null || listing.bathrooms != null || listing.furnished)
   }
 
   const sortedFavorites = useMemo(() => {
@@ -546,6 +570,7 @@ function Favorites() {
                   const locationText = [listing.locations?.[0]?.province, listing.locations?.[0]?.district, listing.locations?.[0]?.sector].filter(Boolean).join(", ")
                   const isRemoving = removingId === favorite.listing_id
                   const categoryName = listing.categories?.[0]?.name
+                  const showSpecs = hasSpecs(listing)
 
                   return (
                     <article
@@ -610,6 +635,29 @@ function Favorites() {
                           {formatPrice(listing.price, listing.currency)}
                         </p>
 
+                        {/* 🏠 House rental specs */}
+                        {showSpecs && (
+                          <div className="mt-2 flex flex-wrap gap-1">
+                            {listing.bedrooms != null && (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-extrabold text-slate-600 dark:bg-white/[0.06] dark:text-slate-300">
+                                <Icon.Bed className="w-2.5 h-2.5" />
+                                {listing.bedrooms} {Number(listing.bedrooms) === 1 ? "icyumba" : "ibyumba"}
+                              </span>
+                            )}
+                            {listing.bathrooms != null && (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-extrabold text-slate-600 dark:bg-white/[0.06] dark:text-slate-300">
+                                <Icon.Bath className="w-2.5 h-2.5" />
+                                {listing.bathrooms} ubwiherero
+                              </span>
+                            )}
+                            {listing.furnished && (
+                              <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-extrabold text-emerald-600 ring-1 ring-emerald-500/20 dark:text-emerald-400">
+                                Ifite ibikoresho
+                              </span>
+                            )}
+                          </div>
+                        )}
+
                         <div className="mt-2.5 space-y-1 border-t border-slate-100 pt-2.5 dark:border-white/10">
                           {locationText && (
                             <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
@@ -647,6 +695,7 @@ function Favorites() {
                   const locationText = [listing.locations?.[0]?.province, listing.locations?.[0]?.district, listing.locations?.[0]?.sector].filter(Boolean).join(", ")
                   const isRemoving = removingId === favorite.listing_id
                   const categoryName = listing.categories?.[0]?.name
+                  const showSpecs = hasSpecs(listing)
 
                   return (
                     <article
@@ -685,6 +734,29 @@ function Favorites() {
                                 <Icon.Pin className="w-3 h-3 shrink-0 text-[#569ab5]" />
                                 {locationText}
                               </p>
+                            )}
+
+                            {/* 🏠 House rental specs (list view) */}
+                            {showSpecs && (
+                              <div className="mt-1.5 flex flex-wrap gap-1">
+                                {listing.bedrooms != null && (
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-extrabold text-slate-600 dark:bg-white/[0.06] dark:text-slate-300">
+                                    <Icon.Bed className="w-2.5 h-2.5" />
+                                    {listing.bedrooms} {Number(listing.bedrooms) === 1 ? "icyumba" : "ibyumba"}
+                                  </span>
+                                )}
+                                {listing.bathrooms != null && (
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-extrabold text-slate-600 dark:bg-white/[0.06] dark:text-slate-300">
+                                    <Icon.Bath className="w-2.5 h-2.5" />
+                                    {listing.bathrooms} ubwiherero
+                                  </span>
+                                )}
+                                {listing.furnished && (
+                                  <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-extrabold text-emerald-600 ring-1 ring-emerald-500/20 dark:text-emerald-400">
+                                    Ifite ibikoresho
+                                  </span>
+                                )}
+                              </div>
                             )}
                           </div>
 
@@ -734,6 +806,22 @@ function Favorites() {
                     </article>
                   )
                 })}
+              </div>
+            )}
+
+            {/* 🆕 Discover more CTA — when list is small */}
+            {favorites.length > 0 && favorites.length < 3 && (
+              <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white/60 p-5 text-center dark:border-white/15 dark:bg-white/[0.03]">
+                <p className="text-sm font-bold text-slate-600 dark:text-slate-300">
+                  Wakunze {favorites.length} {favorites.length === 1 ? "ikintu" : "ibintu"}. Reba n'ibindi?
+                </p>
+                <Link
+                  to="/ibikodeshwa"
+                  className="mt-3 inline-flex items-center gap-2 rounded-full bg-blue-600 px-5 py-2.5 text-xs font-black text-white shadow-lg shadow-blue-600/25 transition hover:-translate-y-0.5 hover:bg-blue-700"
+                >
+                  Reba ibikodeshwa
+                  <Icon.ArrowRight className="w-3.5 h-3.5" />
+                </Link>
               </div>
             )}
 
