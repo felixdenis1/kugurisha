@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react"
 import { Link, useSearchParams } from "react-router-dom"
-
 import HomeStory from "../components/HomeStory"
 import HomeRentStory from "../components/HomeRentStory"
 import MovingStory from "../components/MovingStory"
@@ -10,6 +9,7 @@ import SellCTA from "../components/SellCTA"
 import HomeFooter from "../components/HomeFooter"
 import MarketplaceStream from "../components/MarketplaceStream"
 import FeaturedRentals from "../components/FeaturedRentals"
+import WantedFeed from "../components/WantedFeed"
 
 type Listing = {
   id: string
@@ -584,7 +584,7 @@ export default function Home() {
                 <br />
                 <span className="relative inline-block">
                   <span className="bg-[linear-gradient(110deg,#39778f_0%,#569ab5_40%,#82bfd4_65%,#39778f_100%)] bg-[size:200%_100%] bg-clip-text text-transparent [animation:kg-shimmer_6s_ease-in-out_infinite]">
-                    Inzu Cyangwa Ibinyabiziga.
+                    Inzu,Ibinyabiziga.
                   </span>
                   <span className="absolute -bottom-1.5 left-0 h-[4px] w-28 rounded-full bg-gradient-to-r from-[#39778f] via-[#569ab5] to-transparent opacity-90" />
                 </span>
@@ -715,16 +715,19 @@ export default function Home() {
     </div>
       {/* 🏠 Featured rentals — houses first */}
   <FeaturedRentals limit={6} />
+ 
 
     {/* ═════════ INTERACTIVE MARKETPLACE STREAM (extracted) ═════════ */}
     <MarketplaceStream
-      listings={listings}
+      listings={listings} 
       images={images}
       loading={loading}
       search={search}
-    />
+      
+    /> 
   </div>
 </section>
+<WantedFeed/>
       <HomeStory />
       <HomeRentStory />
       <MovingStory />

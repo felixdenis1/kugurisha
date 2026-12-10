@@ -234,7 +234,7 @@ type MiniNotification = {
   type: string
 }
 
-/* ✨ Two-tone cycling config: Gurisha = Brand Orange, Kodesha = Success Green */
+/* ✨ Two-tone cycling config: Gurisha = Brand Orange, Kodesha = Teal (from image) */
 const SELL_STATES = [
   {
     key: "gurisha",
@@ -250,10 +250,10 @@ const SELL_STATES = [
     key: "kodesha",
     label: "Kodesha",
     route: "/create-listing?type=rent",
-    // Emerald Green
-    gradient: "from-[#10B981] via-[#34D399] to-[#10B981]",
-    shadow: "shadow-[0_8px_20px_-6px_rgba(16,185,129,0.5)]",
-    hoverShadow: "hover:shadow-[0_12px_24px_-8px_rgba(52,211,153,0.6)]",
+    // Teal / Slate Blue
+    gradient: "from-[#3B708B] via-[#4A8CAE] to-[#3B708B]",
+    shadow: "shadow-[0_8px_20px_-6px_rgba(59,112,139,0.5)]",
+    hoverShadow: "hover:shadow-[0_12px_24px_-8px_rgba(74,140,174,0.6)]",
     hoverBg: "hover:brightness-110",
   },
 ] as const
@@ -281,13 +281,13 @@ export default function Header({
   const [openNav, setOpenNav] = useState<string | null>(null)
   const [mobileExpanded, setMobileExpanded] = useState<string | null>(null)
 
-  // Ambient Dynamic Color State
+  // Ambient Dynamic Color State (Cycles between Orange and Teal)
   const [glowIndex, setGlowIndex] = useState(0)
   const glowColors = [
     "from-[#C45A1F]/20 to-purple-500/20",
-    "from-emerald-500/20 to-[#C45A1F]/20",
-    "from-emerald-500/20 to-[#C45A1F]/20",
-    "from-purple-500/20 to-emerald-500/20",
+    "from-[#3B708B]/20 to-[#C45A1F]/20",
+    "from-[#3B708B]/20 to-[#C45A1F]/20",
+    "from-purple-500/20 to-[#3B708B]/20",
   ]
 
   // 🆕 Auto-cycling CTA state
@@ -868,7 +868,7 @@ export default function Header({
                         setOpenNav(null)
                       }}
                     >
-                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#10B981] text-white shadow-sm">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#3B708B] text-white shadow-sm">
                         <Icon name="user" size={16} strokeWidth={2.5} />
                       </span>
                       {unreadCount > 0 && (
@@ -934,7 +934,7 @@ export default function Header({
                         setOpenNav(null)
                       }}
                     >
-                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#10B981] text-white shadow-sm transition-transform duration-300 group-hover:scale-105">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#3B708B] text-white shadow-sm transition-transform duration-300 group-hover:scale-105">
                         <Icon name="user" size={16} strokeWidth={2.5} />
                       </span>
                       <span className="hidden text-[14px] font-bold tracking-tight text-slate-700 dark:text-slate-200 lg:inline">
@@ -1165,7 +1165,7 @@ export default function Header({
                   <Link
                     to="/create-listing?type=rent"
                     onClick={closeMenus}
-                    className="flex items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#10B981] to-[#059669] px-4 py-4 text-[15px] font-black text-white shadow-lg shadow-[#10B981]/30"
+                    className="flex items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#3B708B] to-[#2A5266] px-4 py-4 text-[15px] font-black text-white shadow-lg shadow-[#3B708B]/30"
                   >
                     <Icon name="key" size={18} strokeWidth={2.5} />
                     Kodesha

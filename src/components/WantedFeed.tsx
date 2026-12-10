@@ -134,11 +134,11 @@ export default function WantedFeed({ limit }: { limit?: number }) {
   )
 
   return (
-    <section className="relative isolate overflow-hidden bg-[#f4f7f6] py-20 dark:bg-[#0a1210] sm:py-24 lg:py-28">
-      {/* Ambient Background Mesh */}
+    <section className="relative isolate overflow-hidden bg-[#f7faff] py-20 dark:bg-slate-950 sm:py-24 lg:py-28">
+      {/* Ambient Background Mesh (Brand Orange Glows) */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -right-40 top-0 h-[500px] w-[500px] rounded-full bg-[#4ade80]/10 blur-[120px] dark:bg-[#4ade80]/5" />
-        <div className="absolute -left-40 bottom-0 h-[500px] w-[500px] rounded-full bg-[#374151]/10 blur-[120px] dark:bg-[#374151]/5" />
+        <div className="absolute -right-40 top-0 h-[500px] w-[500px] rounded-full bg-[#C45A1F]/10 blur-[120px] dark:bg-[#C45A1F]/5" />
+        <div className="absolute -left-40 bottom-0 h-[500px] w-[500px] rounded-full bg-[#A84A15]/10 blur-[120px] dark:bg-[#A84A15]/5" />
         <div 
           className="absolute inset-0 opacity-[0.02] dark:opacity-[0.05]"
           style={{
@@ -154,32 +154,32 @@ export default function WantedFeed({ limit }: { limit?: number }) {
           
           {/* LEFT DIV: Editorial Text */}
           <div className="flex flex-col justify-center">
-            <div className="inline-flex w-fit items-center gap-2 rounded-full border border-[#475569]/20 bg-white/60 px-3 py-1.5 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-white/5">
+            <div className="inline-flex w-fit items-center gap-2 rounded-full border border-[#C45A1F]/20 bg-[#FDF1E9] px-3 py-1.5 shadow-sm backdrop-blur-md dark:border-[#C45A1F]/20 dark:bg-[#C45A1F]/10">
               <span className="relative flex h-2 w-2">
-                <span className="absolute inset-0 animate-ping rounded-full bg-[#10b981] opacity-75" />
-                <span className="relative flex h-2 w-2 rounded-full bg-[#10b981]" />
+                <span className="absolute inset-0 animate-ping rounded-full bg-[#C45A1F] opacity-75" />
+                <span className="relative flex h-2 w-2 rounded-full bg-[#C45A1F]" />
               </span>
-              <span className="text-[10px] font-black uppercase tracking-[0.22em] text-[#475569] dark:text-[#94a3b8]">
+              <span className="text-[10px] font-black uppercase tracking-[0.22em] text-[#A84A15] dark:text-[#E8956B]">
                 Isoko ry'ibyifuzo
               </span>
             </div>
 
             <h2 className="mt-6 text-4xl font-black leading-[1.05] tracking-[-0.03em] text-slate-900 dark:text-white sm:text-5xl">
-              Abaguzi bavuga <br />
-              <span className="bg-[linear-gradient(110deg,#475569_0%,#10b981_70%,#059669_100%)] bg-clip-text text-transparent">
-                ibyo bashaka.
+              Ese Harikintu ushaka <br />
+              <span className="bg-[linear-gradient(110deg,#C45A1F_0%,#D97435_70%,#A84A15_100%)] bg-clip-text text-transparent">
+               Kuri Make?.
               </span>
             </h2>
 
             <p className="mt-5 max-w-md text-base leading-8 text-slate-600 dark:text-slate-400">
-              Niba ufite ikintu gikwiriye icyifuzo cy'umuguzi, mwunganire ubu. 
-              Cyangwa nawe vuga icyo ushaka kugura ubone abagurisha bakugisha.
+              Ushobora Kuba ufite ikintu ushaka kugura Ariko kuri Make,
+              kivuge Maze Niba Harugifite Agishyireho Mwumvikane.
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link
-                to="/wanted/new"
-                className="group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full bg-[#1f2937] px-6 py-3.5 text-sm font-black text-white shadow-lg transition-all hover:-translate-y-0.5 hover:shadow-xl dark:bg-[#10b981]"
+                to="/CreatewantedAd"
+                className="group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-[#C45A1F] to-[#A84A15] px-6 py-3.5 text-sm font-black text-white shadow-lg shadow-[#C45A1F]/25 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-[#C45A1F]/30"
               >
                 <span className="pointer-events-none absolute inset-0 -translate-x-full bg-[linear-gradient(115deg,transparent_35%,rgba(255,255,255,.2)_50%,transparent_65%)] transition-transform duration-700 group-hover:translate-x-full" />
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.4}>
@@ -190,22 +190,22 @@ export default function WantedFeed({ limit }: { limit?: number }) {
               
               <Link
                 to="/wanted"
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-slate-300 bg-white/50 px-6 py-3.5 text-sm font-bold text-slate-700 backdrop-blur-sm transition-all hover:bg-white dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10"
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-slate-200 bg-white/50 px-6 py-3.5 text-sm font-bold text-slate-700 backdrop-blur-sm transition-all hover:border-[#C45A1F] hover:text-[#C45A1F] dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10"
               >
-                Reba byose
+               Ibyo Bashaka
               </Link>
             </div>
 
             {/* Trust / Info Line */}
             <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-slate-200/60 pt-6 dark:border-white/10">
               <span className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                <svg className="h-4 w-4 text-[#10b981]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.4}>
+                <svg className="h-4 w-4 text-[#C45A1F]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.4}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 Byoroshye gukoresha
               </span>
               <span className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                <svg className="h-4 w-4 text-[#10b981]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.4}>
+                <svg className="h-4 w-4 text-[#C45A1F]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.4}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 Byihuse
@@ -219,11 +219,11 @@ export default function WantedFeed({ limit }: { limit?: number }) {
             <div className="mb-5 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className="relative flex h-2.5 w-2.5">
-                  <span className="absolute inset-0 animate-ping rounded-full bg-[#10b981] opacity-75" />
-                  <span className="relative flex h-2.5 w-2.5 rounded-full bg-[#10b981]" />
+                  <span className="absolute inset-0 animate-ping rounded-full bg-[#C45A1F] opacity-75" />
+                  <span className="relative flex h-2.5 w-2.5 rounded-full bg-[#C45A1F]" />
                 </span>
                 <h3 className="text-sm font-black tracking-tight text-slate-900 dark:text-white sm:text-base">
-                  Ibyifuzo bishya
+                  Ibyifuzwa
                 </h3>
                 {!loading && (
                   <span className="rounded-full bg-slate-200/50 px-2 py-0.5 text-[10px] font-black text-slate-600 dark:bg-white/10 dark:text-slate-300">
@@ -241,8 +241,8 @@ export default function WantedFeed({ limit }: { limit?: number }) {
                   onClick={() => setFilterCategory("")}
                   className={`rounded-full px-3 py-1.5 text-[11px] font-bold transition ${
                     !filterCategory
-                      ? "bg-[#475569] text-white shadow-sm dark:bg-[#10b981]"
-                      : "border border-slate-200 bg-white/70 text-slate-600 hover:border-slate-300 dark:border-white/10 dark:bg-white/5 dark:text-slate-300"
+                      ? "bg-[#C45A1F] text-white shadow-md shadow-[#C45A1F]/20"
+                      : "border border-slate-200 bg-white/70 text-slate-600 hover:border-[#C45A1F] hover:text-[#C45A1F] dark:border-white/10 dark:bg-white/5 dark:text-slate-300"
                   }`}
                 >
                   Byose
@@ -254,8 +254,8 @@ export default function WantedFeed({ limit }: { limit?: number }) {
                     onClick={() => setFilterCategory(c.id)}
                     className={`rounded-full px-3 py-1.5 text-[11px] font-bold transition ${
                       filterCategory === c.id
-                        ? "bg-[#475569] text-white shadow-sm dark:bg-[#10b981]"
-                        : "border border-slate-200 bg-white/70 text-slate-600 hover:border-slate-300 dark:border-white/10 dark:bg-white/5 dark:text-slate-300"
+                        ? "bg-[#C45A1F] text-white shadow-md shadow-[#C45A1F]/20"
+                        : "border border-slate-200 bg-white/70 text-slate-600 hover:border-[#C45A1F] hover:text-[#C45A1F] dark:border-white/10 dark:bg-white/5 dark:text-slate-300"
                     }`}
                   >
                     {c.name}
@@ -284,12 +284,15 @@ export default function WantedFeed({ limit }: { limit?: number }) {
                 {filtered.map((ad) => (
                   <article
                     key={ad.id}
-                    className="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white/80 p-4 shadow-sm transition-all hover:-translate-y-1 hover:border-[#10b981]/40 hover:shadow-lg dark:border-white/10 dark:bg-[#0f1716]/80"
+                    className="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white/80 p-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#C45A1F]/40 hover:shadow-xl hover:shadow-[#C45A1F]/10 dark:border-white/10 dark:bg-[#0f1716]/80 dark:hover:border-[#C45A1F]/40 dark:hover:shadow-black/40"
                   >
+                    {/* Gradient top border on hover */}
+                    <div className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-transparent via-[#C45A1F] to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+
                     {/* Header: Name + Time + Delete */}
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <div className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-[#475569] to-[#334155] text-[10px] font-black text-white shadow-sm">
+                        <div className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-[#C45A1F] to-[#A84A15] text-[10px] font-black text-white shadow-md shadow-[#C45A1F]/30">
                           {displayName(ad).charAt(0)}
                         </div>
                         <div>
@@ -323,7 +326,7 @@ export default function WantedFeed({ limit }: { limit?: number }) {
 
                     {/* Body: What they are looking for */}
                     <div className="mt-3 flex-1">
-                      <h4 className="line-clamp-2 text-sm font-black leading-tight text-slate-900 dark:text-white group-hover:text-[#10b981] transition-colors">
+                      <h4 className="line-clamp-2 text-sm font-black leading-tight text-slate-900 dark:text-white group-hover:text-[#C45A1F] transition-colors">
                         {ad.title}
                       </h4>
                       {ad.description && (
@@ -335,7 +338,7 @@ export default function WantedFeed({ limit }: { limit?: number }) {
 
                     {/* Footer: Budget */}
                     <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3 dark:border-white/5">
-                      <span className="inline-flex items-center gap-1.5 text-[10px] font-black text-[#059669] dark:text-[#34d399]">
+                      <span className="inline-flex items-center gap-1.5 text-[10px] font-black text-[#C45A1F] dark:text-[#E8956B]">
                         <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.4}>
                           <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>

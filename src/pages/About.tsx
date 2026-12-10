@@ -4,14 +4,14 @@ function About() {
   return (
     <main className="min-h-screen overflow-x-hidden bg-[#f7faff] text-slate-950 transition-colors duration-300 dark:bg-slate-950 dark:text-slate-50">
       {/* Hero */}
-      <section className="relative overflow-hidden border-b border-blue-100 bg-white dark:border-slate-800 dark:bg-slate-900">
-        <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-blue-100/70 blur-3xl dark:bg-blue-500/10" />
-        <div className="pointer-events-none absolute -bottom-32 -left-20 h-72 w-72 rounded-full bg-indigo-100/60 blur-3xl dark:bg-indigo-500/10" />
+      <section className="relative overflow-hidden border-b border-[#FAE1CE] bg-white dark:border-slate-800 dark:bg-slate-900">
+        <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#FAE1CE]/70 blur-3xl dark:bg-[#C45A1F]/10" />
+        <div className="pointer-events-none absolute -bottom-32 -left-20 h-72 w-72 rounded-full bg-[#3B708B]/10 blur-3xl dark:bg-[#3B708B]/10" />
 
         <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 shadow-sm transition hover:border-blue-300 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-blue-500 dark:hover:text-blue-400"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 shadow-sm transition hover:border-[#C45A1F] hover:text-[#C45A1F] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-[#C45A1F] dark:hover:text-[#E8956B]"
           >
             <svg
               width="17"
@@ -31,14 +31,14 @@ function About() {
 
           <div className="mt-10 grid items-center gap-12 lg:grid-cols-[1.15fr_0.85fr]">
             <div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-4 py-2 text-xs font-black uppercase tracking-[0.16em] text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300">
-                <span className="h-2 w-2 rounded-full bg-blue-600 dark:bg-blue-400" />
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#FAE1CE] bg-[#FDF1E9] px-4 py-2 text-xs font-black uppercase tracking-[0.16em] text-[#A84A15] dark:border-[#C45A1F]/30 dark:bg-[#C45A1F]/10 dark:text-[#E8956B]">
+                <span className="h-2 w-2 rounded-full bg-[#C45A1F] dark:bg-[#E8956B]" />
                 KUGURISHA.COM
               </span>
 
               <h1 className="mt-6 max-w-3xl text-4xl font-black leading-[1.1] tracking-[-0.045em] sm:text-5xl lg:text-6xl">
                 Turi kumwe mu
-                <span className="block bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent dark:from-blue-400 dark:to-indigo-400">
+                <span className="block bg-gradient-to-r from-[#C45A1F] via-[#D97435] to-[#A84A15] bg-clip-text text-transparent dark:from-[#E8956B] dark:via-[#D97435] dark:to-[#C45A1F]">
                   isoko ryo mu Rwanda.
                 </span>
               </h1>
@@ -53,7 +53,7 @@ function About() {
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Link
                   to="/create-listing"
-                  className="group inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 text-sm font-black text-white shadow-lg shadow-blue-600/25 transition hover:-translate-y-0.5 hover:bg-blue-700 hover:shadow-xl hover:shadow-blue-600/30 dark:shadow-blue-500/20"
+                  className="group inline-flex items-center justify-center gap-2 rounded-xl bg-[#C45A1F] px-6 py-3.5 text-sm font-black text-white shadow-lg shadow-[#C45A1F]/25 transition hover:-translate-y-0.5 hover:bg-[#A84A15] hover:shadow-xl hover:shadow-[#C45A1F]/30 dark:shadow-[#C45A1F]/20"
                 >
                   Gurisha ubu
                   <svg
@@ -75,7 +75,7 @@ function About() {
 
                 <Link
                   to="/"
-                  className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-3.5 text-sm font-bold text-slate-700 transition hover:border-blue-300 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-blue-500 dark:hover:text-blue-400"
+                  className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-3.5 text-sm font-bold text-slate-700 transition hover:border-[#C45A1F] hover:text-[#C45A1F] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-[#C45A1F] dark:hover:text-[#E8956B]"
                 >
                   Reba ibicuruzwa
                 </Link>
@@ -83,11 +83,11 @@ function About() {
             </div>
 
             <div className="relative">
-              <div className="absolute -inset-3 rounded-[2rem] bg-gradient-to-br from-blue-100 via-indigo-50 to-white blur-xl dark:from-blue-500/20 dark:via-indigo-500/10 dark:to-transparent" />
+              <div className="absolute -inset-3 rounded-[2rem] bg-gradient-to-br from-[#FDF1E9] via-white to-[#3B708B]/10 blur-xl dark:from-[#C45A1F]/20 dark:via-slate-900 dark:to-[#3B708B]/20" />
 
-              <div className="relative overflow-hidden rounded-[1.75rem] border border-blue-100 bg-white p-6 shadow-xl shadow-slate-200/60 backdrop-blur-sm sm:p-8 dark:border-slate-700/60 dark:bg-slate-800/60 dark:shadow-black/40">
+              <div className="relative overflow-hidden rounded-[1.75rem] border border-[#FAE1CE] bg-white p-6 shadow-xl shadow-slate-200/60 backdrop-blur-sm sm:p-8 dark:border-slate-700/60 dark:bg-slate-800/60 dark:shadow-black/40">
                 <div className="flex items-center gap-4">
-                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-blue-700 text-white shadow-lg shadow-blue-600/30 ring-1 ring-white/40 dark:from-blue-500 dark:to-indigo-600 dark:shadow-blue-500/30">
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#C45A1F] to-[#A84A15] text-white shadow-lg shadow-[#C45A1F]/30 ring-1 ring-white/40">
                     <svg
                       width="27"
                       height="27"
@@ -119,7 +119,7 @@ function About() {
 
                 <div className="space-y-5">
                   <div className="flex gap-4">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-100 to-blue-50 text-blue-600 ring-1 ring-blue-100 dark:from-blue-500/20 dark:to-blue-500/10 dark:text-blue-300 dark:ring-blue-500/20">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#FDF1E9] to-[#FAE1CE] text-[#C45A1F] ring-1 ring-[#C45A1F]/20 dark:from-[#C45A1F]/20 dark:to-[#C45A1F]/10 dark:text-[#E8956B] dark:ring-[#C45A1F]/20">
                       <svg
                         width="20"
                         height="20"
@@ -145,7 +145,7 @@ function About() {
                   </div>
 
                   <div className="flex gap-4">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-100 to-indigo-50 text-indigo-600 ring-1 ring-indigo-100 dark:from-indigo-500/20 dark:to-indigo-500/10 dark:text-indigo-300 dark:ring-indigo-500/20">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#FDF1E9] to-[#FAE1CE] text-[#C45A1F] ring-1 ring-[#C45A1F]/20 dark:from-[#C45A1F]/20 dark:to-[#C45A1F]/10 dark:text-[#E8956B] dark:ring-[#C45A1F]/20">
                       <svg
                         width="20"
                         height="20"
@@ -173,7 +173,7 @@ function About() {
                   </div>
 
                   <div className="flex gap-4">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-100 to-emerald-50 text-emerald-600 ring-1 ring-emerald-100 dark:from-emerald-500/20 dark:to-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/20">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#3B708B]/10 to-[#3B708B]/5 text-[#3B708B] ring-1 ring-[#3B708B]/20 dark:from-[#3B708B]/20 dark:to-[#3B708B]/10 dark:text-[#5B9CB8] dark:ring-[#3B708B]/20">
                       <svg
                         width="20"
                         height="20"
@@ -215,7 +215,7 @@ function About() {
       {/* Mission and vision */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
         <div className="max-w-3xl">
-          <p className="text-xs font-black uppercase tracking-[0.18em] text-blue-600 dark:text-blue-400">
+          <p className="text-xs font-black uppercase tracking-[0.18em] text-[#C45A1F] dark:text-[#E8956B]">
             Icyo tugamije
           </p>
           <h2 className="mt-3 text-3xl font-black tracking-[-0.04em] sm:text-4xl">
@@ -230,8 +230,8 @@ function About() {
         </div>
 
         <div className="mt-10 grid gap-5 md:grid-cols-2">
-          <article className="group rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl hover:shadow-slate-200/50 sm:p-8 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-500/40 dark:hover:shadow-black/40">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-100 to-blue-50 text-blue-600 ring-1 ring-blue-100 transition group-hover:from-blue-600 group-hover:to-blue-700 group-hover:text-white group-hover:ring-blue-500 dark:from-blue-500/20 dark:to-blue-500/10 dark:text-blue-300 dark:ring-blue-500/20 dark:group-hover:from-blue-600 dark:group-hover:to-blue-700">
+          <article className="group rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-[#C45A1F]/40 hover:shadow-xl hover:shadow-slate-200/50 sm:p-8 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-[#C45A1F]/40 dark:hover:shadow-black/40">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#FDF1E9] to-[#FAE1CE] text-[#C45A1F] ring-1 ring-[#C45A1F]/20 transition group-hover:from-[#C45A1F] group-hover:to-[#A84A15] group-hover:text-white group-hover:ring-[#C45A1F] dark:from-[#C45A1F]/20 dark:to-[#C45A1F]/10 dark:text-[#E8956B] dark:ring-[#C45A1F]/20 dark:group-hover:from-[#C45A1F] dark:group-hover:to-[#A84A15]">
               <svg
                 width="23"
                 height="23"
@@ -256,8 +256,8 @@ function About() {
             </p>
           </article>
 
-          <article className="group rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-indigo-200 hover:shadow-xl hover:shadow-slate-200/50 sm:p-8 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-500/40 dark:hover:shadow-black/40">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-100 to-indigo-50 text-indigo-600 ring-1 ring-indigo-100 transition group-hover:from-indigo-600 group-hover:to-indigo-700 group-hover:text-white group-hover:ring-indigo-500 dark:from-indigo-500/20 dark:to-indigo-500/10 dark:text-indigo-300 dark:ring-indigo-500/20 dark:group-hover:from-indigo-600 dark:group-hover:to-indigo-700">
+          <article className="group rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-[#3B708B]/40 hover:shadow-xl hover:shadow-slate-200/50 sm:p-8 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-[#3B708B]/40 dark:hover:shadow-black/40">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#3B708B]/10 to-[#3B708B]/5 text-[#3B708B] ring-1 ring-[#3B708B]/20 transition group-hover:from-[#3B708B] group-hover:to-[#2A5266] group-hover:text-white group-hover:ring-[#3B708B] dark:from-[#3B708B]/20 dark:to-[#3B708B]/10 dark:text-[#5B9CB8] dark:ring-[#3B708B]/20 dark:group-hover:from-[#3B708B] dark:group-hover:to-[#2A5266]">
               <svg
                 width="23"
                 height="23"
@@ -287,13 +287,13 @@ function About() {
 
       {/* Rental — NEW SECTION */}
       <section className="relative overflow-hidden border-y border-slate-200 bg-white transition-colors duration-300 dark:border-slate-800 dark:bg-slate-900">
-        <div className="pointer-events-none absolute -right-20 top-10 h-72 w-72 rounded-full bg-blue-50 blur-3xl dark:bg-blue-500/10" />
-        <div className="pointer-events-none absolute -left-24 bottom-0 h-64 w-64 rounded-full bg-indigo-50 blur-3xl dark:bg-indigo-500/10" />
+        <div className="pointer-events-none absolute -right-20 top-10 h-72 w-72 rounded-full bg-[#3B708B]/10 blur-3xl dark:bg-[#3B708B]/10" />
+        <div className="pointer-events-none absolute -left-24 bottom-0 h-64 w-64 rounded-full bg-[#C45A1F]/5 blur-3xl dark:bg-[#C45A1F]/10" />
 
         <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
           <div className="mx-auto max-w-3xl text-center">
-            <span className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-4 py-2 text-xs font-black uppercase tracking-[0.16em] text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300">
-              <span className="h-2 w-2 rounded-full bg-blue-600 dark:bg-blue-400" />
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#3B708B]/20 bg-[#3B708B]/5 px-4 py-2 text-xs font-black uppercase tracking-[0.16em] text-[#3B708B] dark:border-[#3B708B]/30 dark:bg-[#3B708B]/10 dark:text-[#5B9CB8]">
+              <span className="h-2 w-2 rounded-full bg-[#C45A1F]" />
               INZU ZO KUKODESHA
             </span>
             <h2 className="mt-5 text-3xl font-black tracking-[-0.04em] sm:text-4xl">
@@ -309,11 +309,11 @@ function About() {
 
           <div className="mt-12 grid gap-6 lg:grid-cols-2">
             {/* For landlords */}
-            <article className="group relative overflow-hidden rounded-3xl border border-slate-200 bg-[#f7faff] p-6 shadow-sm transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl hover:shadow-slate-200/60 sm:p-8 dark:border-slate-800 dark:bg-slate-800/50 dark:hover:border-blue-500/40 dark:hover:shadow-black/40">
-              <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-blue-100/60 blur-2xl dark:bg-blue-500/20" />
+            <article className="group relative overflow-hidden rounded-3xl border border-slate-200 bg-[#f7faff] p-6 shadow-sm transition hover:-translate-y-1 hover:border-[#C45A1F]/40 hover:shadow-xl hover:shadow-slate-200/60 sm:p-8 dark:border-slate-800 dark:bg-slate-800/50 dark:hover:border-[#C45A1F]/40 dark:hover:shadow-black/40">
+              <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#C45A1F]/10 blur-2xl dark:bg-[#C45A1F]/20" />
 
               <div className="relative flex items-center gap-4">
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-blue-700 text-white shadow-lg shadow-blue-600/30 ring-1 ring-white/40 dark:from-blue-500 dark:to-indigo-600 dark:shadow-blue-500/30">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#C45A1F] to-[#A84A15] text-white shadow-lg shadow-[#C45A1F]/30 ring-1 ring-white/40">
                   <svg
                     width="26"
                     height="26"
@@ -357,7 +357,7 @@ function About() {
                   { t: "Aho iherereye", d: "menyesha akarere n'ahantu nyaburanga." },
                 ].map((item) => (
                   <li key={item.t} className="flex items-start gap-3">
-                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-blue-600/10 text-blue-700 ring-1 ring-blue-200 dark:bg-blue-500/20 dark:text-blue-300 dark:ring-blue-500/30">
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#C45A1F]/10 text-[#C45A1F] ring-1 ring-[#C45A1F]/20 dark:bg-[#C45A1F]/20 dark:text-[#E8956B] dark:ring-[#C45A1F]/30">
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <path d="m5 12 5 5L20 7" />
                       </svg>
@@ -371,7 +371,7 @@ function About() {
 
               <Link
                 to="/create-listing"
-                className="group/btn relative mt-7 inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 text-sm font-black text-white shadow-lg shadow-blue-600/25 transition hover:-translate-y-0.5 hover:bg-blue-700 hover:shadow-xl hover:shadow-blue-600/30 dark:shadow-blue-500/20"
+                className="group/btn relative mt-7 inline-flex items-center justify-center gap-2 rounded-xl bg-[#C45A1F] px-6 py-3.5 text-sm font-black text-white shadow-lg shadow-[#C45A1F]/25 transition hover:-translate-y-0.5 hover:bg-[#A84A15] hover:shadow-xl hover:shadow-[#C45A1F]/30 dark:shadow-[#C45A1F]/20"
               >
                 Shyira inzu yawe ku isoko
                 <svg
@@ -393,11 +393,11 @@ function About() {
             </article>
 
             {/* For tenants */}
-            <article className="group relative overflow-hidden rounded-3xl border border-slate-200 bg-[#f7faff] p-6 shadow-sm transition hover:-translate-y-1 hover:border-indigo-200 hover:shadow-xl hover:shadow-slate-200/60 sm:p-8 dark:border-slate-800 dark:bg-slate-800/50 dark:hover:border-indigo-500/40 dark:hover:shadow-black/40">
-              <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-indigo-100/60 blur-2xl dark:bg-indigo-500/20" />
+            <article className="group relative overflow-hidden rounded-3xl border border-slate-200 bg-[#f7faff] p-6 shadow-sm transition hover:-translate-y-1 hover:border-[#3B708B]/40 hover:shadow-xl hover:shadow-slate-200/60 sm:p-8 dark:border-slate-800 dark:bg-slate-800/50 dark:hover:border-[#3B708B]/40 dark:hover:shadow-black/40">
+              <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#3B708B]/10 blur-2xl dark:bg-[#3B708B]/20" />
 
               <div className="relative flex items-center gap-4">
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-indigo-700 text-white shadow-lg shadow-indigo-600/30 ring-1 ring-white/40 dark:from-indigo-500 dark:to-purple-600 dark:shadow-indigo-500/30">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#3B708B] to-[#2A5266] text-white shadow-lg shadow-[#3B708B]/30 ring-1 ring-white/40">
                   <svg
                     width="26"
                     height="26"
@@ -438,7 +438,7 @@ function About() {
                   "Huza n'umukodesha ugasobanura ibyo ushaka.",
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-3">
-                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-indigo-600/10 text-indigo-700 ring-1 ring-indigo-200 dark:bg-indigo-500/20 dark:text-indigo-300 dark:ring-indigo-500/30">
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#3B708B]/10 text-[#3B708B] ring-1 ring-[#3B708B]/20 dark:bg-[#3B708B]/20 dark:text-[#5B9CB8] dark:ring-[#3B708B]/30">
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <path d="m5 12 5 5L20 7" />
                       </svg>
@@ -451,8 +451,8 @@ function About() {
               </ul>
 
               <Link
-                to="/"
-                className="group/btn relative mt-7 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3.5 text-sm font-bold text-slate-700 transition hover:border-indigo-300 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-indigo-500 dark:hover:text-indigo-400"
+                to="/ibikodeshwa"
+                className="group/btn relative mt-7 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3.5 text-sm font-bold text-slate-700 transition hover:border-[#3B708B] hover:text-[#3B708B] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-[#3B708B] dark:hover:text-[#5B9CB8]"
               >
                 Shakisha inzu zo gukodesha
                 <svg
@@ -480,8 +480,8 @@ function About() {
               Ubwoko bw'inzu ushobora gushyiraho
             </p>
             <div className="mt-5 grid gap-4 sm:grid-cols-3">
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-800/50 dark:hover:border-blue-500/30">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-blue-100 to-blue-50 text-blue-600 ring-1 ring-blue-100 dark:from-blue-500/20 dark:to-blue-500/10 dark:text-blue-300 dark:ring-blue-500/20">
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-800/50 dark:hover:border-[#C45A1F]/30">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-[#FDF1E9] to-[#FAE1CE] text-[#C45A1F] ring-1 ring-[#C45A1F]/20 dark:from-[#C45A1F]/20 dark:to-[#C45A1F]/10 dark:text-[#E8956B] dark:ring-[#C45A1F]/20">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <rect x="3" y="3" width="18" height="18" rx="2" />
                     <path d="M9 3v18" />
@@ -493,8 +493,8 @@ function About() {
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-800/50 dark:hover:border-indigo-500/30">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-100 to-indigo-50 text-indigo-600 ring-1 ring-indigo-100 dark:from-indigo-500/20 dark:to-indigo-500/10 dark:text-indigo-300 dark:ring-indigo-500/20">
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-800/50 dark:hover:border-[#3B708B]/30">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-[#3B708B]/10 to-[#3B708B]/5 text-[#3B708B] ring-1 ring-[#3B708B]/20 dark:from-[#3B708B]/20 dark:to-[#3B708B]/10 dark:text-[#5B9CB8] dark:ring-[#3B708B]/20">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M3 21h18" />
                     <path d="M5 21V7l8-4 8 4v14" />
@@ -507,8 +507,8 @@ function About() {
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-800/50 dark:hover:border-emerald-500/30">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-100 to-emerald-50 text-emerald-600 ring-1 ring-emerald-100 dark:from-emerald-500/20 dark:to-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/20">
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-800/50 dark:hover:border-[#C45A1F]/30">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-[#FDF1E9] to-[#FAE1CE] text-[#C45A1F] ring-1 ring-[#C45A1F]/20 dark:from-[#C45A1F]/20 dark:to-[#C45A1F]/10 dark:text-[#E8956B] dark:ring-[#C45A1F]/20">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="m3 10 9-7 9 7" />
                     <path d="M5 9v11h14V9" />
@@ -525,11 +525,98 @@ function About() {
         </div>
       </section>
 
+      {/* ══════════════════════════════════════════════════════════════
+          WANTED / REQUESTS — NEW SECTION
+          ══════════════════════════════════════════════════════════════ */}
+      <section className="relative overflow-hidden border-y border-slate-200 bg-white transition-colors duration-300 dark:border-slate-800 dark:bg-slate-900">
+        <div className="pointer-events-none absolute -left-24 top-0 h-72 w-72 rounded-full bg-[#3B708B]/10 blur-3xl dark:bg-[#3B708B]/10" />
+        <div className="pointer-events-none absolute -right-20 bottom-0 h-72 w-72 rounded-full bg-[#C45A1F]/10 blur-3xl dark:bg-[#C45A1F]/10" />
+
+        <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+          <div className="mx-auto max-w-3xl text-center">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#3B708B]/20 bg-[#3B708B]/5 px-4 py-2 text-xs font-black uppercase tracking-[0.16em] text-[#3B708B] dark:border-[#3B708B]/30 dark:bg-[#3B708B]/10 dark:text-[#5B9CB8]">
+              <span className="h-2 w-2 rounded-full bg-[#C45A1F]" />
+              ISOKO RY'IBYIFUZO
+            </span>
+            <h2 className="mt-5 text-3xl font-black tracking-[-0.04em] sm:text-4xl">
+              Ntibisanzwe — <span className="bg-gradient-to-r from-[#C45A1F] via-[#D97435] to-[#A84A15] bg-clip-text text-transparent dark:from-[#E8956B] dark:via-[#D97435] dark:to-[#C45A1F]">vuga icyo ushaka.</span>
+            </h2>
+            <p className="mt-4 text-base leading-8 text-slate-600 dark:text-slate-400">
+              Ntugomba kubona gusa ibyo abandi bagurisha. Ushobora <strong className="font-black text-slate-900 dark:text-white">kuvuga icyo ushaka</strong> n'ingengo y'imari yawe — abagurisha bafite ibyo ushaka bazabona icyifuzo cyawe, bakakwandikira.
+            </p>
+          </div>
+
+          {/* 3 quick cards */}
+          <div className="mt-12 grid gap-5 md:grid-cols-3">
+            {[
+              {
+                icon: "📝",
+                title: "Andika icyo ushaka",
+                desc: "Vuga ikintu ushaka, ingano, ibara, n'ingengo y'imari yawe. Bidategetswe kuba ari ikintu kimwe — ushobora kuvuga byinshi.",
+                accent: "from-[#C45A1F] to-[#A84A15]",
+              },
+              {
+                icon: "🤝",
+                title: "Abagurisha barabona",
+                desc: "Icyifuzo cyawe kigaragara mu Isoko ry'Ibyifuzo. Abagurisha bafite ibyo ushaka bashobora kukwandikira cyangwa bakaguhamagara.",
+                accent: "from-[#3B708B] to-[#2A5266]",
+              },
+              {
+                icon: "💬",
+                title: "Mwumvikane",
+                desc: "Ushobora kuvugana n'ubwohereje igisubizo, ukabaza ibibazo, ukagera ku masezerano. Ntacyo utakora ku isoko.",
+                accent: "from-emerald-500 to-emerald-700",
+              },
+            ].map((item) => (
+              <article
+                key={item.title}
+                className="group relative overflow-hidden rounded-3xl border border-slate-200 bg-[#f7faff] p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#C45A1F]/40 hover:shadow-xl hover:shadow-[#C45A1F]/5 dark:border-slate-800 dark:bg-slate-800/50 dark:hover:border-[#C45A1F]/40"
+              >
+                <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${item.accent}`} />
+                <div className={`flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br ${item.accent} text-2xl shadow-lg`}>
+                  <span>{item.icon}</span>
+                </div>
+                <h3 className="mt-5 text-lg font-black text-slate-900 dark:text-white">
+                  {item.title}
+                </h3>
+                <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-400">
+                  {item.desc}
+                </p>
+              </article>
+            ))}
+          </div>
+
+          {/* Dual CTA */}
+          <div className="mt-12 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <Link
+              to="/CreatewantedAd"
+              className="group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-[#C45A1F] via-[#D97435] to-[#A84A15] px-7 py-3.5 text-sm font-black text-white shadow-[0_16px_38px_-10px_rgba(196,90,31,0.6)] transition-all hover:-translate-y-0.5 hover:shadow-[0_22px_45px_-10px_rgba(196,90,31,0.8)]"
+            >
+              <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 4.5v15m7.5-7.5h-15" />
+              </svg>
+              Vuga icyo ushaka
+            </Link>
+
+            <Link
+              to="/wanted"
+              className="group inline-flex items-center justify-center gap-2 rounded-full border border-[#3B708B]/30 bg-white px-7 py-3.5 text-sm font-black text-[#3B708B] shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#3B708B] hover:bg-[#3B708B]/5 dark:border-[#3B708B]/30 dark:bg-slate-800 dark:text-[#5B9CB8] dark:hover:border-[#5B9CB8]"
+            >
+              Reba ibyifuzo byose
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="transition-transform group-hover:translate-x-1">
+                <path d="M5 12h14m-6-6 6 6-6 6" />
+              </svg>
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* Values */}
       <section className="border-y border-slate-200 bg-white transition-colors duration-300 dark:border-slate-800 dark:bg-slate-900">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
-            <p className="text-xs font-black uppercase tracking-[0.18em] text-blue-600 dark:text-blue-400">
+            <p className="text-xs font-black uppercase tracking-[0.18em] text-[#C45A1F] dark:text-[#E8956B]">
               Amahame yacu
             </p>
             <h2 className="mt-3 text-3xl font-black tracking-[-0.04em] sm:text-4xl">
@@ -543,7 +630,7 @@ function About() {
 
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div className="rounded-2xl border border-slate-200 bg-[#f7faff] p-6 transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-800/50">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-blue-100 to-blue-50 text-blue-600 ring-1 ring-blue-100 dark:from-blue-500/20 dark:to-blue-500/10 dark:text-blue-300 dark:ring-blue-500/20">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#FDF1E9] to-[#FAE1CE] text-[#C45A1F] ring-1 ring-[#C45A1F]/20 dark:from-[#C45A1F]/20 dark:to-[#C45A1F]/10 dark:text-[#E8956B] dark:ring-[#C45A1F]/20">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
                   <circle cx="9" cy="7" r="4" />
@@ -574,7 +661,7 @@ function About() {
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-[#f7faff] p-6 transition hover:-translate-y-0.5 hover:shadow-md sm:col-span-2 lg:col-span-1 dark:border-slate-800 dark:bg-slate-800/50">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-100 to-emerald-50 text-emerald-600 ring-1 ring-emerald-100 dark:from-emerald-500/20 dark:to-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/20">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#3B708B]/10 to-[#3B708B]/5 text-[#3B708B] ring-1 ring-[#3B708B]/20 dark:from-[#3B708B]/20 dark:to-[#3B708B]/10 dark:text-[#5B9CB8] dark:ring-[#3B708B]/20">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <circle cx="12" cy="12" r="10" />
                   <path d="M2 12h20" />
@@ -594,12 +681,12 @@ function About() {
       {/* CTA */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
         <div className="relative overflow-hidden rounded-[2rem] bg-slate-950 px-6 py-10 text-white sm:px-10 sm:py-14 lg:px-14 dark:bg-slate-900 dark:ring-1 dark:ring-slate-800">
-          <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-blue-500/30 blur-3xl dark:bg-blue-500/20" />
-          <div className="pointer-events-none absolute -bottom-28 left-1/3 h-64 w-64 rounded-full bg-indigo-500/20 blur-3xl dark:bg-indigo-500/15" />
+          <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-[#C45A1F]/30 blur-3xl dark:bg-[#C45A1F]/20" />
+          <div className="pointer-events-none absolute -bottom-28 left-1/3 h-64 w-64 rounded-full bg-[#3B708B]/20 blur-3xl dark:bg-[#3B708B]/15" />
 
           <div className="relative flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-2xl">
-              <p className="text-xs font-black uppercase tracking-[0.18em] text-blue-300">
+              <p className="text-xs font-black uppercase tracking-[0.18em] text-[#E8956B]">
                 Tangira uyu munsi
               </p>
               <h2 className="mt-3 text-3xl font-black tracking-[-0.04em] sm:text-4xl">
@@ -614,7 +701,7 @@ function About() {
             <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
               <Link
                 to="/create-listing"
-                className="inline-flex items-center justify-center rounded-xl bg-blue-600 px-6 py-3.5 text-sm font-black text-white shadow-lg shadow-blue-600/25 transition hover:-translate-y-0.5 hover:bg-blue-500"
+                className="inline-flex items-center justify-center rounded-xl bg-[#C45A1F] px-6 py-3.5 text-sm font-black text-white shadow-lg shadow-[#C45A1F]/25 transition hover:-translate-y-0.5 hover:bg-[#A84A15]"
               >
                 Tangira kugurisha
               </Link>

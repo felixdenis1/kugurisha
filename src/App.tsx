@@ -13,6 +13,8 @@ import Categories from "./pages/Categories"
 import About from "./pages/About"
 import HowItWorks from "./pages/HowItWorks"
 import RentListings from "./pages/RentListings"
+import Wanted from "./pages/Wanted"
+import CreateWantedAd from "./components/CreateWantedAd"
 // Auth
 import Login from "./pages/Login"
 import Register from "./pages/Register"
@@ -53,6 +55,7 @@ import Help from "./pages/Help"
 import Cookies from "./pages/Cookies"
 
 import NotFound from "./pages/NotFound"
+import WantedFeed from "./components/WantedFeed"
 
 function App() {
   return (
@@ -78,6 +81,9 @@ function App() {
             <Route path="/help" element={<Help />} />
             <Route path="/cookies" element={<Cookies />} />
           </Route>
+         <Route path="/Wanted" element={<Wanted/>} />
+         <Route path="/CreateWantedAd" element={<CreateWantedAd/>}/>
+         <Route path="/WantedFeed" element={<WantedFeed/>}/>
 
           {/* Authentication */}
           <Route path="/login" element={<Login />} />
