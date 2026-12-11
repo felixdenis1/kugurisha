@@ -1,7 +1,7 @@
 // src/pages/Profile.tsx
 
 import { useEffect, useMemo, useRef, useState } from "react"
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import { supabase } from "../services/supabase"
 
 type ProfileData = {
@@ -119,9 +119,25 @@ const Icon = {
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
     </svg>
   ),
-  Clock: ({ className = "w-4 h-4" }: IconProps) => (
+  Cog: ({ className = "w-4 h-4" }: IconProps) => (
     <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" />
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+    </svg>
+  ),
+  Logout: ({ className = "w-4 h-4" }: IconProps) => (
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
+    </svg>
+  ),
+  Chevron: ({ className = "w-4 h-4" }: IconProps) => (
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.4} d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+    </svg>
+  ),
+  Close: ({ className = "w-4 h-4" }: IconProps) => (
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
     </svg>
   ),
 }
@@ -183,12 +199,19 @@ function useCountUp(target: number, duration = 800) {
   return value
 }
 
-type TabKey = "general" | "security" | "activity"
+type TabKey = "general" | "security"
+
+const SETTINGS_TABS: { key: TabKey; label: string; description: string; icon: typeof Icon.User }[] = [
+  { key: "general", label: "Amakuru", description: "Amazina, telefoni n'ifoto", icon: Icon.User },
+  { key: "security", label: "Umutekano", description: "Email na password", icon: Icon.Lock },
+]
 
 /* ──────────────────────────────────────────────────────────────────────────
    MAIN COMPONENT
    ────────────────────────────────────────────────────────────────────────── */
 export default function Profile() {
+  const navigate = useNavigate()
+
   const [profile, setProfile] = useState<ProfileData | null>(null)
   const [email, setEmail] = useState("")
   const [fullName, setFullName] = useState("")
@@ -212,6 +235,8 @@ export default function Profile() {
   const [error, setError] = useState("")
   const [tab, setTab] = useState<TabKey>("general")
   const [focused, setFocused] = useState<string | null>(null)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [mobileNavOpen, setMobileNavOpen] = useState(false)
 
   useEffect(() => { void loadProfile() }, [])
 
@@ -344,6 +369,12 @@ export default function Profile() {
     }
   }
 
+  async function handleLogout() {
+    setSettingsOpen(false)
+    await supabase.auth.signOut()
+    navigate("/", { replace: true })
+  }
+
   const displayAvatar = avatarPreview || avatarUrl
   const strength = useMemo(() => getPasswordStrength(newPassword), [newPassword])
   const passwordsMatch = confirmPassword.length > 0 && newPassword === confirmPassword
@@ -377,18 +408,20 @@ export default function Profile() {
   /* ─────────── MAIN ─────────── */
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#f4f8fb] text-[#102436] dark:bg-[#060f19] dark:text-slate-100">
-      {/* Ambient glows */}
+      {/* Ambient glows (hidden on mobile for perf) */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -top-40 -left-40 h-[600px] w-[600px] rounded-full bg-blue-500/10 blur-[140px] dark:bg-blue-500/[0.06]" />
-        <div className="absolute top-1/3 -right-40 h-[600px] w-[600px] rounded-full bg-[#FF5D00]/10 blur-[140px] dark:bg-[#FF5D00]/[0.06]" />
-        <div className="absolute bottom-0 left-1/3 h-[500px] w-[500px] rounded-full bg-indigo-500/10 blur-[140px] dark:bg-indigo-500/[0.04]" />
+        <div className="absolute -top-40 -left-40 hidden h-[600px] w-[600px] rounded-full bg-blue-500/10 blur-[140px] dark:bg-blue-500/[0.06] sm:block" />
+        <div className="absolute top-1/3 -right-40 hidden h-[600px] w-[600px] rounded-full bg-[#FF5D00]/10 blur-[140px] dark:bg-[#FF5D00]/[0.06] sm:block" />
       </div>
 
       {/* HEADER */}
       <header className="sticky top-0 z-30 border-b border-slate-200/60 bg-white/70 backdrop-blur-2xl dark:border-white/10 dark:bg-[#060f19]/70">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <Link to="/" className="group flex items-center gap-2.5">
-            
+            <img src="/favicon.svg" alt="KUGURISHA" className="h-8 w-8 object-contain" />
+            <span className="hidden text-sm font-black tracking-tight text-slate-900 dark:text-white sm:inline">
+              KUGURISHA<span className="text-[#FF5D00]">.COM</span>
+            </span>
           </Link>
 
           <div className="flex items-center gap-2">
@@ -399,12 +432,77 @@ export default function Profile() {
               <Icon.Dashboard className="w-3.5 h-3.5" />
               Dashboard
             </Link>
+
+            {/* SETTINGS GEAR */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setSettingsOpen((p) => !p)}
+                className={`flex h-10 w-10 items-center justify-center rounded-full border shadow-sm transition ${
+                  settingsOpen
+                    ? "border-[#FF5D00] bg-[#FF5D00]/10 text-[#FF5D00]"
+                    : "border-slate-200/80 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-300"
+                }`}
+                aria-label="Settings"
+              >
+                <Icon.Cog className="w-4 h-4" />
+              </button>
+
+              {settingsOpen && (
+                <>
+                  <div
+                    className="fixed inset-0 z-40"
+                    onClick={() => setSettingsOpen(false)}
+                  />
+                  <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-56 overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-2xl dark:border-white/10 dark:bg-slate-900">
+                    <div className="border-b border-slate-100 p-3 dark:border-white/5">
+                      <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">Igenamiterere</p>
+                      <p className="mt-0.5 truncate text-sm font-black text-slate-900 dark:text-white">
+                        {fullName || "Umukoresha"}
+                      </p>
+                      <p className="truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                        {email || "—"}
+                      </p>
+                    </div>
+                    <div className="p-1">
+                      <Link
+                        to="/dashboard"
+                        onClick={() => setSettingsOpen(false)}
+                        className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-xs font-bold text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/5"
+                      >
+                        <Icon.Dashboard className="w-4 h-4 text-slate-400" />
+                        Dashboard
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => { setTab("security"); setSettingsOpen(false) }}
+                        className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-xs font-bold text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/5"
+                      >
+                        <Icon.Shield className="w-4 h-4 text-slate-400" />
+                        Umutekano
+                      </button>
+                    </div>
+                    <div className="border-t border-slate-100 p-1 dark:border-white/5">
+                      <button
+                        type="button"
+                        onClick={() => void handleLogout()}
+                        className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-xs font-bold text-rose-600 transition hover:bg-rose-50 dark:hover:bg-rose-500/10"
+                      >
+                        <Icon.Logout className="w-4 h-4" />
+                        Sohoka
+                      </button>
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+
             <Link
               to="/"
               className="group inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#FF5D00] via-[#FF7424] to-[#e05200] px-4 py-2 text-xs font-black text-white shadow-md shadow-[#FF5D00]/30 transition hover:-translate-y-0.5"
             >
               <Icon.ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-0.5" />
-              Ahabanza
+              <span className="hidden sm:inline">Ahabanza</span>
             </Link>
           </div>
         </div>
@@ -412,36 +510,25 @@ export default function Profile() {
 
       {/* HERO */}
       <section className="relative">
-       {/* Cover */}
-<div className="relative h-40 overflow-hidden sm:h-48">
-  <div className="absolute inset-0 bg-gradient-to-b from-slate-100/80 via-slate-50/40 to-transparent dark:from-white/[0.03] dark:via-white/[0.01] dark:to-transparent" />
-  <div className="absolute inset-0 opacity-[0.035]" style={{ backgroundImage: "radial-gradient(circle, currentColor 1px, transparent 1px)", backgroundSize: "22px 22px" }} />
-  <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-blue-500/[0.06] blur-3xl dark:bg-blue-500/[0.04]" />
-  <div className="absolute -bottom-20 -left-20 h-72 w-72 rounded-full bg-indigo-500/[0.06] blur-3xl dark:bg-indigo-500/[0.04]" />
+        <div className="relative h-32 overflow-hidden sm:h-40">
+          <div className="absolute inset-0 bg-gradient-to-br from-blue-500/20 via-indigo-500/10 to-[#FF5D00]/20 dark:from-blue-500/10 dark:via-indigo-500/5 dark:to-[#FF5D00]/10" />
+          <div className="absolute inset-0 opacity-[0.035]" style={{ backgroundImage: "radial-gradient(circle, currentColor 1px, transparent 1px)", backgroundSize: "22px 22px" }} />
+        </div>
 
-  <div className="absolute inset-x-0 top-6 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-    <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-white/80 px-3 py-1.5 text-[10px] font-black uppercase tracking-widest text-slate-600 backdrop-blur dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-300">
-      <Icon.Sparkles className="w-3 h-3 text-[#FF5D00]" />
-      Konti yanjye
-    </div>
-  </div>
-</div>
-
-        {/* Avatar + info */}
-        <div className="relative mx-auto -mt-20 max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div className="flex items-end gap-5">
+        <div className="relative mx-auto -mt-14 max-w-7xl px-4 sm:-mt-16 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-end">
               <div className="relative shrink-0">
-                <div className="rounded-[1.75rem] bg-[#f4f8fb] p-1.5 shadow-2xl dark:bg-[#060f19]">
+                <div className="rounded-3xl bg-[#f4f8fb] p-1 shadow-xl dark:bg-[#060f19]">
                   {displayAvatar ? (
                     <img
                       src={displayAvatar}
                       alt="Avatar"
-                      className="h-24 w-24 rounded-[1.5rem] border-2 border-white object-cover shadow-lg dark:border-white/20 sm:h-28 sm:w-28"
+                      className="h-24 w-24 rounded-2xl border-2 border-white object-cover dark:border-white/20 sm:h-28 sm:w-28"
                       onError={(e) => { e.currentTarget.style.display = "none" }}
                     />
                   ) : (
-                    <div className="flex h-24 w-24 items-center justify-center rounded-[1.5rem] border-2 border-white bg-gradient-to-br from-blue-500 to-indigo-600 text-3xl font-black text-white shadow-lg dark:border-white/20 sm:h-28 sm:w-28">
+                    <div className="flex h-24 w-24 items-center justify-center rounded-2xl border-2 border-white bg-gradient-to-br from-blue-500 to-indigo-600 text-3xl font-black text-white dark:border-white/20 sm:h-28 sm:w-28">
                       {getInitials(fullName)}
                     </div>
                   )}
@@ -466,17 +553,95 @@ export default function Profile() {
                     <Icon.ShieldCheck className="w-3 h-3" />
                     {profile?.is_active ? "Active" : "Inactive"}
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-bold text-slate-600 dark:bg-white/[0.06] dark:text-slate-300">
-                    <Icon.Mail className="w-3 h-3" />
-                    {email || "—"}
+                  <span className="inline-flex max-w-[240px] items-center gap-1 truncate rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-bold text-slate-600 dark:bg-white/[0.06] dark:text-slate-300">
+                    <Icon.Mail className="w-3 h-3 shrink-0" />
+                    <span className="truncate">{email || "—"}</span>
                   </span>
                 </div>
               </div>
             </div>
 
-            {/* Completeness */}
-            <div className="w-full shrink-0 rounded-2xl border border-slate-200/70 bg-white/80 p-3.5 shadow-sm backdrop-blur dark:border-white/10 dark:bg-slate-900/60 sm:w-auto">
-              <div className="flex items-center justify-between gap-6">
+            {/* Mobile tabs summary */}
+            <div className="flex items-center gap-2 sm:hidden">
+              <button
+                type="button"
+                onClick={() => setMobileNavOpen((p) => !p)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-white px-3.5 py-2 text-xs font-black text-slate-700 shadow-sm dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-200"
+              >
+                <Icon.Cog className="w-3.5 h-3.5" />
+                Igenamiterere
+                <Icon.Chevron className={`w-3.5 h-3.5 transition-transform ${mobileNavOpen ? "rotate-180" : ""}`} />
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* MAIN GRID */}
+      <section className="relative mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
+          {/* SIDEBAR NAV */}
+          <aside className="hidden lg:block">
+            <nav className="sticky top-20 space-y-1 rounded-2xl border border-slate-200/70 bg-white/90 p-2 shadow-sm backdrop-blur-sm dark:border-white/10 dark:bg-slate-900/60">
+              <p className="px-3 pb-2 pt-2 text-[10px] font-black uppercase tracking-wider text-slate-400">
+                Konti yawe
+              </p>
+              {SETTINGS_TABS.map((t) => {
+                const TabIcon = t.icon
+                const active = tab === t.key
+                return (
+                  <button
+                    key={t.key}
+                    type="button"
+                    onClick={() => setTab(t.key)}
+                    className={`flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition ${
+                      active
+                        ? "bg-[#FF5D00]/10 text-[#FF5D00]"
+                        : "text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/5"
+                    }`}
+                  >
+                    <TabIcon className="mt-0.5 w-4 h-4 shrink-0" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-black">{t.label}</span>
+                      <span className="mt-0.5 block text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                        {t.description}
+                      </span>
+                    </span>
+                  </button>
+                )
+              })}
+
+              <div className="my-2 h-px bg-slate-200/70 dark:bg-white/5" />
+
+              <Link
+                to="/dashboard"
+                className="flex items-start gap-3 rounded-xl px-3 py-2.5 text-left text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/5"
+              >
+                <Icon.Dashboard className="mt-0.5 w-4 h-4 shrink-0" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-black">Dashboard</span>
+                  <span className="mt-0.5 block text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                    Amatangazo n'ibikorwa
+                  </span>
+                </span>
+              </Link>
+
+              <button
+                type="button"
+                onClick={() => void handleLogout()}
+                className="flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left text-rose-600 transition hover:bg-rose-50 dark:hover:bg-rose-500/10"
+              >
+                <Icon.Logout className="mt-0.5 w-4 h-4 shrink-0" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-black">Sohoka</span>
+                  <span className="mt-0.5 block text-[11px] font-medium opacity-70">Funga iyi sesiyo</span>
+                </span>
+              </button>
+            </nav>
+
+            {/* Completeness card */}
+            <div className="mt-4 rounded-2xl border border-slate-200/70 bg-white/90 p-4 shadow-sm backdrop-blur-sm dark:border-white/10 dark:bg-slate-900/60">
+              <div className="flex items-center justify-between">
                 <div>
                   <p className="text-[9px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">Umubare wuzuye</p>
                   <p className="mt-0.5 text-lg font-black text-slate-900 dark:text-white">
@@ -501,47 +666,44 @@ export default function Profile() {
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
+          </aside>
 
-      {/* TABS */}
-      <section className="relative mx-auto mt-8 max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex overflow-x-auto rounded-full border border-slate-200/70 bg-white/70 p-1 backdrop-blur dark:border-white/10 dark:bg-slate-900/60">
-          {[
-            { key: "general" as TabKey, label: "Amakuru", icon: Icon.User },
-            { key: "security" as TabKey, label: "Umutekano", icon: Icon.Lock },
-            { key: "activity" as TabKey, label: "Ibikorwa", icon: Icon.Clock },
-          ].map((t) => {
-            const isActive = tab === t.key
-            const TabIcon = t.icon
-            return (
-              <button
-                key={t.key}
-                type="button"
-                onClick={() => setTab(t.key)}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-black transition-all ${
-                  isActive
-                    ? "bg-gradient-to-r from-[#FF5D00] to-[#e05200] text-white shadow-md shadow-[#FF5D00]/25"
-                    : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-                }`}
-              >
-                <TabIcon className="w-3.5 h-3.5" />
-                {t.label}
-              </button>
-            )
-          })}
-        </div>
-      </section>
+          {/* MOBILE TAB LIST */}
+          {mobileNavOpen && (
+            <nav className="rounded-2xl border border-slate-200/70 bg-white/90 p-2 shadow-sm backdrop-blur-sm dark:border-white/10 dark:bg-slate-900/60 lg:hidden">
+              {SETTINGS_TABS.map((t) => {
+                const TabIcon = t.icon
+                const active = tab === t.key
+                return (
+                  <button
+                    key={t.key}
+                    type="button"
+                    onClick={() => { setTab(t.key); setMobileNavOpen(false) }}
+                    className={`flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition ${
+                      active
+                        ? "bg-[#FF5D00]/10 text-[#FF5D00]"
+                        : "text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/5"
+                    }`}
+                  >
+                    <TabIcon className="mt-0.5 w-4 h-4 shrink-0" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-black">{t.label}</span>
+                      <span className="mt-0.5 block text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                        {t.description}
+                      </span>
+                    </span>
+                  </button>
+                )
+              })}
+            </nav>
+          )}
 
-      {/* CONTENT */}
-      <section className="relative mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-          <div className="space-y-5">
-            {/* GENERAL TAB */}
+          {/* CONTENT */}
+          <div className="min-w-0 space-y-5">
+            {/* GENERAL */}
             {tab === "general" && (
-              <div className="overflow-hidden rounded-[1.75rem] border border-slate-200/70 bg-white/90 shadow-sm backdrop-blur-sm dark:border-white/10 dark:bg-slate-900/60">
-                <div className="flex items-center gap-3 border-b border-slate-100 px-6 py-4 dark:border-white/10">
+              <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90 shadow-sm backdrop-blur-sm dark:border-white/10 dark:bg-slate-900/60">
+                <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-4 dark:border-white/10 sm:px-6">
                   <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
                     <Icon.User className="w-4 h-4" />
                   </span>
@@ -551,7 +713,7 @@ export default function Profile() {
                   </div>
                 </div>
 
-                <form onSubmit={handleSaveProfile} className="space-y-5 p-6">
+                <form onSubmit={handleSaveProfile} className="space-y-5 p-5 sm:p-6">
                   {/* Avatar */}
                   <div>
                     <label className="text-xs font-black text-slate-700 dark:text-slate-300">Ifoto yawe</label>
@@ -574,7 +736,7 @@ export default function Profile() {
                             onClick={clearAvatarPreview}
                             className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-rose-500 text-[10px] text-white shadow-md"
                           >
-                            ×
+                            <Icon.Close className="w-3 h-3" />
                           </button>
                         )}
                       </div>
@@ -665,12 +827,12 @@ export default function Profile() {
               </div>
             )}
 
-            {/* SECURITY TAB */}
+            {/* SECURITY */}
             {tab === "security" && (
-              <>
+              <div className="space-y-5">
                 {/* Email */}
-                <div className="overflow-hidden rounded-[1.75rem] border border-slate-200/70 bg-white/90 shadow-sm backdrop-blur-sm dark:border-white/10 dark:bg-slate-900/60">
-                  <div className="flex items-center gap-3 border-b border-slate-100 px-6 py-4 dark:border-white/10">
+                <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90 shadow-sm backdrop-blur-sm dark:border-white/10 dark:bg-slate-900/60">
+                  <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-4 dark:border-white/10 sm:px-6">
                     <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
                       <Icon.Mail className="w-4 h-4" />
                     </span>
@@ -680,9 +842,9 @@ export default function Profile() {
                     </div>
                   </div>
 
-                  <form onSubmit={handleUpdateEmail} className="space-y-4 p-6">
+                  <form onSubmit={handleUpdateEmail} className="space-y-4 p-5 sm:p-6">
                     <div className="flex items-center justify-between rounded-xl border border-slate-200/70 bg-slate-50/60 px-3 py-2.5 dark:border-white/10 dark:bg-white/[0.02]">
-                      <div className="flex items-center gap-2 min-w-0">
+                      <div className="flex min-w-0 items-center gap-2">
                         <Icon.Mail className="w-3.5 h-3.5 shrink-0 text-slate-400" />
                         <div className="min-w-0">
                           <p className="text-[9px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">Email y'ubu</p>
@@ -744,8 +906,8 @@ export default function Profile() {
                 </div>
 
                 {/* Password */}
-                <div className="overflow-hidden rounded-[1.75rem] border border-slate-200/70 bg-white/90 shadow-sm backdrop-blur-sm dark:border-white/10 dark:bg-slate-900/60">
-                  <div className="flex items-center gap-3 border-b border-slate-100 px-6 py-4 dark:border-white/10">
+                <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90 shadow-sm backdrop-blur-sm dark:border-white/10 dark:bg-slate-900/60">
+                  <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-4 dark:border-white/10 sm:px-6">
                     <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FF5D00]/10 text-[#FF5D00]">
                       <Icon.Key className="w-4 h-4" />
                     </span>
@@ -755,7 +917,7 @@ export default function Profile() {
                     </div>
                   </div>
 
-                  <form onSubmit={handleUpdatePassword} className="space-y-4 p-6">
+                  <form onSubmit={handleUpdatePassword} className="space-y-4 p-5 sm:p-6">
                     <div>
                       <label className="flex items-center justify-between text-xs font-black text-slate-700 dark:text-slate-300">
                         <span>Password nshya</span>
@@ -858,50 +1020,6 @@ export default function Profile() {
                     </button>
                   </form>
                 </div>
-              </>
-            )}
-
-            {/* ACTIVITY TAB */}
-            {tab === "activity" && (
-              <div className="overflow-hidden rounded-[1.75rem] border border-slate-200/70 bg-white/90 shadow-sm backdrop-blur-sm dark:border-white/10 dark:bg-slate-900/60">
-                <div className="flex items-center gap-3 border-b border-slate-100 px-6 py-4 dark:border-white/10">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
-                    <Icon.Clock className="w-4 h-4" />
-                  </span>
-                  <div>
-                    <p className="text-[10px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Ibikorwa</p>
-                    <h2 className="text-sm font-black text-slate-900 dark:text-white">Amakuru y'ikiganiro</h2>
-                  </div>
-                </div>
-
-                <div className="p-6 space-y-3">
-                  {[
-                    { icon: Icon.ShieldCheck, label: "Konti yaremye", value: "—", tone: "emerald" },
-                    { icon: Icon.Mail, label: "Email yemejwe", value: "—", tone: "blue" },
-                    { icon: Icon.Phone, label: "Telefoni yongeweho", value: "—", tone: "indigo" },
-                  ].map((item) => {
-                    const ItemIcon = item.icon
-                    const toneClass: Record<string, string> = {
-                      emerald: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-                      blue: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
-                      indigo: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400",
-                    }
-                    return (
-                      <div key={item.label} className="flex items-center gap-3 rounded-xl border border-slate-200/70 bg-slate-50/60 p-3 dark:border-white/10 dark:bg-white/[0.02]">
-                        <span className={`flex h-9 w-9 items-center justify-center rounded-lg ${toneClass[item.tone]}`}>
-                          <ItemIcon className="w-4 h-4" />
-                        </span>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-xs font-black text-slate-900 dark:text-white">{item.label}</p>
-                          <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">{item.value}</p>
-                        </div>
-                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-                          <Icon.Check className="w-3 h-3" />
-                        </span>
-                      </div>
-                    )
-                  })}
-                </div>
               </div>
             )}
 
@@ -924,56 +1042,6 @@ export default function Profile() {
               </div>
             )}
           </div>
-
-          {/* SIDEBAR */}
-          <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
-            <div className="overflow-hidden rounded-[1.75rem] border border-slate-200/70 bg-white/90 shadow-sm backdrop-blur-sm dark:border-white/10 dark:bg-slate-900/60">
-              <div className="p-5">
-                <p className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">Aka kanya</p>
-                <div className="mt-3 space-y-2">
-                  {[
-                    { label: "Uruhare", value: profile?.role ? formatRole(profile.role) : "—", icon: Icon.Store },
-                    { label: "Email", value: email || "—", icon: Icon.Mail },
-                    { label: "Telefoni", value: phone || "Ntabwo irashyirwaho", icon: Icon.Phone },
-                  ].map((item) => {
-                    const ItemIcon = item.icon
-                    return (
-                      <div key={item.label} className="flex items-center gap-2.5 rounded-lg bg-slate-50/60 p-2.5 dark:bg-white/[0.02]">
-                        <ItemIcon className="w-3.5 h-3.5 shrink-0 text-slate-400" />
-                        <div className="min-w-0 flex-1">
-                          <p className="text-[9px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">{item.label}</p>
-                          <p className="truncate text-[11px] font-bold text-slate-900 dark:text-white">{item.value}</p>
-                        </div>
-                      </div>
-                    )
-                  })}
-                </div>
-              </div>
-            </div>
-
-            <Link
-              to="/dashboard"
-              className="group flex items-center justify-between gap-3 rounded-2xl border border-blue-500/25 bg-gradient-to-br from-blue-500/[0.06] to-indigo-500/[0.06] p-4 shadow-sm backdrop-blur transition hover:border-blue-500/40 hover:from-blue-500/[0.1] hover:to-indigo-500/[0.1] dark:border-blue-500/25 dark:from-blue-500/[0.08] dark:to-indigo-500/[0.08]"
-            >
-              <div>
-                <p className="text-[10px] font-black uppercase tracking-wider text-blue-600 dark:text-blue-400">Umwirondoro</p>
-                <p className="mt-0.5 text-xs font-black text-slate-900 dark:text-white">Jya kuri Dashboard</p>
-              </div>
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/70 text-slate-600 transition group-hover:bg-[#FF5D00] group-hover:text-white dark:bg-white/[0.06] dark:text-white">
-                <Icon.ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-              </span>
-            </Link>
-
-            <div className="rounded-2xl border border-slate-200/70 bg-white/90 p-4 shadow-sm backdrop-blur-sm dark:border-white/10 dark:bg-slate-900/60">
-              <p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                <Icon.Shield className="w-3 h-3 text-emerald-500" />
-                Umutekano
-              </p>
-              <p className="mt-2 text-[11px] font-medium leading-5 text-slate-600 dark:text-slate-400">
-                Amakuru yawe arinzwe neza. Ntubwira umuntu uwo ari we wese ijambo ry'ibanga cyangwa kode yawe.
-              </p>
-            </div>
-          </aside>
         </div>
       </section>
 
