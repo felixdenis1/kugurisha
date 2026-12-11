@@ -33,6 +33,20 @@ type Message = {
   created_at: string
 }
 
+type Profile = {
+  id: string
+  full_name: string | null
+  avatar_url: string | null
+}
+
+type ConversationPreview = {
+  conversation: Conversation
+  listing: Listing | null
+  otherUser: Profile | null
+  lastMessage: Message | null
+  unreadCount: number
+}
+
 /* ──────────────────────────────────────────────────────────────────────────
    ICON SYSTEM
    ────────────────────────────────────────────────────────────────────────── */
@@ -41,11 +55,6 @@ const Icon = {
   ArrowLeft: ({ className = "w-4 h-4" }: IconProps) => (
     <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
-    </svg>
-  ),
-  ArrowUpRight: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25" />
     </svg>
   ),
   Send: ({ className = "w-4 h-4" }: IconProps) => (
@@ -68,34 +77,9 @@ const Icon = {
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.3} d="M4.5 12.75l4 4L16 9.25M12 16.75l2 2 8.5-9.5" />
     </svg>
   ),
-  Phone: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
-    </svg>
-  ),
-  Video: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25h-9A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z" />
-    </svg>
-  ),
   More: ({ className = "w-4 h-4" }: IconProps) => (
     <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M6.75 12a.75.75 0 11-1.5 0 .75.75 0 011.5 0zM12.75 12a.75.75 0 11-1.5 0 .75.75 0 011.5 0zM18.75 12a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" />
-    </svg>
-  ),
-  Bolt: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
-    </svg>
-  ),
-  Sparkles: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" />
-    </svg>
-  ),
-  Shield: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
     </svg>
   ),
   Alert: ({ className = "w-4 h-4" }: IconProps) => (
@@ -103,35 +87,9 @@ const Icon = {
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
     </svg>
   ),
-  Info: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
-    </svg>
-  ),
   Tag: ({ className = "w-4 h-4" }: IconProps) => (
     <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z" />
-    </svg>
-  ),
-  Pencil: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M19.5 7.125L16.875 4.5" />
-    </svg>
-  ),
-  Trash: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
-    </svg>
-  ),
-  Close: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-    </svg>
-  ),
-  Save: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M17.25 7.5V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v12a2.25 2.25 0 002.25 2.25h13.5A2.25 2.25 0 0021 18V8.25A2.25 2.25 0 0018.75 6h-1.5zm-10.5-3.75h9v3.75h-9V3.75zm10.5 16.5H5.25V13.5h12v6.75z" />
     </svg>
   ),
 }
@@ -141,781 +99,536 @@ export default function Messages() {
   const navigate = useNavigate()
 
   const [userId, setUserId] = useState<string | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState("")
+  
+  // Sidebar data
+  const [conversations, setConversations] = useState<ConversationPreview[]>([])
+  
+  // Active chat data
   const [conversation, setConversation] = useState<Conversation | null>(null)
+  const [otherUser, setOtherUser] = useState<Profile | null>(null)
   const [listing, setListing] = useState<Listing | null>(null)
   const [messages, setMessages] = useState<Message[]>([])
   const [newMessage, setNewMessage] = useState("")
-  const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
-  const [error, setError] = useState("")
-  const [isOtherTyping, setIsOtherTyping] = useState(false)
   const [isOtherOnline, setIsOtherOnline] = useState(false)
-  const [channelReady, setChannelReady] = useState(false)
-
-  // Message edit/delete state
-  const [editingId, setEditingId] = useState<string | null>(null)
-  const [editText, setEditText] = useState("")
-  const [savingEdit, setSavingEdit] = useState(false)
-  const [deletingId, setDeletingId] = useState<string | null>(null)
-  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
 
   const bottomRef = useRef<HTMLDivElement | null>(null)
   const textareaRef = useRef<HTMLTextAreaElement | null>(null)
-  const editTextareaRef = useRef<HTMLTextAreaElement | null>(null)
   const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null)
-  const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
+  // 1) Initialize: Load sidebar conversations and (if conversationId exists) load active chat
   useEffect(() => {
-    if (!conversationId) { navigate("/messages"); return }
-    loadConversation()
-    return () => {
-      if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current)
-      if (channelRef.current) { supabase.removeChannel(channelRef.current); channelRef.current = null }
+    if (!conversationId) {
+      loadConversationsList()
     }
   }, [conversationId])
 
-  useEffect(() => { scrollToBottom() }, [messages, isOtherTyping])
-
-  // Focus the inline edit textarea and size it when entering edit mode
+  // 2) Load active conversation when ID changes
   useEffect(() => {
-    if (editingId && editTextareaRef.current) {
-      const ta = editTextareaRef.current
-      ta.focus()
-      ta.setSelectionRange(ta.value.length, ta.value.length)
-      ta.style.height = "auto"
-      ta.style.height = `${Math.min(ta.scrollHeight, 140)}px`
+    if (conversationId) {
+      loadActiveConversation(conversationId)
+    } else {
+      setConversation(null)
+      setMessages([])
+      setOtherUser(null)
+      setListing(null)
     }
-  }, [editingId])
+    return () => {
+      if (channelRef.current) {
+        supabase.removeChannel(channelRef.current)
+        channelRef.current = null
+      }
+    }
+  }, [conversationId])
 
-  async function loadConversation() {
+  // 3) Auto-scroll on new messages
+  useEffect(() => {
+    if (messages.length > 0 || conversationId) scrollToBottom()
+  }, [messages, conversationId])
+
+  async function loadConversationsList() {
     try {
       setLoading(true); setError("")
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) { navigate("/login"); return }
       setUserId(user.id)
-      if (!conversationId) { navigate("/messages"); return }
 
-      const { data: conversationData, error: conversationError } = await supabase
+      const { data: convData, error: convErr } = await supabase
         .from("conversations")
         .select(`id, listing_id, buyer_id, seller_id, created_at, updated_at`)
-        .eq("id", conversationId).single()
-      if (conversationError) throw conversationError
+        .or(`buyer_id.eq.${user.id},seller_id.eq.${user.id}`)
+        .order("updated_at", { ascending: false })
 
-      const currentConversation = conversationData as Conversation
-      const isParticipant =
-        currentConversation.buyer_id === user.id || currentConversation.seller_id === user.id
-      if (!isParticipant) throw new Error("Ntibyemewe kubona ubu butumwa.")
+      if (convErr) throw convErr
 
-      setConversation(currentConversation)
-
-      const { data: listingData, error: listingError } = await supabase
-        .from("listings")
-        .select(`id, title, price, currency, status`)
-        .eq("id", currentConversation.listing_id).single()
-      if (!listingError && listingData) setListing(listingData as Listing)
-
-      const { data: messagesData, error: messagesError } = await supabase
-        .from("messages")
-        .select(`id, conversation_id, sender_id, message, is_read, created_at`)
-        .eq("conversation_id", conversationId)
-        .order("created_at", { ascending: true })
-      if (messagesError) throw messagesError
-
-      setMessages((messagesData ?? []) as Message[])
-
-      const unreadIds = (messagesData ?? [])
-        .filter((m) => m.sender_id !== user.id && !m.is_read)
-        .map((m) => m.id)
-      if (unreadIds.length > 0) {
-        await supabase.from("messages").update({ is_read: true }).in("id", unreadIds)
+      const conversationsRaw = (convData || []) as Conversation[]
+      if (conversationsRaw.length === 0) {
+        setConversations([])
+        setLoading(false)
+        return
       }
 
-      setupRealtimeChannel(conversationId, user.id)
+      const listingIds = Array.from(new Set(conversationsRaw.map(c => c.listing_id).filter(Boolean)))
+      const otherUserIds = Array.from(new Set(conversationsRaw.map(c => c.buyer_id === user.id ? c.seller_id : c.buyer_id).filter(Boolean)))
+      const conversationIds = conversationsRaw.map(c => c.id)
+
+      const [listingsRes, profilesRes, messagesRes] = await Promise.all([
+        supabase.from("listings").select("id, title, price, currency, status").in("id", listingIds),
+        supabase.from("profiles").select("id, full_name, avatar_url").in("id", otherUserIds),
+        supabase.from("messages").select("id, conversation_id, sender_id, message, is_read, created_at").in("conversation_id", conversationIds).order("created_at", { ascending: false })
+      ])
+
+      const listingsMap = new Map((listingsRes.data || []).map(l => [l.id, l]))
+      const profilesMap = new Map((profilesRes.data || []).map(p => [p.id, p]))
+      
+      const messagesMap = new Map<string, Message[]>()
+      const unreadMap = new Map<string, number>()
+      
+      ;(messagesRes.data || []).forEach((m: any) => {
+        if (!messagesMap.has(m.conversation_id)) messagesMap.set(m.conversation_id, [])
+        messagesMap.get(m.conversation_id)!.push(m)
+        
+        if (m.sender_id !== user.id && !m.is_read) {
+          unreadMap.set(m.conversation_id, (unreadMap.get(m.conversation_id) || 0) + 1)
+        }
+      })
+
+      const previews: ConversationPreview[] = conversationsRaw.map(c => {
+        const otherId = c.buyer_id === user.id ? c.seller_id : c.buyer_id
+        const convMessages = messagesMap.get(c.id) || []
+        return {
+          conversation: c,
+          listing: listingsMap.get(c.listing_id) || null,
+          otherUser: profilesMap.get(otherId) || null,
+          lastMessage: convMessages[0] || null,
+          unreadCount: unreadMap.get(c.id) || 0,
+        }
+      })
+
+      setConversations(previews)
     } catch (err) {
-      console.error("Load conversation error:", err)
-      setError(err instanceof Error ? err.message : "Habaye ikibazo mu gufungura ubutumwa.")
-    } finally { setLoading(false) }
+      console.error("Load conversations error:", err)
+      setError("Habaye ikibazo mu kuzana ubutumwa.")
+    } finally {
+      setLoading(false)
+    }
   }
 
-  function setupRealtimeChannel(currentConversationId: string, currentUserId: string) {
-    if (channelRef.current) supabase.removeChannel(channelRef.current)
-    setChannelReady(false)
+  async function loadActiveConversation(id: string) {
+    try {
+      setLoading(true); setError("")
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) { navigate("/login"); return }
+      setUserId(user.id)
 
-    const channel = supabase.channel(`conversation-${currentConversationId}`, {
-      config: {
-        broadcast: { self: false },
-        presence: { key: currentUserId },
-      },
+      const { data: convData, error: convErr } = await supabase
+        .from("conversations").select(`id, listing_id, buyer_id, seller_id, created_at, updated_at`).eq("id", id).single()
+      if (convErr) throw convErr
+
+      const activeConv = convData as Conversation
+      const isParticipant = activeConv.buyer_id === user.id || activeConv.seller_id === user.id
+      if (!isParticipant) throw new Error("Ntibyemewe kubona ubu butumwa.")
+
+      setConversation(activeConv)
+
+      const otherId = activeConv.buyer_id === user.id ? activeConv.seller_id : activeConv.buyer_id
+
+      const [otherUserRes, listingRes, messagesRes] = await Promise.all([
+        supabase.from("profiles").select("id, full_name, avatar_url").eq("id", otherId).maybeSingle(),
+        supabase.from("listings").select("id, title, price, currency, status").eq("id", activeConv.listing_id).maybeSingle(),
+        supabase.from("messages").select("*").eq("conversation_id", id).order("created_at", { ascending: true })
+      ])
+
+      if (otherUserRes.data) setOtherUser(otherUserRes.data)
+      if (listingRes.data) setListing(listingRes.data)
+      
+      const msgs = (messagesRes.data || []) as Message[]
+      setMessages(msgs)
+
+      // Mark unread as read
+      const unreadIds = msgs.filter(m => m.sender_id !== user.id && !m.is_read).map(m => m.id)
+      if (unreadIds.length > 0) {
+        await supabase.from("messages").update({ is_read: true }).in("id", unreadIds)
+        
+        // 🆕 DISPATCH EVENT SO HEADER UPDATES
+        window.dispatchEvent(new Event("messages-read"))
+      }
+
+      setupRealtimeChannel(id, user.id)
+    } catch (err) {
+      console.error("Load active conversation error:", err)
+      setError(err instanceof Error ? err.message : "Habaye ikibazo.")
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  function setupRealtimeChannel(currentId: string, currentUserId: string) {
+    if (channelRef.current) supabase.removeChannel(channelRef.current)
+
+    const channel = supabase.channel(`chat-${currentId}`, {
+      config: { presence: { key: currentUserId } }
     })
 
     channel
-      .on("postgres_changes",
-        { event: "INSERT", schema: "public", table: "messages", filter: `conversation_id=eq.${currentConversationId}` },
-        async (payload) => {
-          const incomingMessage = payload.new as Message
-          if (incomingMessage.sender_id === currentUserId) return
-          setMessages((current) => {
-            if (current.some((m) => m.id === incomingMessage.id)) return current
-            return [...current, incomingMessage]
-          })
-          setIsOtherTyping(false)
-          await supabase.from("messages").update({ is_read: true }).eq("id", incomingMessage.id)
-        }
-      )
-      // Listen for UPDATE (edited messages from the other user)
-      .on("postgres_changes",
-        { event: "UPDATE", schema: "public", table: "messages", filter: `conversation_id=eq.${currentConversationId}` },
-        (payload) => {
-          const updated = payload.new as Message
-          setMessages((current) => current.map((m) => (m.id === updated.id ? { ...m, ...updated } : m)))
-        }
-      )
-      // Listen for DELETE (deleted messages from the other user)
-      .on("postgres_changes",
-        { event: "DELETE", schema: "public", table: "messages", filter: `conversation_id=eq.${currentConversationId}` },
-        (payload) => {
-          const removedId = (payload.old as { id?: string })?.id
-          if (removedId) setMessages((current) => current.filter((m) => m.id !== removedId))
-        }
-      )
-      .on("broadcast", { event: "typing" }, (payload) => {
-        const senderId = payload.payload?.userId
-        if (senderId === currentUserId) return
-        const typing = Boolean(payload.payload?.typing)
-        setIsOtherTyping(typing)
-        if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current)
-        if (typing) typingTimeoutRef.current = setTimeout(() => setIsOtherTyping(false), 3000)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `conversation_id=eq.${currentId}` }, async (payload) => {
+        const incoming = payload.new as Message
+        if (incoming.sender_id === currentUserId) return
+        setMessages(prev => prev.some(m => m.id === incoming.id) ? prev : [...prev, incoming])
+        await supabase.from("messages").update({ is_read: true }).eq("id", incoming.id)
+      })
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "messages", filter: `conversation_id=eq.${currentId}` }, (payload) => {
+        const updated = payload.new as Message
+        setMessages(prev => prev.map(m => m.id === updated.id ? { ...m, ...updated } : m))
       })
       .on("presence", { event: "sync" }, () => {
         const state = channel.presenceState()
-        const onlineUsers = Object.keys(state).filter((key) => key !== currentUserId)
+        const onlineUsers = Object.keys(state).filter(k => k !== currentUserId)
         setIsOtherOnline(onlineUsers.length > 0)
       })
       .on("presence", { event: "join" }, ({ key }) => { if (key !== currentUserId) setIsOtherOnline(true) })
-      .on("presence", { event: "leave" }, ({ key }) => {
-        if (key !== currentUserId) { setIsOtherOnline(false); setIsOtherTyping(false) }
-      })
+      .on("presence", { event: "leave" }, ({ key }) => { if (key !== currentUserId) setIsOtherOnline(false) })
       .subscribe(async (status) => {
         if (status === "SUBSCRIBED") {
-          setChannelReady(true)
-          try { await channel.track({ userId: currentUserId, onlineAt: new Date().toISOString() }) }
-          catch (e) { console.error("Presence track error:", e) }
-        } else setChannelReady(false)
+          await channel.track({ userId: currentUserId, onlineAt: new Date().toISOString() })
+        }
       })
 
     channelRef.current = channel
-  }
-
-  async function broadcastTyping(typing: boolean) {
-    const channel = channelRef.current
-    if (!channel || !channelReady || !userId) return
-    try { await channel.send({ type: "broadcast", event: "typing", payload: { userId, typing } }) }
-    catch (err) { console.error("Typing broadcast error:", err) }
-  }
-
-  function handleTyping(value: string) {
-    setNewMessage(value)
-    if (!value.trim()) {
-      void broadcastTyping(false)
-      if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current)
-      autoResizeTextarea(); return
-    }
-    void broadcastTyping(true)
-    if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current)
-    typingTimeoutRef.current = setTimeout(() => { void broadcastTyping(false) }, 1800)
-    autoResizeTextarea()
-  }
-
-  function autoResizeTextarea() {
-    const ta = textareaRef.current
-    if (!ta) return
-    ta.style.height = "auto"
-    ta.style.height = `${Math.min(ta.scrollHeight, 140)}px`
-  }
-
-  function handleKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
-    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void sendMessage() }
   }
 
   async function sendMessage() {
     const text = newMessage.trim()
     if (!text || !conversationId || !userId) return
     try {
-      setSending(true); setError("")
+      setSending(true)
       const { data, error: insertError } = await supabase
         .from("messages")
         .insert({ conversation_id: conversationId, sender_id: userId, message: text, is_read: false })
-        .select(`id, conversation_id, sender_id, message, is_read, created_at`)
-        .single()
+        .select().single()
       if (insertError) throw insertError
+      
       if (data) {
-        setMessages((current) => {
-          if (current.some((m) => m.id === data.id)) return current
-          return [...current, data as Message]
-        })
+        setMessages(prev => prev.some(m => m.id === data.id) ? prev : [...prev, data as Message])
       }
       setNewMessage("")
-      if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current)
-      void broadcastTyping(false)
       if (textareaRef.current) { textareaRef.current.style.height = "auto"; textareaRef.current.focus() }
       await supabase.from("conversations").update({ updated_at: new Date().toISOString() }).eq("id", conversationId)
     } catch (err) {
       console.error("Send message error:", err)
-      setError("Ubutumwa ntibwoherejwe. Ongera ugerageze.")
-    } finally { setSending(false) }
-  }
-
-  /* ─────────────── EDIT MESSAGE ─────────────── */
-  function startEdit(message: Message) {
-    setEditingId(message.id)
-    setEditText(message.message)
-    setConfirmDeleteId(null)
-  }
-
-  function cancelEdit() {
-    setEditingId(null)
-    setEditText("")
-  }
-
-  function handleEditKeyDown(e: KeyboardEvent<HTMLTextAreaElement>, messageId: string) {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault()
-      void saveEdit(messageId)
-    } else if (e.key === "Escape") {
-      e.preventDefault()
-      cancelEdit()
+      setError("Ubutumwa ntibwoherejwe.")
+    } finally {
+      setSending(false)
     }
   }
 
-  async function saveEdit(messageId: string) {
-    const text = editText.trim()
-    if (!text) return
-    const original = messages.find((m) => m.id === messageId)
-    if (!original || original.message === text) { cancelEdit(); return }
-
-    try {
-      setSavingEdit(true); setError("")
-      const { error: updateError } = await supabase
-        .from("messages")
-        .update({ message: text })
-        .eq("id", messageId)
-        .eq("sender_id", userId)
-      if (updateError) throw updateError
-      setMessages((current) => current.map((m) => (m.id === messageId ? { ...m, message: text } : m)))
-      cancelEdit()
-    } catch (err) {
-      console.error("Edit message error:", err)
-      setError("Ubutumwa ntibwahinduwe. Ongera ugerageze.")
-    } finally { setSavingEdit(false) }
+  function handleKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void sendMessage() }
   }
 
-  /* ─────────────── DELETE MESSAGE ─────────────── */
-  async function deleteMessage(messageId: string) {
-    try {
-      setDeletingId(messageId); setError("")
-      const { error: deleteError } = await supabase
-        .from("messages")
-        .delete()
-        .eq("id", messageId)
-        .eq("sender_id", userId)
-      if (deleteError) throw deleteError
-      setMessages((current) => current.filter((m) => m.id !== messageId))
-      setConfirmDeleteId(null)
-      if (editingId === messageId) cancelEdit()
-    } catch (err) {
-      console.error("Delete message error:", err)
-      setError("Ubutumwa ntibwasibwe. Ongera ugerageze.")
-    } finally { setDeletingId(null) }
+  function handleTextareaChange(e: React.ChangeEvent<HTMLTextAreaElement>) {
+    setNewMessage(e.target.value)
+    const ta = e.currentTarget
+    ta.style.height = "auto"
+    ta.style.height = `${Math.min(ta.scrollHeight, 140)}px`
   }
 
   function scrollToBottom() {
     requestAnimationFrame(() => bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }))
   }
 
-  function formatPrice(price: number | null, currency: string | null) {
-    if (price === null) return "Twandikire ku giciro"
-    return `${new Intl.NumberFormat("rw-RW").format(price)} ${currency || "Frw"}`
-  }
-
   function formatTime(date: string) {
     return new Intl.DateTimeFormat("rw-RW", { hour: "2-digit", minute: "2-digit" }).format(new Date(date))
   }
 
-  function formatDay(date: string) {
-    const messageDate = new Date(date)
-    const today = new Date()
-    if (messageDate.toDateString() === today.toDateString()) return "Uyu munsi"
-    const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1)
-    if (messageDate.toDateString() === yesterday.toDateString()) return "Ejo"
-    return new Intl.DateTimeFormat("rw-RW", { day: "numeric", month: "long", year: "numeric" }).format(messageDate)
+  function formatRelative(date: string) {
+    const now = new Date()
+    const d = new Date(date)
+    const diff = now.getTime() - d.getTime()
+    if (diff < 60_000) return "Ubu"
+    if (diff < 3600_000) return `${Math.floor(diff/60_000)}m`
+    if (d.toDateString() === now.toDateString()) return formatTime(date)
+    return d.toLocaleDateString("rw-RW", { month: "short", day: "numeric" })
   }
 
-  function shouldShowDay(currentMessage: Message, index: number) {
+  function shouldShowDay(index: number) {
     if (index === 0) return true
-    const previous = messages[index - 1]
-    return new Date(currentMessage.created_at).toDateString() !== new Date(previous.created_at).toDateString()
+    const current = messages[index]
+    const prev = messages[index - 1]
+    return new Date(current.created_at).toDateString() !== new Date(prev.created_at).toDateString()
   }
 
-  function shouldGroupWithPrevious(currentMessage: Message, index: number) {
+  function shouldGroupWithPrevious(index: number) {
     if (index === 0) return false
-    const previous = messages[index - 1]
-    if (previous.sender_id !== currentMessage.sender_id) return false
-    const diff = new Date(currentMessage.created_at).getTime() - new Date(previous.created_at).getTime()
-    return diff < 5 * 60 * 1000
+    const current = messages[index]
+    const prev = messages[index - 1]
+    if (current.sender_id !== prev.sender_id) return false
+    const diff = new Date(current.created_at).getTime() - new Date(prev.created_at).getTime()
+    return diff < 5 * 60_000
   }
 
-  /* ─────────────── LOADING ─────────────── */
-  if (loading) {
+  function formatDay(date: string) {
+    const d = new Date(date)
+    const today = new Date()
+    if (d.toDateString() === today.toDateString()) return "Uyu munsi"
+    const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1)
+    if (d.toDateString() === yesterday.toDateString()) return "Ejo"
+    return d.toLocaleDateString("rw-RW", { day: "numeric", month: "long" })
+  }
+
+  function getInitials(name?: string | null) {
+    if (!name) return "?"
+    return name.charAt(0).toUpperCase()
+  }
+
+  if (loading && !conversations.length && !conversation) {
     return (
-      <div className="relative min-h-screen overflow-hidden bg-[#f4f8fb] dark:bg-[#060f19]">
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute -top-40 -left-40 h-[600px] w-[600px] rounded-full bg-blue-500/10 blur-[140px]" />
-          <div className="absolute top-1/3 -right-40 h-[600px] w-[600px] rounded-full bg-[#FF5D00]/10 blur-[140px]" />
-        </div>
-        <div className="relative flex min-h-screen items-center justify-center px-6">
-          <div className="text-center">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-slate-200/80 bg-white text-[#FF5D00] shadow-lg dark:border-white/10 dark:bg-slate-900">
-              <span className="h-7 w-7 animate-spin rounded-full border-2 border-[#FF5D00]/30 border-t-[#FF5D00]" />
-            </div>
-            <h2 className="mt-5 text-lg font-black text-slate-900 dark:text-white">Turimo gufungura ubutumwa...</h2>
-            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">Tegereza akanya gato.</p>
-          </div>
+      <div className="flex min-h-screen items-center justify-center bg-[#f7faff] dark:bg-slate-950">
+        <div className="text-center">
+          <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-[#3B708B]/20 border-t-[#3B708B]" />
+          <p className="mt-4 text-sm font-bold text-slate-600 dark:text-slate-400">Turimo gufungura ubutumwa...</p>
         </div>
       </div>
     )
   }
 
-  /* ─────────────── ERROR ─────────────── */
-  if (error && !conversation) {
-    return (
-      <div className="relative min-h-screen overflow-hidden bg-[#f4f8fb] px-5 py-10 dark:bg-[#060f19]">
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute -top-40 left-1/2 h-[500px] w-[500px] -translate-x-1/2 rounded-full bg-rose-500/10 blur-[140px]" />
-        </div>
-        <div className="relative mx-auto flex min-h-[80vh] max-w-xl items-center justify-center">
-          <div className="w-full rounded-[28px] border border-slate-200/70 bg-white/80 p-8 text-center shadow-sm backdrop-blur-sm dark:border-white/10 dark:bg-slate-900/60">
-            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400">
-              <Icon.Alert className="w-7 h-7" />
-            </div>
-            <h1 className="text-xl font-black text-slate-900 dark:text-white">Habaye ikibazo</h1>
-            <p className="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">{error}</p>
-            <Link
-              to="/messages"
-              className="group mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#FF5D00] via-[#FF7424] to-[#e05200] px-5 py-3 text-sm font-black text-white shadow-lg shadow-[#FF5D00]/30 transition hover:-translate-y-0.5"
-            >
-              <Icon.ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-0.5" />
-              Subira ku butumwa
-            </Link>
-          </div>
-        </div>
-      </div>
-    )
-  }
+  const showChatView = Boolean(conversationId)
 
-  const otherInitial = listing?.title?.charAt(0)?.toUpperCase() || "K"
-
-  /* ─────────────── MAIN ─────────────── */
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#f4f8fb] text-[#102436] antialiased dark:bg-[#060f19] dark:text-slate-100">
-      <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -top-40 -left-40 h-[600px] w-[600px] rounded-full bg-blue-500/10 blur-[140px] dark:bg-blue-500/[0.06]" />
-        <div className="absolute top-1/3 -right-40 h-[600px] w-[600px] rounded-full bg-[#FF5D00]/10 blur-[140px] dark:bg-[#FF5D00]/[0.06]" />
-        <div className="absolute bottom-0 left-1/3 h-[500px] w-[500px] rounded-full bg-indigo-500/10 blur-[140px] dark:bg-indigo-500/[0.04]" />
-      </div>
+    <div className="flex h-screen overflow-hidden bg-[#f7faff] dark:bg-slate-950 text-slate-900 dark:text-white">
+      
+      {/* SIDEBAR (CONVERSATIONS) */}
+      <aside className={`flex w-full flex-col border-r border-slate-200 bg-white dark:border-white/10 dark:bg-slate-900 lg:w-[380px] lg:shrink-0 ${showChatView ? "hidden lg:flex" : "flex"}`}>
+        <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-100 px-5 dark:border-white/5">
+          <Link to="/" className="flex items-center gap-2">
+            <img src="/favicon.svg" alt="" className="h-8 w-8 object-contain" />
+            <span className="text-lg font-black tracking-tight">Ubutumwa</span>
+          </Link>
+          <Link to="/" className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-slate-200 dark:bg-white/5 dark:text-slate-400 dark:hover:bg-white/10">
+            <Icon.ArrowLeft className="w-4 h-4" />
+          </Link>
+        </div>
 
-      {/* HEADER */}
-      <header className="sticky top-0 z-30 border-b border-slate-200/60 bg-white/70 backdrop-blur-2xl dark:border-white/10 dark:bg-[#060f19]/70">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-          <div className="flex min-w-0 items-center gap-3">
-            <Link
-              to="/messages"
-              className="group flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200/80 bg-white text-slate-600 shadow-sm transition hover:border-[#FF5D00] hover:text-[#FF5D00] dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-300"
-              aria-label="Subira"
-            >
-              <Icon.ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-0.5" />
-            </Link>
-
-            <div className="relative shrink-0">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-sm font-black text-white shadow-md shadow-blue-500/25">
-                {otherInitial}
+        <div className="flex-1 overflow-y-auto">
+          {conversations.length === 0 ? (
+            <div className="flex flex-col items-center justify-center px-6 py-20 text-center">
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#3B708B]/10 dark:bg-[#3B708B]/20">
+                <Icon.Chat className="h-8 w-8 text-[#3B708B]" />
               </div>
-              <span className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white dark:border-slate-900 ${isOtherOnline ? "bg-emerald-500" : "bg-slate-400"}`} />
-            </div>
-
-            <div className="min-w-0">
-              <h1 className="truncate text-sm font-black tracking-tight text-slate-900 dark:text-white sm:text-base">
-                {listing?.title || "Ubutumwa"}
-              </h1>
-              <p className="mt-0.5 flex items-center gap-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400">
-                <span className={`h-1.5 w-1.5 rounded-full ${isOtherOnline ? "bg-emerald-500" : "bg-slate-400"}`} />
-                {isOtherOnline ? "Online ubu" : "Offline"}
+              <h3 className="mt-4 text-base font-black">Nta butumwa ufite</h3>
+              <p className="mt-1 max-w-xs text-xs font-medium text-slate-500 dark:text-slate-400">
+                Iyo uvugishije umuguzi cyangwa umugurisha, ubutumwa bwanyu buzagaragara hano.
               </p>
             </div>
-          </div>
-
-          <div className="flex shrink-0 items-center gap-2">
-            {listing && (
-              <Link
-                to={`/listing/${listing.id}`}
-                className="group hidden items-center gap-1.5 rounded-full border border-slate-200/80 bg-white px-3.5 py-2 text-xs font-extrabold text-slate-700 shadow-sm transition hover:border-[#FF5D00] hover:text-[#FF5D00] dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-200 sm:inline-flex"
-              >
-                <Icon.Tag className="w-3.5 h-3.5" />
-                <span>Reba listing</span>
-                <Icon.ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </Link>
-            )}
-
-            <div className={`hidden items-center gap-1.5 rounded-full border px-3 py-1.5 text-[10px] font-black uppercase tracking-wider lg:inline-flex ${
-              channelReady
-                ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
-                : "border-slate-200 bg-slate-100/60 text-slate-500 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-400"
-            }`}>
-              <span className={`h-1.5 w-1.5 rounded-full ${channelReady ? "bg-emerald-500" : "bg-slate-400"}`} />
-              <Icon.Bolt className="w-3 h-3" />
-              {channelReady ? "Realtime" : "Connecting"}
-            </div>
-
-            <button className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200/80 bg-white text-slate-600 shadow-sm transition hover:bg-slate-50 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-300">
-              <Icon.More className="w-4 h-4" />
-            </button>
-          </div>
+          ) : (
+            conversations.map((preview) => {
+              const isActive = preview.conversation.id === conversationId
+              const otherName = preview.otherUser?.full_name || "Umukoresha"
+              return (
+                <Link
+                  key={preview.conversation.id}
+                  to={`/messages/${preview.conversation.id}`}
+                  className={`flex items-center gap-3 border-b border-slate-50 p-4 transition-colors dark:border-white/5 ${
+                    isActive ? "bg-[#3B708B]/5 dark:bg-[#3B708B]/10" : "hover:bg-slate-50 dark:hover:bg-white/[0.02]"
+                  }`}
+                >
+                  <div className="relative shrink-0">
+                    {preview.otherUser?.avatar_url ? (
+                      <img src={preview.otherUser.avatar_url} alt="" className="h-12 w-12 rounded-full object-cover" />
+                    ) : (
+                      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-[#3B708B] to-[#2A5266] text-base font-black text-white shadow-md">
+                        {getInitials(otherName)}
+                      </div>
+                    )}
+                    {preview.unreadCount > 0 && (
+                      <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#3B708B] px-1 text-[10px] font-black text-white ring-2 ring-white dark:ring-slate-900">
+                        {preview.unreadCount}
+                      </span>
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className={`truncate text-sm ${preview.unreadCount > 0 ? "font-black text-slate-900 dark:text-white" : "font-bold text-slate-700 dark:text-slate-300"}`}>{otherName}</p>
+                      <span className={`shrink-0 text-[10px] ${preview.unreadCount > 0 ? "font-black text-[#3B708B]" : "font-semibold text-slate-400"}`}>
+                        {preview.lastMessage ? formatRelative(preview.lastMessage.created_at) : ""}
+                      </span>
+                    </div>
+                    <p className={`mt-0.5 truncate text-xs ${preview.unreadCount > 0 ? "font-bold text-slate-700 dark:text-slate-200" : "font-medium text-slate-500 dark:text-slate-400"}`}>
+                      {preview.lastMessage ? preview.lastMessage.message : "Nta butumwa buhari"}
+                    </p>
+                    {preview.listing && (
+                      <p className="mt-1 truncate text-[10px] font-semibold uppercase tracking-wider text-[#3B708B] dark:text-[#4A8CAE]">{preview.listing.title}</p>
+                    )}
+                  </div>
+                </Link>
+              )
+            })
+          )}
         </div>
-      </header>
+      </aside>
 
-      <main className="relative mx-auto max-w-7xl px-3 py-5 sm:px-6 sm:py-6 lg:px-8">
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
-          {/* LEFT: CHAT PANEL */}
-          <div className="flex flex-col overflow-hidden rounded-[28px] border border-slate-200/70 bg-white/80 shadow-[0_30px_80px_-30px_rgba(16,36,54,0.35)] backdrop-blur-xl dark:border-white/10 dark:bg-slate-900/60">
-            <div className="flex shrink-0 items-center justify-between border-b border-slate-100 px-5 py-3.5 dark:border-white/10 sm:px-6">
-              <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400">
-                  <Icon.Chat className="w-3.5 h-3.5" />
-                </span>
-                <div>
-                  <p className="text-xs font-black text-slate-900 dark:text-white">Ikiganiro</p>
-                  <p className="text-[10px] font-semibold text-slate-400">
-                    {messages.length} ubutumwa · {isOtherOnline ? "araza kuri interineti" : "asanzwe offline"}
+      {/* MAIN CHAT AREA */}
+      <main className={`flex flex-1 flex-col ${showChatView ? "flex" : "hidden lg:flex"}`}>
+        {conversation && otherUser ? (
+          <>
+            <header className="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-slate-200 bg-white px-4 dark:border-white/10 dark:bg-slate-900 sm:px-6">
+              <div className="flex min-w-0 items-center gap-3">
+                <Link to="/messages" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-600 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10 lg:hidden">
+                  <Icon.ArrowLeft className="h-5 w-5" />
+                </Link>
+                <div className="relative shrink-0">
+                  {otherUser.avatar_url ? (
+                    <img src={otherUser.avatar_url} alt="" className="h-10 w-10 rounded-full object-cover" />
+                  ) : (
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#3B708B] to-[#2A5266] text-sm font-black text-white">
+                      {getInitials(otherUser.full_name)}
+                    </div>
+                  )}
+                  {isOtherOnline && <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white bg-emerald-500 dark:border-slate-900" />}
+                </div>
+                <div className="min-w-0">
+                  <h2 className="truncate text-base font-black">{otherUser.full_name || "Umukoresha"}</h2>
+                  <p className="mt-0.5 flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                    <span className={`h-1.5 w-1.5 rounded-full ${isOtherOnline ? "bg-emerald-500" : "bg-slate-400"}`} />
+                    {isOtherOnline ? "Ari kuri interineti" : "Ntabwo ari kuri interineti"}
                   </p>
                 </div>
               </div>
-
-              <div className="flex items-center gap-1">
-                <button className="flex h-8 w-8 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/[0.06] dark:hover:text-slate-200">
-                  <Icon.Phone className="w-3.5 h-3.5" />
-                </button>
-                <button className="flex h-8 w-8 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/[0.06] dark:hover:text-slate-200">
-                  <Icon.Video className="w-3.5 h-3.5" />
+              <div className="flex shrink-0 items-center gap-2">
+                {listing && (
+                  <Link to={`/listing/${listing.id}`} className="hidden items-center gap-1.5 rounded-full border border-[#3B708B]/20 bg-[#3B708B]/5 px-3 py-1.5 text-[11px] font-bold text-[#3B708B] transition hover:border-[#3B708B] dark:border-[#3B708B]/30 dark:bg-[#3B708B]/10 dark:text-[#4A8CAE] sm:flex">
+                    <Icon.Tag className="h-3 w-3" />
+                    <span className="max-w-[150px] truncate">{listing.title}</span>
+                  </Link>
+                )}
+                <button className="flex h-10 w-10 items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-white/10">
+                  <Icon.More className="h-5 w-5" />
                 </button>
               </div>
-            </div>
+            </header>
 
-            <div className="min-h-0 flex-1 overflow-y-auto px-4 py-6 sm:px-7 sm:py-7" style={{ maxHeight: "calc(100vh - 280px)" }}>
+            <div className="flex-1 overflow-y-auto bg-[#f7faff] px-4 py-6 dark:bg-slate-950 sm:px-6">
+              {error && (
+                <div className="mx-auto mb-4 flex max-w-3xl items-center gap-2 rounded-xl border border-rose-500/25 bg-rose-500/10 px-4 py-2.5 text-sm font-bold text-rose-600 dark:text-rose-400">
+                  <Icon.Alert className="h-4 w-4 shrink-0" />
+                  {error}
+                </div>
+              )}
+
               {messages.length === 0 ? (
-                <div className="flex h-full min-h-[380px] items-center justify-center">
-                  <div className="max-w-xs text-center">
-                    <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-blue-500/15 to-indigo-500/10 text-blue-500">
-                      <Icon.Sparkles className="w-7 h-7" />
+                <div className="flex h-full items-center justify-center">
+                  <div className="text-center">
+                    <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-[#3B708B]/10 to-[#4A8CAE]/10 dark:from-[#3B708B]/20 dark:to-[#4A8CAE]/20">
+                      <Icon.Chat className="h-10 w-10 text-[#3B708B]" />
                     </div>
-                    <h2 className="mt-5 text-base font-black text-slate-900 dark:text-white">Tangira ikiganiro</h2>
-                    <p className="mt-1.5 text-xs font-semibold leading-5 text-slate-500 dark:text-slate-400">
-                      Ohereza ubutumwa bwa mbere kugira ngo mutangire kuvugana.
+                    <h3 className="mt-4 text-lg font-black">Tangira ikiganiro</h3>
+                    <p className="mt-1 max-w-xs text-sm font-medium text-slate-500 dark:text-slate-400">
+                      Ohereza ubutumwa bwa mbere kuri {otherUser.full_name || "uyu muntu"}.
                     </p>
                   </div>
                 </div>
               ) : (
-                <div className="space-y-0.5">
-                  {messages.map((message, index) => {
-                    const isMine = message.sender_id === userId
-                    const showDay = shouldShowDay(message, index)
-                    const grouped = shouldGroupWithPrevious(message, index)
-                    const isEditing = editingId === message.id
-                    const isConfirmingDelete = confirmDeleteId === message.id
-                    const isDeleting = deletingId === message.id
+                <div className="mx-auto max-w-3xl space-y-1">
+                  {messages.map((msg, index) => {
+                    const isMine = msg.sender_id === userId
+                    const showDay = shouldShowDay(index)
+                    const grouped = shouldGroupWithPrevious(index)
 
                     return (
-                      <div key={message.id}>
+                      <div key={msg.id}>
                         {showDay && (
-                          <div className="my-6 flex items-center gap-3">
-                            <div className="h-px flex-1 bg-slate-100 dark:bg-white/10" />
-                            <span className="shrink-0 rounded-full border border-slate-200 bg-white/80 px-3 py-1 text-[10px] font-black uppercase tracking-wider text-slate-500 backdrop-blur dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-400">
-                              {formatDay(message.created_at)}
+                          <div className="my-6 flex items-center justify-center">
+                            <span className="rounded-full bg-white px-3 py-1 text-[10px] font-black uppercase tracking-wider text-slate-500 shadow-sm dark:bg-slate-800 dark:text-slate-400">
+                              {formatDay(msg.created_at)}
                             </span>
-                            <div className="h-px flex-1 bg-slate-100 dark:bg-white/10" />
                           </div>
                         )}
-
-                        <div className={`flex ${isMine ? "justify-end" : "justify-start"} ${grouped ? "mt-1" : "mt-3"}`}>
-                          <div className="group/msg max-w-[85%] sm:max-w-[72%]">
-                            {isEditing ? (
-                              /* ─── INLINE EDIT MODE ─── */
-                              <div className="rounded-3xl rounded-br-lg border border-[#FF5D00]/40 bg-white p-2 shadow-[0_10px_30px_-10px_rgba(255,93,0,0.35)] ring-4 ring-[#FF5D00]/10 dark:bg-slate-900">
-                                <textarea
-                                  ref={editTextareaRef}
-                                  value={editText}
-                                  onChange={(e) => {
-                                    setEditText(e.target.value)
-                                    const ta = e.currentTarget
-                                    ta.style.height = "auto"
-                                    ta.style.height = `${Math.min(ta.scrollHeight, 140)}px`
-                                  }}
-                                  onKeyDown={(e) => handleEditKeyDown(e, message.id)}
-                                  rows={1}
-                                  className="w-full resize-none rounded-2xl bg-transparent px-2.5 py-2 text-sm font-semibold leading-5 text-slate-900 outline-none placeholder:text-slate-400 dark:text-white"
-                                  placeholder="Hindura ubutumwa..."
-                                />
-                                <div className="flex items-center justify-end gap-1.5 px-1 pb-1">
-                                  <button
-                                    type="button"
-                                    onClick={cancelEdit}
-                                    disabled={savingEdit}
-                                    className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-black text-slate-500 transition hover:bg-slate-100 disabled:opacity-50 dark:text-slate-400 dark:hover:bg-white/[0.06]"
-                                  >
-                                    <Icon.Close className="w-3 h-3" />
-                                    Hagarika
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => void saveEdit(message.id)}
-                                    disabled={savingEdit || !editText.trim()}
-                                    className="inline-flex items-center gap-1 rounded-full bg-[#FF5D00] px-2.5 py-1 text-[11px] font-black text-white shadow-sm transition hover:bg-[#e05200] disabled:opacity-50"
-                                  >
-                                    {savingEdit ? (
-                                      <span className="h-3 w-3 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-                                    ) : (
-                                      <Icon.Save className="w-3 h-3" />
-                                    )}
-                                    Bika
-                                  </button>
-                                </div>
-                              </div>
-                            ) : (
-                              /* ─── NORMAL BUBBLE ─── */
-                              <>
-                                <div className="relative">
-                                  <div
-                                    className={[
-                                      "px-4 py-2.5 text-sm font-semibold leading-6 shadow-sm transition-all",
-                                      isMine
-                                        ? "rounded-3xl rounded-br-lg bg-gradient-to-br from-[#0a0f1e] to-[#1a3350] text-white shadow-[0_8px_25px_-12px_rgba(10,15,30,0.8)] dark:from-[#FF5D00] dark:to-[#e05200]"
-                                        : "rounded-3xl rounded-bl-lg border border-slate-200/80 bg-white text-slate-800 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-100",
-                                    ].join(" ")}
-                                  >
-                                    <p className="whitespace-pre-wrap break-words">{message.message}</p>
-                                  </div>
-
-                                  {/* Hover actions — only for my own messages, not while confirming delete */}
-                                  {isMine && !isConfirmingDelete && (
-                                    <div className="pointer-events-none absolute -top-3 right-1 flex items-center gap-1 opacity-0 transition-opacity duration-150 group-hover/msg:pointer-events-auto group-hover/msg:opacity-100">
-                                      <button
-                                        type="button"
-                                        onClick={() => startEdit(message)}
-                                        aria-label="Hindura ubutumwa"
-                                        className="flex h-6 w-6 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-md transition hover:border-blue-500 hover:text-blue-600 dark:border-white/10 dark:bg-slate-800 dark:text-slate-300"
-                                      >
-                                        <Icon.Pencil className="w-3 h-3" />
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={() => setConfirmDeleteId(message.id)}
-                                        aria-label="Siba ubutumwa"
-                                        className="flex h-6 w-6 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-md transition hover:border-rose-500 hover:text-rose-600 dark:border-white/10 dark:bg-slate-800 dark:text-slate-300"
-                                      >
-                                        <Icon.Trash className="w-3 h-3" />
-                                      </button>
-                                    </div>
-                                  )}
-                                </div>
-
-                                {/* Confirm delete inline row */}
-                                {isConfirmingDelete && (
-                                  <div className="mt-1.5 flex items-center justify-end gap-1.5 rounded-xl border border-rose-500/25 bg-rose-500/[0.06] px-2 py-1.5">
-                                    <span className="mr-auto text-[10px] font-black uppercase tracking-wider text-rose-600 dark:text-rose-400">
-                                      Siba ubu butumwa?
-                                    </span>
-                                    <button
-                                      type="button"
-                                      onClick={() => setConfirmDeleteId(null)}
-                                      disabled={isDeleting}
-                                      className="rounded-full px-2 py-1 text-[10px] font-black text-slate-600 transition hover:bg-white disabled:opacity-50 dark:text-slate-300 dark:hover:bg-white/10"
-                                    >
-                                      Oya
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={() => void deleteMessage(message.id)}
-                                      disabled={isDeleting}
-                                      className="inline-flex items-center gap-1 rounded-full bg-rose-600 px-2.5 py-1 text-[10px] font-black text-white shadow-sm transition hover:bg-rose-700 disabled:opacity-50"
-                                    >
-                                      {isDeleting ? (
-                                        <span className="h-3 w-3 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-                                      ) : (
-                                        <Icon.Trash className="w-3 h-3" />
-                                      )}
-                                      Siba
-                                    </button>
+                        
+                        <div className={`flex ${isMine ? "justify-end" : "justify-start"} ${grouped ? "mt-1" : "mt-4"}`}>
+                          <div className={`flex max-w-[80%] items-end gap-2 sm:max-w-[70%] ${isMine ? "flex-row-reverse" : "flex-row"}`}>
+                            {!isMine && !grouped && (
+                              <div className="shrink-0 mb-5">
+                                {otherUser.avatar_url ? (
+                                  <img src={otherUser.avatar_url} alt="" className="h-8 w-8 rounded-full object-cover" />
+                                ) : (
+                                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#3B708B] to-[#2A5266] text-[11px] font-black text-white">
+                                    {getInitials(otherUser.full_name)}
                                   </div>
                                 )}
-
-                                <div className={`mt-1 flex items-center gap-1 px-1 text-[9px] font-bold text-slate-400 ${isMine ? "justify-end" : "justify-start"}`}>
-                                  <span>{formatTime(message.created_at)}</span>
-                                  {isMine && (
-                                    <span className={message.is_read ? "text-blue-500" : "text-slate-400"}>
-                                      {message.is_read ? <Icon.CheckDouble className="w-3 h-3" /> : <Icon.Check className="w-3 h-3" />}
-                                    </span>
-                                  )}
-                                </div>
-                              </>
+                              </div>
                             )}
+                            {!isMine && grouped && <div className="w-8 shrink-0" />}
+
+                            <div className={`flex flex-col ${isMine ? "items-end" : "items-start"}`}>
+                              <div
+                                className={`px-4 py-2.5 text-sm font-medium leading-relaxed shadow-sm ${
+                                  isMine
+                                    ? "rounded-2xl rounded-br-sm bg-gradient-to-br from-[#4A8CAE] to-[#2A5266] text-white"
+                                    : "rounded-2xl rounded-bl-sm bg-white text-slate-800 dark:bg-slate-800 dark:text-slate-100"
+                                }`}
+                              >
+                                <p className="whitespace-pre-wrap break-words">{msg.message}</p>
+                              </div>
+                              <div className={`mt-1 flex items-center gap-1 text-[10px] font-semibold text-slate-400 ${isMine ? "flex-row-reverse" : "flex-row"}`}>
+                                <span>{formatTime(msg.created_at)}</span>
+                                {isMine && (
+                                  <span className={msg.is_read ? "text-[#3B708B]" : "text-slate-400"}>
+                                    {msg.is_read ? <Icon.CheckDouble className="h-3 w-3" /> : <Icon.Check className="h-3 w-3" />}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
                           </div>
                         </div>
                       </div>
                     )
                   })}
-
-                  {isOtherTyping && (
-                    <div className="mt-4 flex justify-start">
-                      <div className="flex items-center gap-2.5 rounded-full border border-slate-200/80 bg-white px-4 py-2.5 shadow-sm dark:border-white/10 dark:bg-white/[0.06]">
-                        <div className="flex items-center gap-1">
-                          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400 [animation-delay:-0.3s]" />
-                          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400 [animation-delay:-0.15s]" />
-                          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400" />
-                        </div>
-                        <span className="text-[10px] font-bold text-slate-400">Arimo kwandika</span>
-                      </div>
-                    </div>
-                  )}
-
                   <div ref={bottomRef} />
                 </div>
               )}
             </div>
 
-            {error && (
-              <div className="mx-4 mb-2 flex items-center gap-2 rounded-xl border border-rose-500/25 bg-rose-500/10 px-3.5 py-2 text-[11px] font-bold text-rose-600 dark:text-rose-400 sm:mx-6">
-                <Icon.Alert className="w-3.5 h-3.5 shrink-0" />
-                {error}
-              </div>
-            )}
-
-            <div className="shrink-0 border-t border-slate-100 bg-white/60 p-3.5 backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.02] sm:p-4">
-              <div className="rounded-2xl border border-slate-200/80 bg-white p-1.5 transition-all duration-200 focus-within:border-[#FF5D00] focus-within:ring-4 focus-within:ring-[#FF5D00]/10 dark:border-white/10 dark:bg-white/[0.03]">
-                <div className="flex items-end gap-2">
+            <div className="shrink-0 border-t border-slate-200 bg-white p-3 dark:border-white/10 dark:bg-slate-900 sm:p-4">
+              <div className="mx-auto flex max-w-3xl items-end gap-2">
+                <div className="flex-1 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-1.5 transition focus-within:border-[#3B708B] focus-within:bg-white dark:border-white/10 dark:bg-white/5 dark:focus-within:bg-slate-900">
                   <textarea
                     ref={textareaRef}
                     value={newMessage}
-                    onChange={(e) => handleTyping(e.target.value)}
+                    onChange={handleTextareaChange}
                     onKeyDown={handleKeyDown}
-                    placeholder="Andika ubutumwa bwawe..."
+                    placeholder="Andika ubutumwa..."
                     rows={1}
                     disabled={sending}
-                    className="max-h-[140px] min-h-[42px] flex-1 resize-none overflow-y-auto rounded-xl bg-transparent px-3 py-2.5 text-sm font-semibold leading-5 text-slate-900 outline-none placeholder:font-medium placeholder:text-slate-400 disabled:cursor-not-allowed disabled:opacity-60 dark:text-white dark:placeholder:text-slate-500"
+                    className="max-h-[140px] min-h-[36px] w-full resize-none bg-transparent py-1.5 text-sm font-medium outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500"
                   />
-
-                  <button
-                    type="button"
-                    onClick={() => void sendMessage()}
-                    disabled={sending || !newMessage.trim()}
-                    className="group relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-r from-[#FF5D00] via-[#FF7424] to-[#e05200] text-white shadow-md shadow-[#FF5D00]/40 transition-all hover:-translate-y-0.5 hover:shadow-lg active:scale-95 disabled:cursor-not-allowed disabled:from-slate-200 disabled:to-slate-300 disabled:text-slate-400 disabled:shadow-none dark:disabled:from-white/10 dark:disabled:to-white/10"
-                    aria-label="Ohereza ubutumwa"
-                  >
-                    <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-                    {sending ? (
-                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-                    ) : (
-                      <Icon.Send className="relative w-4 h-4" />
-                    )}
-                  </button>
                 </div>
-              </div>
-
-              <div className="mt-2 flex items-center justify-between px-1">
-                <p className="flex items-center gap-1.5 text-[10px] font-bold text-slate-400">
-                  <Icon.Info className="w-3 h-3" />
-                  Enter = ohereza · Shift + Enter = murongo mushya
-                </p>
-                {isOtherTyping && (
-                  <p className="hidden text-[10px] font-bold text-emerald-600 dark:text-emerald-400 sm:block">
-                    Arimo kwandika...
-                  </p>
-                )}
+                <button
+                  onClick={() => void sendMessage()}
+                  disabled={sending || !newMessage.trim()}
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#3B708B] text-white shadow-md transition hover:bg-[#2A5266] disabled:opacity-50 disabled:shadow-none"
+                >
+                  {sending ? (
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                  ) : (
+                    <Icon.Send className="h-4 w-4" />
+                  )}
+                </button>
               </div>
             </div>
+          </>
+        ) : (
+          <div className="flex h-full flex-col items-center justify-center bg-[#f7faff] text-center dark:bg-slate-950">
+            <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-white shadow-sm dark:bg-slate-900">
+              <Icon.Chat className="h-10 w-10 text-slate-300 dark:text-slate-600" />
+            </div>
+            <h2 className="mt-5 text-xl font-black">Ubutumwa bwawe</h2>
+            <p className="mt-1 max-w-sm text-sm text-slate-500 dark:text-slate-400">
+              Hitamo ikiganiro ku ruhande rw'ibumoso kugira ngo utangire kuvugana.
+            </p>
           </div>
-
-          {/* RIGHT: SIDEBAR */}
-          <aside className="hidden space-y-4 lg:block">
-            {listing && (
-              <div className="overflow-hidden rounded-[28px] border border-slate-200/70 bg-white/80 shadow-sm backdrop-blur-sm dark:border-white/10 dark:bg-slate-900/60">
-                <div className="relative h-32 bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-500">
-                  <div className="pointer-events-none absolute inset-0 opacity-20" style={{ backgroundImage: "radial-gradient(circle, white 1px, transparent 1px)", backgroundSize: "20px 20px" }} />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
-                  <div className="absolute bottom-3 left-4 right-4">
-                    <p className="text-[9px] font-black uppercase tracking-wider text-white/80">Ikiganiro kijyanye na</p>
-                    <p className="mt-0.5 line-clamp-1 text-sm font-black text-white">{listing.title}</p>
-                  </div>
-                </div>
-
-                <div className="p-5">
-                  <div className="flex items-baseline justify-between">
-                    <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">Igiciro</p>
-                    <p className="text-lg font-black text-[#FF5D00]">{formatPrice(listing.price, listing.currency)}</p>
-                  </div>
-
-                  <div className="mt-4 grid grid-cols-2 gap-2">
-                    <Link
-                      to={`/listing/${listing.id}`}
-                      className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white py-2.5 text-[11px] font-black text-slate-700 transition hover:bg-slate-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:bg-white/[0.08]"
-                    >
-                      <Icon.Tag className="w-3.5 h-3.5" />
-                      Reba
-                    </Link>
-                    <button className="flex items-center justify-center gap-1.5 rounded-xl bg-[#102436] py-2.5 text-[11px] font-black text-white transition hover:bg-[#1a3350] dark:bg-[#FF5D00] dark:hover:bg-[#e05200]">
-                      <Icon.Chat className="w-3.5 h-3.5" />
-                      Chat
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            <div className="rounded-[28px] border border-slate-200/70 bg-white/80 p-5 shadow-sm backdrop-blur-sm dark:border-white/10 dark:bg-slate-900/60">
-              <div className="flex items-center gap-2">
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-                  <Icon.Shield className="w-4 h-4" />
-                </span>
-                <p className="text-xs font-black text-slate-900 dark:text-white">Gurisha mu mutekano</p>
-              </div>
-              <ul className="mt-3 space-y-2 text-[11px] font-semibold text-slate-600 dark:text-slate-400">
-                <li className="flex items-start gap-1.5">
-                  <Icon.Check className="w-3 h-3 mt-0.5 shrink-0 text-emerald-500" />
-                  Reba ikintu mbere yo kwishyura
-                </li>
-                <li className="flex items-start gap-1.5">
-                  <Icon.Check className="w-3 h-3 mt-0.5 shrink-0 text-emerald-500" />
-                  Hutaza kohereza amafaranga utabonye ikintu
-                </li>
-                <li className="flex items-start gap-1.5">
-                  <Icon.Check className="w-3 h-3 mt-0.5 shrink-0 text-emerald-500" />
-                  Vugana gusa ku Isoko
-                </li>
-              </ul>
-            </div>
-
-            <div className="rounded-[28px] border border-slate-200/70 bg-white/80 p-5 shadow-sm backdrop-blur-sm dark:border-white/10 dark:bg-slate-900/60">
-              <div className="flex items-center justify-between">
-                <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">Uko uhagaze</p>
-                <span className={`h-2 w-2 rounded-full ${channelReady ? "animate-pulse bg-emerald-500" : "bg-amber-500"}`} />
-              </div>
-              <p className="mt-2 flex items-center gap-1.5 text-xs font-black text-slate-900 dark:text-white">
-                <Icon.Bolt className={`w-3.5 h-3.5 ${channelReady ? "text-emerald-500" : "text-amber-500"}`} />
-                {channelReady ? "Realtime yatangiye" : "Irimo guhuza..."}
-              </p>
-              <p className="mt-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                {channelReady ? "Ubutumwa buhita bugera ku wundi mubiri." : "Tegereza akanya gato."}
-              </p>
-            </div>
-          </aside>
-        </div>
+        )}
       </main>
     </div>
   )

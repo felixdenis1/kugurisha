@@ -10,6 +10,7 @@ import HomeFooter from "../components/HomeFooter"
 import MarketplaceStream from "../components/MarketplaceStream"
 import FeaturedRentals from "../components/FeaturedRentals"
 import WantedFeed from "../components/WantedFeed"
+import PromotionalBanner from "../components/PromotionalBanner"
 
 type Listing = {
   id: string
@@ -724,10 +725,14 @@ export default function Home() {
       loading={loading}
       search={search}
       
-    /> 
+    /> <WantedFeed/>
   </div>
 </section>
-<WantedFeed/>
+
+ {/* Promotional Banner */}
+            <div className="mt-8">
+              <PromotionalBanner />
+            </div>
       <HomeStory />
       <HomeRentStory />
       <MovingStory />
