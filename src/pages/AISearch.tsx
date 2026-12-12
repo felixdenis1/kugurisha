@@ -1,6 +1,13 @@
-import { useEffect, useState, useRef } from "react"
+import { useEffect, useState, useRef, type KeyboardEvent, type ReactNode } from "react"
 import { Link } from "react-router-dom"
+import { FunctionsHttpError } from "@supabase/supabase-js"
 import { supabase } from "../services/supabase"
+
+type ListingImage = {
+  url?: string | null
+  image_url?: string | null
+  is_primary?: boolean | null
+}
 
 type Listing = {
   id: string
@@ -11,6 +18,8 @@ type Listing = {
   condition: string
   status: string
   listing_type: string
+  image_url?: string | null
+  listing_images?: ListingImage[] | null
   category: { name: string; slug: string } | null
   location: {
     province: string
@@ -29,602 +38,1308 @@ type SearchIntent = {
   listing_type: string
 }
 
+type WebSource = {
+  title: string
+  uri: string
+}
+
 type ChatMessage = {
   role: "user" | "assistant"
   content: string
   intent?: SearchIntent
   results?: Listing[]
+  sources?: WebSource[]
+  searchSuggestionsHtml?: string
 }
 
-/* ──────────────────────────────────────────────────────────────────────────
-   ICON SYSTEM
-   ────────────────────────────────────────────────────────────────────────── */
+type ChatSession = {
+  id: string
+  title: string
+  messages: ChatMessage[]
+  updatedAt: string
+}
+
+const EMPTY_INTENT: SearchIntent = {
+  search_text: "",
+  min_price: null,
+  max_price: null,
+  location: "",
+  category: "",
+  condition: "",
+  listing_type: "",
+}
+
+const STOP_WORDS = new Set([
+  "ndashaka",
+  "nshaka",
+  "mfite",
+  "mufite",
+  "hari",
+  "haboneka",
+  "ikintu",
+  "ibicuruzwa",
+  "byose",
+  "ubu",
+  "none",
+  "kuri",
+  "mu",
+  "ku",
+  "na",
+  "cyangwa",
+  "iri",
+  "uri",
+  "ari",
+  "nziza",
+  "cyiza",
+  "i",
+  "want",
+  "looking",
+  "for",
+  "need",
+  "have",
+  "any",
+  "all",
+  "listings",
+  "items",
+  "now",
+  "show",
+  "me",
+  "what",
+  "do",
+  "you",
+])
+
 type IconProps = { className?: string }
 const Icon = {
   ArrowLeft: ({ className = "w-4 h-4" }: IconProps) => (
     <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" /></svg>
   ),
-  ArrowRight: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>
-  ),
   ArrowUp: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4.5 10.5L12 3m0 0l7.5 7.5M12 3v18" /></svg>
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M12 19V5m0 0l-6 6m6-6l6 6" /></svg>
   ),
-  Search: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" /></svg>
+  Mic: ({ className = "w-4 h-4" }: IconProps) => (
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 15a3 3 0 003-3V6a3 3 0 10-6 0v6a3 3 0 003 3zm6-3a6 6 0 01-12 0m6 6v3m-3 0h6" /></svg>
   ),
-  Sparkles: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor"><path d="M11.644 1.515a.75.75 0 0 1 .712 0l2.223 1.345a.75.75 0 0 1 0 1.28l-2.223 1.345a.75.75 0 0 1-.712 0L9.421 4.14a.75.75 0 0 1 0-1.28l2.223-1.345zM4.5 9.75a.75.75 0 0 1 .75-.75h13.5a.75.75 0 0 1 0 1.5H5.25a.75.75 0 0 1-.75-.75zM3.75 14.25a.75.75 0 0 1 .75-.75h15a.75.75 0 0 1 0 1.5h-15a.75.75 0 0 1-.75-.75zM4.5 18.75a.75.75 0 0 1 .75-.75h13.5a.75.75 0 0 1 0 1.5H5.25a.75.75 0 0 1-.75-.75z" /></svg>
+  Languages: ({ className = "w-4 h-4" }: IconProps) => (
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M4 5h7M7.5 3v2m2 0c-.5 2.5-2 5-4.5 7m1-3c1.2 1.5 2.7 2.8 4.5 3.5M13 19l4-9 4 9m-7.2-2.5h4.4" /></svg>
   ),
-  Bolt: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" /></svg>
-  ),
-  Brain: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-4.5 0m3.75 2.383a14.406 14.406 0 01-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 10-7.517 0c.85.493 1.509 1.333 1.509 2.316V18" /></svg>
-  ),
-  Tag: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z" /></svg>
-  ),
-  Pin: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" /></svg>
-  ),
-  Filter: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 01-.659 1.591l-5.432 5.432a2.25 2.25 0 00-.659 1.591v2.927a2.25 2.25 0 01-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 00-.659-1.591L3.659 7.409A2.25 2.25 0 013 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0112 3z" /></svg>
-  ),
-  Check: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.4} d="M4.5 12.75l6 6 9-13.5" /></svg>
-  ),
-  Alert: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" /></svg>
-  ),
-  Clock: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-  ),
-  Shield: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" /></svg>
-  ),
-  Image: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" /></svg>
-  ),
-  Refresh: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" /></svg>
-  ),
-  Store: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M13.5 21v-7.5a.75.75 0 01.75-.75h3a.75.75 0 01.75.75V21m-4.5 0H2.36m11.14 0H18m0 0h3.64m-1.39 0V9.349m-16.5 11.65V9.35m0 0a3.001 3.001 0 003.75-.615A2.993 2.993 0 009.75 9.75c.896 0 1.7-.393 2.25-1.016a2.993 2.993 0 002.25 1.016c.896 0 1.7-.393 2.25-1.016a3.001 3.001 0 003.75.614m-16.5 0a3.004 3.004 0 01-.621-4.72L4.318 3.44A1.5 1.5 0 015.378 3h13.243a1.5 1.5 0 011.06.44l1.19 1.189a3 3 0 01-.621 4.72m-13.5 8.65h3.75a.75.75 0 00.75-.75V13.5a.75.75 0 00-.75-.75H6.75a.75.75 0 00-.75.75v3.75c0 .415.336.75.75.75z" /></svg>
-  ),
-  Plus: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.5v15m7.5-7.5h-15" /></svg>
-  ),
-  Settings: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+  NewChatBubble: ({ className = "w-4 h-4" }: IconProps) => (
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.444 3 12c0 2.104.859 4.023 2.273 5.48.432.447.74 1.04.586 1.641a4.483 4.483 0 01-.923 1.785A5.969 5.969 0 006 21c1.282 0 2.47-.402 3.445-1.087.81.22 1.668.337 2.555.337z" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v6m3-3H9" />
+    </svg>
   ),
   History: ({ className = "w-4 h-4" }: IconProps) => (
     <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
   ),
-  Cube: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" /></svg>
+  Trash: ({ className = "w-4 h-4" }: IconProps) => (
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
   ),
   Menu: ({ className = "w-4 h-4" }: IconProps) => (
     <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" /></svg>
   ),
-  Chevron: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="m6 9 6 6 6-6" /></svg>
+  Pin: ({ className = "w-4 h-4" }: IconProps) => (
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" /></svg>
   ),
-  Trash: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+  Image: ({ className = "w-4 h-4" }: IconProps) => (
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" /></svg>
+  ),
+  Globe: ({ className = "w-4 h-4" }: IconProps) => (
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 21a9 9 0 100-18 9 9 0 000 18zm0 0c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m-8.485 9h16.97" /></svg>
+  ),
+}
+
+function stripRawStars(text: string): string {
+  return text.replace(/\*\*/g, "").replace(/\*/g, "")
+}
+
+function renderInlineFormatting(text: string): ReactNode[] {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g)
+  return parts.map((part, i) => {
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      return (
+        <strong key={i} className="font-semibold text-slate-900 dark:text-white">
+          {part.slice(2, -2)}
+        </strong>
+      )
+    }
+    return <span key={i}>{stripRawStars(part)}</span>
+  })
+}
+
+function FormattedAIMessage({ content }: { content: string }) {
+  const normalizedLines = content
+    .replace(/\r\n/g, "\n")
+    .split("\n")
+    .map((line) => line.trim())
+
+  type SectionBlock = {
+    type: "section"
+    number: string
+    title: string
+    bullets: string[]
+    paragraphs: string[]
+  }
+
+  type LooseBlock =
+    | { type: "paragraph"; text: string }
+    | { type: "bullets"; items: string[] }
+
+  const sections: SectionBlock[] = []
+  const looseBlocks: LooseBlock[] = []
+  let currentSection: SectionBlock | null = null
+  let currentLooseBullets: string[] = []
+
+  function flushLooseBullets() {
+    if (currentLooseBullets.length > 0) {
+      looseBlocks.push({ type: "bullets", items: [...currentLooseBullets] })
+      currentLooseBullets = []
+    }
+  }
+
+  function flushSection() {
+    if (currentSection) {
+      sections.push(currentSection)
+      currentSection = null
+    }
+  }
+
+  for (const rawLine of normalizedLines) {
+    if (!rawLine) {
+      flushLooseBullets()
+      continue
+    }
+
+    const cleanForMatch = rawLine.replace(/^\s*(?:[1️⃣2️⃣3️⃣4️⃣5️⃣6️⃣7️⃣8️⃣9️⃣🔟]\s*)/, "")
+    const numberedMatch =
+      rawLine.match(/^(\d+)[.)]\s+(.+)$/) ||
+      cleanForMatch.match(/^(\d+)[.)]\s+(.+)$/)
+
+    const isBullet = /^[-•*]\s+/.test(rawLine)
+
+    if (numberedMatch) {
+      flushLooseBullets()
+      flushSection()
+      const num = numberedMatch[1]
+      const rest = numberedMatch[2].trim()
+      const dashOrColonSplit = rest.split(/\s+[–—-]\s+/)
+      const headingText =
+        dashOrColonSplit.length > 1 && dashOrColonSplit[0].length <= 65
+          ? `${dashOrColonSplit[0]} — ${dashOrColonSplit.slice(1).join(" - ")}`
+          : rest
+
+      currentSection = {
+        type: "section",
+        number: num,
+        title: headingText,
+        bullets: [],
+        paragraphs: [],
+      }
+    } else if (isBullet) {
+      const bulletText = rawLine.replace(/^[-•*]\s+/, "").trim()
+      if (currentSection) {
+        currentSection.bullets.push(bulletText)
+      } else {
+        currentLooseBullets.push(bulletText)
+      }
+    } else {
+      flushLooseBullets()
+      if (currentSection && currentSection.bullets.length === 0 && currentSection.paragraphs.length === 0 && rawLine.length < 120) {
+        currentSection.paragraphs.push(rawLine)
+      } else if (currentSection) {
+        currentSection.paragraphs.push(rawLine)
+      } else {
+        looseBlocks.push({ type: "paragraph", text: rawLine })
+      }
+    }
+  }
+
+  flushLooseBullets()
+  flushSection()
+
+  return (
+    <div className="space-y-4 text-[15px] leading-relaxed text-slate-800 dark:text-slate-200">
+      {looseBlocks.map((block, idx) => {
+        if (block.type === "paragraph") {
+          return (
+            <p key={`p-${idx}`} className="leading-relaxed">
+              {renderInlineFormatting(block.text)}
+            </p>
+          )
+        }
+        return (
+          <ul key={`ul-${idx}`} className="list-disc space-y-1.5 pl-5 leading-relaxed">
+            {block.items.map((item, bIdx) => (
+              <li key={`li-${bIdx}`} className="pl-1">
+                {renderInlineFormatting(item)}
+              </li>
+            ))}
+          </ul>
+        )
+      })}
+
+      {sections.map((sec, sIdx) => (
+        <div key={`sec-${sIdx}`} className="space-y-2 pt-1">
+          <h3 className="text-[16px] font-bold leading-snug text-slate-900 dark:text-white">
+            {sec.number}. {renderInlineFormatting(sec.title)}
+          </h3>
+
+          {sec.paragraphs.map((pText, pIdx) => (
+            <p key={`sp-${pIdx}`} className="pl-4 leading-relaxed text-slate-700 dark:text-slate-300">
+              {renderInlineFormatting(pText)}
+            </p>
+          ))}
+
+          {sec.bullets.length > 0 && (
+            <ul className="list-disc space-y-1.5 pl-9 leading-relaxed text-slate-700 dark:text-slate-300">
+              {sec.bullets.map((bText, bIdx) => (
+                <li key={`sb-${bIdx}`} className="pl-1">
+                  {renderInlineFormatting(bText)}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ))}
+    </div>
   )
 }
 
-/* ──────────────────────────────────────────────────────────────────────────
-   MAIN COMPONENT
-   ────────────────────────────────────────────────────────────────────────── */
+function getListingThumbnail(listing: Listing): string | null {
+  if (Array.isArray(listing.listing_images) && listing.listing_images.length > 0) {
+    const primary = listing.listing_images.find((img) => img.is_primary) || listing.listing_images[0]
+    if (primary?.url) return primary.url
+    if (primary?.image_url) return primary.image_url
+  }
+  return listing.image_url || null
+}
+
+function formatPrice(price: number | null, currency: string) {
+  if (price === null) return "Saba igiciro"
+  return `${new Intl.NumberFormat("en-RW").format(price)} ${currency}`
+}
+
+function looksLikeEnglish(text: string): boolean {
+  const lower = text.toLowerCase()
+  const englishHits = [
+    "what",
+    "which",
+    "show",
+    "list",
+    "listings",
+    "available",
+    "now",
+    "need",
+    "want",
+    "looking for",
+    "car",
+    "house",
+    "land",
+    "phone",
+    "laptop",
+    "printer",
+    "price",
+  ]
+  return englishHits.some((w) => new RegExp(`\\b${w}\\b`, "i").test(lower))
+}
+
+function isBrowseAllListingsQuery(text: string): boolean {
+  const q = text.toLowerCase().trim()
+  const patterns = [
+    /\b(ni ibihe|ibihe bicuruzwa|ibintu biri|ibiri ku isoko|mufite iki|mufite ibihe|ibihari ubu|amatangazo ahari)\b/i,
+    /\b(what listings|what items|what do you have|show all|all listings|available now|what is available)\b/i,
+    /^(mufite iki\??|ibihari\??|all\??|byose\??)$/i,
+  ]
+  return patterns.some((p) => p.test(q))
+}
+
+function extractSearchKeywords(text: string): string {
+  const words = text
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .split(/\s+/)
+    .map((w) => w.trim())
+    .filter((w) => w.length >= 2 && !STOP_WORDS.has(w))
+  return words.slice(0, 4).join(" ")
+}
+
+type AiErrorInfo = {
+  status: number | null
+  isRateLimit: boolean
+  retryable: boolean
+  retryAfterMs: number
+  details: string
+  errorCode?: string
+}
+
+async function parseAiError(err: unknown): Promise<AiErrorInfo> {
+  const fallback: AiErrorInfo = {
+    status: null,
+    isRateLimit: false,
+    retryable: false,
+    retryAfterMs: 0,
+    details: err instanceof Error ? err.message : String(err),
+  }
+
+  if (err instanceof FunctionsHttpError) {
+    let payload: any = null
+    try {
+      payload = await err.context.json()
+    } catch {
+      // body wasn't JSON
+    }
+    const status = err.context?.status ?? null
+    const serverMsg = payload?.error || payload?.message || payload?.details || ""
+    const details = typeof serverMsg === "string" ? serverMsg : JSON.stringify(serverMsg)
+
+    return {
+      status,
+      isRateLimit:
+        status === 429 ||
+        payload?.error === "rate_limited" ||
+        payload?.error === "quota_exhausted",
+      retryable: Boolean(payload?.retryable),
+      retryAfterMs:
+        typeof payload?.retry_after_ms === "number" ? payload.retry_after_ms : 0,
+      details,
+      errorCode: payload?.error,
+    }
+  }
+
+  return fallback
+}
+
 export default function AISearch() {
   const [query, setQuery] = useState("")
   const [chatHistory, setChatHistory] = useState<ChatMessage[]>([])
+  const [savedConversations, setSavedConversations] = useState<ChatSession[]>([])
+  const [activeConversationId, setActiveConversationId] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  const [listening, setListening] = useState(false)
   const [error, setError] = useState("")
-  const [aiStatus, setAiStatus] = useState("")
-  const [thinkingStep, setThinkingStep] = useState(0)
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  
-  const inputRef = useRef<HTMLInputElement>(null)
-  const scrollRef = useRef<HTMLDivElement>(null)
+  const [userId, setUserId] = useState<string | null>(null)
+  const [userMemory, setUserMemory] = useState("")
 
-  // Auto-scroll to bottom when new messages arrive
+  const heroTextareaRef = useRef<HTMLTextAreaElement>(null)
+  const dockedTextareaRef = useRef<HTMLTextAreaElement>(null)
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const recognitionRef = useRef<any>(null)
+
+  const storageKey = `kugurisha_ai_conversations_${userId || "guest"}`
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(storageKey)
+      if (raw) {
+        const parsed = JSON.parse(raw)
+        if (Array.isArray(parsed)) {
+          setSavedConversations(parsed)
+        }
+      } else {
+        setSavedConversations([])
+      }
+    } catch (e) {
+      console.error("Failed to load chat history:", e)
+    }
+  }, [storageKey])
+
+  function persistConversations(sessions: ChatSession[]) {
+    setSavedConversations(sessions)
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(sessions.slice(0, 50)))
+    } catch (e) {
+      console.error("Failed to save chat history:", e)
+    }
+  }
+
+  useEffect(() => {
+    let active = true
+    async function loadMemory() {
+      const { data: authData } = await supabase.auth.getUser()
+      const uid = authData?.user?.id || null
+      if (!active || !uid) return
+      setUserId(uid)
+
+      const { data } = await supabase
+        .from("user_ai_memory")
+        .select("memory_summary")
+        .eq("user_id", uid)
+        .maybeSingle()
+
+      if (active && data?.memory_summary) {
+        setUserMemory(data.memory_summary)
+      }
+    }
+    void loadMemory()
+    return () => {
+      active = false
+    }
+  }, [])
+
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight
     }
   }, [chatHistory, loading])
 
-  function normalizeText(value: string) {
-    return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim()
+  function resizeTextarea(el: HTMLTextAreaElement | null, minHeight = 68) {
+    if (!el) return
+    el.style.height = "auto"
+    el.style.height = `${Math.max(minHeight, Math.min(el.scrollHeight, 180))}px`
   }
 
-  async function askAI(cleanQuery: string) {
-    try {
-      setAiStatus("AI iri gusobanura ibyo ushaka...")
-      
-      const historyPayload = chatHistory.map(msg => ({
-        role: msg.role,
-        content: msg.content
-      }))
+  useEffect(() => {
+    resizeTextarea(heroTextareaRef.current, 72)
+    resizeTextarea(dockedTextareaRef.current, 44)
+  }, [query, chatHistory.length])
 
-      const { data, error } = await supabase.functions.invoke("ai-assistant", { 
-        body: { query: cleanQuery, history: historyPayload } 
-      })
-      
-      if (error) { console.error("AI function error:", error); return null }
-      if (!data || !data.intent) return null
-      
-      return {
-        message: data.message || "Ndagushakishirije ibyo usabye.",
-        intent: {
-          search_text: data.intent.search_text || "",
-          min_price: typeof data.intent.min_price === "number" ? data.intent.min_price : null,
-          max_price: typeof data.intent.max_price === "number" ? data.intent.max_price : null,
-          location: data.intent.location || "",
-          category: data.intent.category || "",
-          condition: data.intent.condition || "",
-          listing_type: data.intent.listing_type || "",
-        }
-      }
-    } catch (error) {
-      console.error("AI request error:", error)
-      return null
-    } finally {
-      setAiStatus("")
+  function toggleVoiceInput() {
+    const SpeechRecognition =
+      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
+    if (!SpeechRecognition) return
+
+    if (listening && recognitionRef.current) {
+      recognitionRef.current.stop()
+      setListening(false)
+      return
     }
+
+    const recognition = new SpeechRecognition()
+    recognition.interimResults = true
+    recognition.lang = "en-US"
+
+    recognition.onstart = () => setListening(true)
+    recognition.onend = () => setListening(false)
+    recognition.onerror = () => setListening(false)
+    recognition.onresult = (event: any) => {
+      let transcript = ""
+      for (let i = 0; i < event.results.length; i++) {
+        transcript += event.results[i][0].transcript
+      }
+      setQuery((prev) => (prev ? `${prev.trim()} ${transcript}`.trim() : transcript))
+    }
+
+    recognitionRef.current = recognition
+    recognition.start()
   }
 
-  async function searchListings(customQuery?: string) {
-    const cleanQuery = (customQuery || query).trim()
-    if (!cleanQuery) return
+  function getLatestIntent(): SearchIntent {
+    for (let i = chatHistory.length - 1; i >= 0; i--) {
+      if (chatHistory[i].role === "assistant" && chatHistory[i].intent) {
+        return chatHistory[i].intent!
+      }
+    }
+    return EMPTY_INTENT
+  }
+
+  async function saveMemoryUpdate(note: string) {
+    const cleanNote = note.trim()
+    if (!cleanNote || !userId) return
+    const updated = userMemory
+      ? `${userMemory}; ${cleanNote}`.slice(-1000)
+      : cleanNote.slice(-1000)
+
+    setUserMemory(updated)
+    await supabase.from("user_ai_memory").upsert(
+      {
+        user_id: userId,
+        memory_summary: updated,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "user_id" }
+    )
+  }
+
+  async function fetchActiveListingsCatalog(limit = 20): Promise<Listing[]> {
+    const { data, error: directError } = await supabase
+      .from("listings")
+      .select(
+        `
+        id,
+        title,
+        description,
+        price,
+        currency,
+        condition,
+        status,
+        listing_type,
+        image_url,
+        listing_images (url, image_url, is_primary),
+        category:categories (name, slug),
+        location:locations (province, district, sector)
+      `
+      )
+      .eq("status", "active")
+      .is("deleted_at", null)
+      .order("created_at", { ascending: false })
+      .limit(limit)
+
+    if (directError) {
+      console.error("Active catalog fetch error:", directError)
+      return []
+    }
+
+    return ((data as any[]) || []).map((row) => ({
+      id: row.id,
+      title: row.title,
+      description: row.description ?? null,
+      price: row.price ?? null,
+      currency: row.currency || "RWF",
+      condition: row.condition || "",
+      status: row.status || "active",
+      listing_type: row.listing_type || "",
+      image_url: row.image_url || null,
+      listing_images: Array.isArray(row.listing_images) ? row.listing_images : null,
+      category: Array.isArray(row.category) ? row.category[0] || null : row.category || null,
+      location: Array.isArray(row.location) ? row.location[0] || null : row.location || null,
+    }))
+  }
+
+  async function runDirectKeywordFallback(searchText: string): Promise<Listing[]> {
+    const clean = searchText.trim()
+    if (!clean) return []
+
+    const pattern = `%${clean}%`
+    const { data, error: fallbackError } = await supabase
+      .from("listings")
+      .select(
+        `
+        id,
+        title,
+        description,
+        price,
+        currency,
+        condition,
+        status,
+        listing_type,
+        image_url,
+        listing_images (url, image_url, is_primary),
+        category:categories (name, slug),
+        location:locations (province, district, sector)
+      `
+      )
+      .eq("status", "active")
+      .is("deleted_at", null)
+      .or(`title.ilike.${pattern},description.ilike.${pattern}`)
+      .order("created_at", { ascending: false })
+      .limit(20)
+
+    if (fallbackError) {
+      console.error("Direct keyword fallback error:", fallbackError)
+      return []
+    }
+
+    return ((data as any[]) || []).map((row) => ({
+      id: row.id,
+      title: row.title,
+      description: row.description ?? null,
+      price: row.price ?? null,
+      currency: row.currency || "RWF",
+      condition: row.condition || "",
+      status: row.status || "active",
+      listing_type: row.listing_type || "",
+      image_url: row.image_url || null,
+      listing_images: Array.isArray(row.listing_images) ? row.listing_images : null,
+      category: Array.isArray(row.category) ? row.category[0] || null : row.category || null,
+      location: Array.isArray(row.location) ? row.location[0] || null : row.location || null,
+    }))
+  }
+
+  async function runSupabaseQuery(intent: SearchIntent, browseAll = false): Promise<Listing[]> {
+    if (browseAll) {
+      return fetchActiveListingsCatalog(24)
+    }
+
+    const { data, error: rpcError } = await supabase.rpc("search_ai_listings", {
+      p_search_text: intent.search_text || "",
+      p_min_price: intent.min_price,
+      p_max_price: intent.max_price,
+      p_location: intent.location || "",
+      p_category: intent.category || "",
+      p_condition: intent.condition || "",
+      p_listing_type: intent.listing_type || "",
+      p_limit: 24,
+    })
+
+    if (rpcError) {
+      console.error("RPC search error:", rpcError)
+      if (intent.search_text) {
+        return runDirectKeywordFallback(intent.search_text)
+      }
+      return []
+    }
+
+    const mapped: Listing[] = ((data as any[]) || []).map((row) => ({
+      id: row.id,
+      title: row.title,
+      description: row.description,
+      price: row.price,
+      currency: row.currency || "RWF",
+      condition: row.condition || "",
+      status: row.status || "active",
+      listing_type: row.listing_type || "",
+      image_url: row.thumbnail_url || null,
+      category: row.category_name
+        ? { name: row.category_name, slug: row.category_slug || "" }
+        : null,
+      location:
+        row.province || row.district || row.sector
+          ? {
+              province: row.province || "",
+              district: row.district || null,
+              sector: row.sector || null,
+            }
+          : null,
+    }))
+
+    if (mapped.length === 0 && intent.search_text) {
+      return runDirectKeywordFallback(intent.search_text)
+    }
+
+    return mapped
+  }
+
+  function summarizeListingsForAi(listings: Listing[]) {
+    return listings.slice(0, 12).map((item) => ({
+      id: item.id,
+      title: item.title,
+      price: item.price,
+      currency: item.currency,
+      category: item.category?.name || "",
+      location: item.location?.district || item.location?.province || "",
+      listing_type: item.listing_type || "",
+    }))
+  }
+
+  function buildLocalFallbackReply(
+    userQuery: string,
+    results: Listing[],
+    browseAll: boolean
+  ): string {
+    const en = looksLikeEnglish(userQuery)
+
+    if (results.length > 0) {
+      if (browseAll) {
+        return en
+          ? `Here are the active listings currently available on KUGURISHA.COM (${results.length} shown). Tap any item to view details.`
+          : `Dore ibicuruzwa n'amatangazo bikiri ku isoko rya KUGURISHA.COM ubu (${results.length} byagaragaye). Kanda ku kintu ushaka urebe ibisobanuro byacyo.`
+      }
+
+      return en
+        ? `I checked KUGURISHA.COM and found ${results.length} matching listing${results.length === 1 ? "" : "s"} below.`
+        : `Narebye kuri KUGURISHA.COM mbona ${results.length} bihuye n'ibyo ushaka nk'uko bigaragara hepfo.`
+    }
+
+    if (en) {
+      return (
+        `Right now, we don't have an active listing matching "${userQuery}" on KUGURISHA.COM—so we won't pretend it's in stock. ` +
+        `New listings are added regularly, so please check back on KUGURISHA.COM often, browse our categories, or post what you need under Wanted (/CreatewantedAd) so sellers can reach you.`
+      )
+    }
+
+    return (
+      `Kuri ubu nta tangazo rihuye neza na "${userQuery}" riri kuri KUGURISHA.COM—ntabwo tuguhimbira ko rihari. ` +
+      `Amashya ajya ageraho buri gihe, rero garuka usure KUGURISHA.COM kenshi, reba ibyiciro byacu, cyangwa uvuge icyo ushaka mu Isoko ry'Ibyifuzo (/CreatewantedAd) kugira ngo ababifite bakwandikire.`
+    )
+  }
+
+  async function invokeAssistant(
+    cleanQuery: string,
+    historyOverride: ChatMessage[],
+    preloadedListings: Listing[],
+    browseAll: boolean
+  ): Promise<any> {
+    const { data, error: fnError } = await supabase.functions.invoke("ai-assistant", {
+      body: {
+        query: cleanQuery,
+        history: historyOverride.slice(-10).map((m) => ({
+          role: m.role,
+          content: m.content,
+        })),
+        lastIntent: getLatestIntent(),
+        userMemory,
+        browseAll,
+        databaseListingsCount: preloadedListings.length,
+        matchedListings: summarizeListingsForAi(preloadedListings),
+      },
+    })
+
+    if (fnError) throw fnError
+    if (!data) throw new Error("Empty response from AI function")
+    if (data.success === false) {
+      const e = new Error(data.message || "AI function returned failure")
+      ;(e as any).__payload = data
+      throw e
+    }
+    return data
+  }
+
+  async function sendMessage(customQuery?: string) {
+    const cleanQuery = (customQuery ?? query).trim()
+    if (!cleanQuery || loading) return
 
     setQuery("")
-    setLoading(true); setError(""); setThinkingStep(0)
+    setError("")
+    setLoading(true)
+    setSidebarOpen(false)
 
-    setChatHistory(prev => [...prev, { role: "user", content: cleanQuery }])
+    if (heroTextareaRef.current) heroTextareaRef.current.style.height = "72px"
+    if (dockedTextareaRef.current) dockedTextareaRef.current.style.height = "44px"
 
-    const stepInterval = setInterval(() => {
-      setThinkingStep((s) => Math.min(s + 1, 3))
-    }, 500)
+    const userMsg: ChatMessage = { role: "user", content: cleanQuery }
+    const nextHistory = [...chatHistory, userMsg]
+    setChatHistory(nextHistory)
+
+    const browseAll = isBrowseAllListingsQuery(cleanQuery)
+    const extractedKeywords = browseAll ? "" : extractSearchKeywords(cleanQuery)
+    const initialIntent: SearchIntent = {
+      ...EMPTY_INTENT,
+      search_text: extractedKeywords,
+    }
+
+    let initialListings: Listing[] = []
+    if (browseAll) {
+      initialListings = await fetchActiveListingsCatalog(24)
+    } else if (extractedKeywords) {
+      initialListings = await runSupabaseQuery(initialIntent, false)
+    }
 
     try {
-      const aiResult = await askAI(cleanQuery)
-      let searchIntent: SearchIntent
-      let aiMessage = ""
+      const data = await invokeAssistant(
+        cleanQuery,
+        chatHistory,
+        initialListings,
+        browseAll
+      )
 
-      if (aiResult) {
-        searchIntent = aiResult.intent
-        aiMessage = aiResult.message
-      } else {
-        // Fallback
-        searchIntent = { search_text: cleanQuery, min_price: null, max_price: null, location: "", category: "", condition: "", listing_type: "" }
-        aiMessage = "Ntabwo nashoboye kumenya neza icyo ushaka, ariko dore ibyo nabonye:"
+      const rawAiMessage = typeof data.message === "string" ? data.message.trim() : ""
+      const intent: SearchIntent = { ...EMPTY_INTENT, ...(data.intent || {}) }
+      const sources: WebSource[] = Array.isArray(data.sources) ? data.sources : []
+      const searchSuggestionsHtml: string = data.search_suggestions_html || ""
+
+      if (typeof data.memory_update === "string" && data.memory_update.trim()) {
+        void saveMemoryUpdate(data.memory_update)
       }
 
-      // If AI says something like "Murakoze", intent will be empty. We shouldn't search.
-      if (!searchIntent.search_text && !searchIntent.location && !searchIntent.category) {
-         setChatHistory(prev => [...prev, { role: "assistant", content: aiMessage }])
-         setLoading(false)
-         return
+      const finalBrowseAll = browseAll || (!intent.search_text && !intent.category && !intent.location && isBrowseAllListingsQuery(cleanQuery))
+      const hasMarketplaceIntent = Boolean(
+        finalBrowseAll ||
+          intent.search_text ||
+          intent.location ||
+          intent.category ||
+          intent.min_price !== null ||
+          intent.max_price !== null
+      )
+
+      let results: Listing[] | undefined = undefined
+      if (hasMarketplaceIntent) {
+        const queried = await runSupabaseQuery(intent, finalBrowseAll)
+        results = queried.length > 0 ? queried : initialListings
       }
 
-      let builder = supabase
-        .from("listings")
-        .select(`
-          id, title, description, price, currency, condition, status, listing_type,
-          category:categories ( name, slug ),
-          location:locations ( province, district, sector )
-        `)
-        .eq("status", "active")
-        .order("created_at", { ascending: false })
-        .limit(100)
+      const safeMessage =
+        rawAiMessage || buildLocalFallbackReply(cleanQuery, results || [], finalBrowseAll)
 
-      if (searchIntent.max_price !== null) builder = builder.lte("price", searchIntent.max_price)
-      if (searchIntent.min_price !== null) builder = builder.gte("price", searchIntent.min_price)
-      if (searchIntent.listing_type) builder = builder.eq("listing_type", searchIntent.listing_type)
-      if (searchIntent.condition) builder = builder.eq("condition", searchIntent.condition)
-
-      const { data, error: searchError } = await builder
-      if (searchError) throw searchError
-
-      let filtered = (data || []).map((listing) => ({
-        ...listing,
-        category: Array.isArray(listing.category) ? listing.category[0] || null : listing.category || null,
-        location: Array.isArray(listing.location) ? listing.location[0] || null : listing.location || null,
-      })) as Listing[]
-
-      if (searchIntent.category) {
-        const cs = normalizeText(searchIntent.category)
-        filtered = filtered.filter((l) => {
-          const ct = normalizeText([l.category?.name || "", l.category?.slug || ""].join(" "))
-          return ct.includes(cs) || cs.includes(ct)
-        })
-      }
-      if (searchIntent.location) {
-        const ls = normalizeText(searchIntent.location)
-        filtered = filtered.filter((l) => {
-          const lt = normalizeText([l.location?.province || "", l.location?.district || "", l.location?.sector || ""].join(" "))
-          return lt.includes(ls)
-        })
-      }
-      if (searchIntent.search_text) {
-        const sw = normalizeText(searchIntent.search_text).split(/\s+/).filter((w) => w.length >= 2)
-        if (sw.length > 0) {
-          filtered = filtered.filter((l) => {
-            const st = normalizeText([l.title, l.description || "", l.category?.name || "", l.category?.slug || ""].join(" "))
-            return sw.some((w) => st.includes(w))
-          })
-        }
-      }
-
-      setChatHistory(prev => [...prev, { 
-        role: "assistant", 
-        content: aiMessage,
-        intent: searchIntent,
-        results: filtered
-      }])
-
+      setChatHistory((prev) => [
+        ...prev,
+        {
+          role: "assistant",
+          content: safeMessage,
+          intent: hasMarketplaceIntent ? intent : undefined,
+          results,
+          sources,
+          searchSuggestionsHtml,
+        },
+      ])
     } catch (err) {
-      console.error("Search exception:", err)
-      setError("Hari ikibazo cyabaye muri search. Ongera ugerageze.")
+      console.error("AI error, using database-grounded fallback:", err)
+      await parseAiError(err)
+
+      const fallbackResults =
+        initialListings.length > 0
+          ? initialListings
+          : browseAll
+          ? await fetchActiveListingsCatalog(24)
+          : extractedKeywords
+          ? await runSupabaseQuery(initialIntent, false)
+          : []
+
+      setChatHistory((prev) => [
+        ...prev,
+        {
+          role: "assistant",
+          content: buildLocalFallbackReply(cleanQuery, fallbackResults, browseAll),
+          results: fallbackResults.length > 0 ? fallbackResults : undefined,
+          intent: fallbackResults.length > 0 ? initialIntent : undefined,
+        },
+      ])
+      setError("")
     } finally {
-      clearInterval(stepInterval)
       setLoading(false)
     }
   }
 
+  function handleComposerKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault()
+      void sendMessage()
+    }
+  }
+
+  function saveCurrentChatToHistory(messagesToSave: ChatMessage[], existingId: string | null) {
+    if (messagesToSave.length === 0) return
+
+    const firstUserMsg = messagesToSave.find((m) => m.role === "user")?.content || "Ikiganiro"
+    const sessionId = existingId || `chat_${Date.now()}`
+
+    const updatedSession: ChatSession = {
+      id: sessionId,
+      title: firstUserMsg,
+      messages: messagesToSave,
+      updatedAt: new Date().toISOString(),
+    }
+
+    const filtered = savedConversations.filter((s) => s.id !== sessionId)
+    persistConversations([updatedSession, ...filtered])
+  }
+
   function resetChat() {
+    if (chatHistory.length > 0) {
+      saveCurrentChatToHistory(chatHistory, activeConversationId)
+    }
+    setActiveConversationId(null)
     setQuery("")
     setChatHistory([])
     setError("")
-    inputRef.current?.focus()
+    setSidebarOpen(false)
+    setTimeout(() => heroTextareaRef.current?.focus(), 0)
   }
 
-  function deleteHistoryItem(indexToDelete: number) {
-    // Filter out the user message and its immediate assistant response
-    const newHistory = [...chatHistory]
-    // If deleting a user message, we also want to delete the assistant's response that follows it
-    if (newHistory[indexToDelete].role === "user" && newHistory[indexToDelete + 1]?.role === "assistant") {
-      newHistory.splice(indexToDelete, 2)
-    } else {
-      newHistory.splice(indexToDelete, 1)
+  function openConversation(session: ChatSession) {
+    if (session.id === activeConversationId) {
+      setSidebarOpen(false)
+      return
     }
-    setChatHistory(newHistory)
+    if (chatHistory.length > 0) {
+      saveCurrentChatToHistory(chatHistory, activeConversationId)
+    }
+    setActiveConversationId(session.id)
+    setChatHistory(session.messages)
+    setQuery("")
+    setError("")
+    setSidebarOpen(false)
   }
 
-  function formatPrice(price: number | null, currency: string) {
-    if (price === null) return "Saba igiciro"
-    return `${new Intl.NumberFormat("en-RW").format(price)} ${currency}`
+  function deleteSavedConversation(sessionId: string) {
+    const updated = savedConversations.filter((s) => s.id !== sessionId)
+    persistConversations(updated)
+
+    if (activeConversationId === sessionId) {
+      setActiveConversationId(null)
+      setChatHistory([])
+      setError("")
+    }
   }
 
-  const suggestions = [
-    { icon: Icon.Sparkles, label: "Ibyatoranyijwe", active: true },
-    { icon: Icon.Store, label: "Ibicuruzwa bishya", active: false },
-    { icon: Icon.Tag, label: "Ibiciro byiza", active: false },
-    { icon: Icon.Pin, label: "Mu Kigali", active: false },
-    { icon: Icon.Bolt, label: "Byihuse", active: false },
-  ]
-
-  const thinkingSteps = [
-    { label: "Kumva icyo ushaka", icon: Icon.Brain },
-    { label: "Gusesengura ibisabwa", icon: Icon.Filter },
-    { label: "Gushakisha ku isoko", icon: Icon.Search },
-    { label: "Gutunganya ibisubizo", icon: Icon.Sparkles },
+  const starters = [
+    { label: "Ibihari ubu ku isoko", prompt: "Ni ibihe bicuruzwa mufite ubu?" },
+    { label: "Inzu yo gukodesha Kigali", prompt: "Ndashaka inzu yo gukodesha mu Kigali" },
+    { label: "Laptop munsi ya 500k", prompt: "Laptop nziza munsi ya 500k" },
+    { label: "Inama zo kugura telefone", prompt: "Inama z'uko nagura telefone ntateshejwe umutwe" },
   ]
 
   const isInitialState = chatHistory.length === 0 && !loading
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-white text-slate-900 dark:bg-[#0a0a0a] dark:text-slate-100 font-sans">
-      
-      {/* ────────── SIDEBAR ────────── */}
-      <aside className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-slate-200 bg-[#f8f9fa] transition-transform duration-300 dark:border-white/10 dark:bg-[#111] lg:static lg:translate-x-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}>
-        <div className="flex h-16 items-center px-4">
-          <Link to="/" className="flex items-center gap-2 text-lg font-black tracking-tight text-slate-900 dark:text-white">
-            <Icon.Sparkles className="h-6 w-6 text-[#FF5D00]" />
-            AI Mode
+    <div className="flex h-screen w-full overflow-hidden bg-[#f8fafc] text-slate-900 dark:bg-[#0b1015] dark:text-slate-100 font-sans antialiased">
+      {/* Sidebar History */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-slate-200/80 bg-white/95 backdrop-blur-md transition-transform duration-200 dark:border-slate-800/70 dark:bg-[#101720] lg:static lg:translate-x-0 ${
+          sidebarOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        <div className="flex h-16 items-center justify-between border-b border-slate-100 px-5 dark:border-slate-800/60">
+          <Link
+            to="/"
+            className="flex items-center gap-2 text-base font-bold tracking-tight text-[#3d7a96] dark:text-[#63a9c9]"
+          >
+            <span>Kugurisha AI</span>
           </Link>
-          <button onClick={() => setSidebarOpen(false)} className="ml-auto lg:hidden p-2 text-slate-500 hover:bg-slate-200 rounded-lg">
-            <Icon.ArrowLeft className="w-5 h-5" />
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(false)}
+            className="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 lg:hidden"
+          >
+            <Icon.ArrowLeft className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="px-3 py-4">
-          <button onClick={resetChat} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-200/50 dark:text-slate-300 dark:hover:bg-white/5">
-            <Icon.Plus className="h-5 w-5" />
-            Gishya
+        <div className="p-4">
+          <button
+            type="button"
+            onClick={resetChat}
+            className="flex w-full items-center justify-center gap-2.5 rounded-full border border-[#52555c] bg-[#3f4146] px-5 py-3 text-sm font-medium text-white shadow-xs transition duration-150 hover:bg-[#494c52] active:scale-[0.98]"
+          >
+            <Icon.NewChatBubble className="h-5 w-5 text-white" />
+            <span>Ikiganiro gishya</span>
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-3">
-          <div className="mb-2 px-3 text-xs font-bold uppercase tracking-wider text-slate-400">Amateka</div>
-          <div className="space-y-1">
-            {chatHistory.filter(m => m.role === 'user').length === 0 && (
-              <p className="px-3 text-xs text-slate-400 italic">Nta mateka arahari.</p>
-            )}
-            {chatHistory.map((msg, i) => {
-              if (msg.role !== 'user') return null;
-              return (
-                <div key={i} className="group flex items-center justify-between rounded-xl px-3 py-2 hover:bg-slate-200/50 dark:hover:bg-white/5">
-                  <button 
-                    onClick={() => {
-                      // Optional: Scroll to specific message
-                    }} 
-                    className="flex flex-1 items-center gap-3 text-left text-sm font-medium text-slate-600 dark:text-slate-400 truncate"
-                  >
-                    <Icon.History className="h-4 w-4 shrink-0" />
-                    <span className="truncate">{msg.content}</span>
-                  </button>
-                  <button 
-                    onClick={() => deleteHistoryItem(i)}
-                    className="opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-red-500 transition-opacity"
-                    title="Siba iyi nkuru"
-                  >
-                    <Icon.Trash className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              )
-            })}
-          </div>
-        </div>
-
-        <div className="border-t border-slate-200 p-3 dark:border-white/10">
-          <button className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-200/50 dark:text-slate-300 dark:hover:bg-white/5">
-            <Icon.Settings className="h-5 w-5" />
-            Igenamiterere
-          </button>
+        <div className="flex-1 overflow-y-auto px-3 pb-4">
+          {savedConversations.length > 0 ? (
+            <>
+              <div className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                Ibiganiro byabitswe
+              </div>
+              <div className="space-y-1">
+                {savedConversations.map((session) => {
+                  const isActive = session.id === activeConversationId
+                  return (
+                    <div
+                      key={session.id}
+                      className={`group flex items-center justify-between rounded-xl px-3 py-2.5 transition duration-150 ${
+                        isActive
+                          ? "bg-[#3d7a96]/12 text-[#326780] dark:bg-[#3d7a96]/20 dark:text-[#78bddc]"
+                          : "hover:bg-slate-100/80 dark:hover:bg-slate-800/50"
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => openConversation(session)}
+                        className={`flex flex-1 items-center gap-2.5 truncate text-left text-sm ${
+                          isActive
+                            ? "font-semibold text-[#326780] dark:text-[#78bddc]"
+                            : "text-slate-600 dark:text-slate-300"
+                        }`}
+                      >
+                        <Icon.History
+                          className={`h-3.5 w-3.5 shrink-0 ${
+                            isActive ? "text-[#3d7a96] dark:text-[#78bddc]" : "text-slate-400"
+                          }`}
+                        />
+                        <span className="truncate">{session.title}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          deleteSavedConversation(session.id)
+                        }}
+                        className="rounded-lg p-1 text-slate-400 opacity-0 transition hover:bg-red-50 hover:text-red-500 group-hover:opacity-100 dark:hover:bg-red-500/10"
+                        title="Siba"
+                      >
+                        <Icon.Trash className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  )
+                })}
+              </div>
+            </>
+          ) : (
+            <div className="mt-4 rounded-xl border border-dashed border-slate-200 px-4 py-6 text-center text-xs leading-relaxed text-slate-400 dark:border-slate-800 dark:text-slate-500">
+              Ibiganiro byawe bizajya bibikwa hano iyo utangiye ikiganiro gishya.
+            </div>
+          )}
         </div>
       </aside>
 
-      {/* Overlay for mobile sidebar */}
       {sidebarOpen && (
-        <div className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden" onClick={() => setSidebarOpen(false)} />
+        <div
+          className="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-[1px] lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
       )}
 
-      {/* ────────── MAIN CONTENT ────────── */}
-      <main className="relative flex flex-1 flex-col overflow-hidden">
+      {/* Main Workspace */}
+      <main className="relative flex flex-1 flex-col overflow-hidden bg-gradient-to-b from-[#f8fafc] via-white to-[#f8fafc] dark:from-[#0b1015] dark:via-[#0e141b] dark:to-[#0b1015]">
         {/* Mobile Header */}
-        <header className="flex h-16 shrink-0 items-center justify-between border-b border-slate-200 px-4 dark:border-white/10 lg:hidden">
-          <button onClick={() => setSidebarOpen(true)} className="p-2 text-slate-500 hover:bg-slate-100 rounded-lg">
-            <Icon.Menu className="w-6 h-6" />
+        <header className="flex h-14 shrink-0 items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur dark:border-slate-800/70 dark:bg-[#101720]/90 lg:hidden">
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(true)}
+            className="rounded-lg p-1.5 text-slate-600 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+          >
+            <Icon.Menu className="h-5 w-5" />
           </button>
-          <span className="font-black text-slate-900 dark:text-white">AI Mode</span>
-          <Link to="/" className="p-2 text-slate-500 hover:bg-slate-100 rounded-lg">
-            <Icon.ArrowLeft className="w-5 h-5" />
+          <span className="text-sm font-bold tracking-tight text-[#3d7a96] dark:text-[#63a9c9]">
+            Kugurisha AI
+          </span>
+          <Link
+            to="/"
+            className="rounded-lg p-1.5 text-slate-600 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+          >
+            <Icon.ArrowLeft className="h-5 w-5" />
           </Link>
         </header>
 
-        {/* Scrollable Chat Area */}
-        <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-8 sm:px-6 lg:px-12">
-          <div className={`mx-auto w-full ${isInitialState ? "max-w-4xl" : "max-w-3xl"}`}>
-            
-            {/* INITIAL STATE: HERO & INPUT */}
+        {/* Desktop Top Bar */}
+        <div className="hidden h-14 shrink-0 items-center justify-between px-8 lg:flex">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-500 transition hover:bg-slate-100 hover:text-[#3d7a96] dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-[#63a9c9]"
+          >
+            <Icon.ArrowLeft className="h-3.5 w-3.5" />
+            <span>Subira ku isoko</span>
+          </Link>
+        </div>
+
+        {/* Scrollable Content */}
+        <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-6 sm:px-8">
+          <div className="mx-auto w-full max-w-3xl">
             {isInitialState && (
-              <div className="flex flex-col items-center justify-center pt-10 sm:pt-20">
-                <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-1.5 text-xs font-bold text-slate-600 shadow-sm dark:border-white/10 dark:bg-white/5 dark:text-slate-300 mb-6">
-                  <Icon.Sparkles className="w-4 h-4 text-[#FF5D00]" />
-                  Reba uko AI yoroshye gushakisha
-                  <Icon.ArrowRight className="w-3.5 h-3.5" />
+              <div className="flex min-h-[68vh] flex-col items-center justify-center">
+                <div className="mb-3 inline-flex items-center rounded-full border border-[#3d7a96]/25 bg-[#3d7a96]/8 px-3.5 py-1 text-xs font-semibold text-[#326780] dark:border-[#63a9c9]/25 dark:bg-[#3d7a96]/15 dark:text-[#78bddc]">
+                  Ubufasha bwihuse ku isoko
                 </div>
-                
-                <h1 className="text-center text-3xl font-black tracking-tight text-slate-900 dark:text-white sm:text-5xl">
-                  Ibintu byose mu kubaza rimwe, gushakisha byoroshye na AI
+                <h1 className="text-center text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-[34px]">
+                  Twaganira iki uyu munsi?
                 </h1>
+                <p className="mt-2.5 max-w-lg text-center text-sm leading-relaxed text-slate-500 dark:text-slate-400">
+                  Shakisha ibicuruzwa, ugereranye ibiciro, cyangwa ubaze ikibazo mu rurimi wifuza.
+                </p>
 
-                {/* THE BIG SEARCH BOX */}
-                <div className="mt-10 w-full">
-                  <div className="group relative flex flex-col rounded-[32px] border border-slate-300 bg-white p-2 shadow-[0_8px_30px_-12px_rgba(0,0,0,0.1)] transition-all focus-within:border-[#FF5D00] focus-within:shadow-[0_8px_30px_-12px_rgba(255,93,0,0.3)] dark:border-white/20 dark:bg-[#1a1a1a] dark:focus-within:border-[#FF5D00]">
-                    <div className="flex items-center">
-                      <button className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10">
-                        <Icon.Plus className="w-5 h-5" />
-                      </button>
-                      <input
-                        ref={inputRef}
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                        onKeyDown={(e) => { if (e.key === "Enter") void searchListings() }}
-                        placeholder="Ni iki AI yakugirira?"
-                        className="min-h-[48px] w-full bg-transparent px-3 text-lg font-medium outline-none placeholder:text-slate-400 dark:text-white"
-                      />
-                    </div>
-                    <div className="flex items-center justify-between px-2 pb-2 pt-2">
-                      <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
-                        <Icon.Cube className="w-4 h-4" />
-                        Auto
-                        <Icon.Chevron className="w-3 h-3" />
+                {/* Hero Composer */}
+                <div className="group relative mt-8 w-full">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -inset-[1.5px] rounded-[24px] bg-gradient-to-r from-[#3d7a96]/65 via-[#5296b5]/55 to-[#2b5b72]/65 opacity-75 blur-[2px] transition duration-300 group-focus-within:opacity-100 group-focus-within:blur-[3.5px]"
+                  />
+                  <div className="relative rounded-[23px] border border-slate-200/80 bg-white px-5 pb-3.5 pt-4 shadow-[0_12px_32px_-12px_rgba(61,122,150,0.18)] dark:border-slate-700/70 dark:bg-[#131b24] dark:shadow-[0_14px_36px_-12px_rgba(0,0,0,0.65)]">
+                    <textarea
+                      ref={heroTextareaRef}
+                      rows={2}
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                      onKeyDown={handleComposerKeyDown}
+                      placeholder="Ndashaka Telephone nziza kuri make..."
+                      style={{ outline: "none", boxShadow: "none" }}
+                      className="max-h-44 min-h-[72px] w-full resize-none border-0 bg-transparent text-[15px] leading-relaxed text-slate-900 outline-none ring-0 focus:border-0 focus:outline-none focus:ring-0 focus-visible:outline-none placeholder:text-slate-400 dark:text-white"
+                    />
+
+                    <div className="mt-3 flex items-center justify-between gap-3 border-t border-slate-100 pt-2.5 dark:border-slate-800/70">
+                      <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                        <Icon.Languages className="h-4 w-4 text-[#3d7a96] dark:text-[#63a9c9]" />
+                        <span>Andika mu Kinyarwanda cyangwa Icyongereza</span>
                       </div>
-                      <button
-                        onClick={() => void searchListings()}
-                        disabled={!query.trim()}
-                        className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-900 text-white transition hover:bg-slate-800 disabled:opacity-50 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
-                      >
-                        <Icon.ArrowUp className="w-5 h-5" />
-                      </button>
+
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={toggleVoiceInput}
+                          title={listening ? "Hagarika kuvuga" : "Vuga ubutumwa"}
+                          aria-label="Vuga ubutumwa"
+                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition ${
+                            listening
+                              ? "border-[#3d7a96] bg-[#3d7a96]/12 text-[#3d7a96] dark:bg-[#3d7a96]/25 dark:text-[#78bddc]"
+                              : "border-slate-200 bg-slate-50 text-slate-600 hover:border-[#3d7a96]/40 hover:bg-white hover:text-[#3d7a96] dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300 dark:hover:text-[#78bddc]"
+                          }`}
+                        >
+                          <Icon.Mic className="h-4 w-4" />
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => void sendMessage()}
+                          disabled={!query.trim() || loading}
+                          aria-label="Ohereza"
+                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#3d7a96] text-white shadow-xs transition hover:bg-[#326780] disabled:bg-slate-200 disabled:text-slate-400 dark:disabled:bg-slate-800 dark:disabled:text-slate-600"
+                        >
+                          <Icon.ArrowUp className="h-4 w-4" />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
 
-                {/* SUGGESTIONS */}
-                <div className="mt-8 w-full">
-                  <div className="flex flex-wrap items-center gap-2">
-                    {suggestions.map((s, i) => (
-                      <button
-                        key={i}
-                        onClick={() => {
-                          if (s.label === "Mu Kigali") setQuery("Ndashaka ibintu mu Kigali");
-                          else if (s.label === "Ibiciro byiza") setQuery("Ndashaka ibintu bitujuje");
-                          else if (s.label === "Ibicuruzwa bishya") setQuery("Ndashaka ibicuruzwa bishya");
-                          else setQuery("");
-                          inputRef.current?.focus();
-                        }}
-                        className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition ${
-                          s.active
-                            ? "bg-slate-100 text-slate-900 dark:bg-white/10 dark:text-white"
-                            : "text-slate-600 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-white/5"
-                        }`}
-                      >
-                        <s.icon className="w-4 h-4" />
-                        {s.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* TRENDING CARD */}
-                <div className="mt-6 w-full rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:shadow-md dark:border-white/10 dark:bg-[#1a1a1a]">
-                  <div className="flex items-start gap-4">
-                    <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-800">
-                       <img src="/homeimg.png" alt="Trending" className="h-full w-full object-cover" />
-                    </div>
-                    <div className="flex-1">
-                      <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-                        Shakisha Laptop mu Kigali ugereranye n'ibiciro, na condition.
-                      </p>
-                      <p className="mt-1 text-xs text-slate-500">Byakozwe na AI. Reba amakuru y'ingenzi ku bwisanzure.</p>
-                    </div>
-                    <Icon.ArrowRight className="w-4 h-4 text-slate-400" />
-                  </div>
+                {/* Starter Chips */}
+                <div className="mt-6 flex flex-wrap justify-center gap-2">
+                  {starters.map((item) => (
+                    <button
+                      key={item.prompt}
+                      type="button"
+                      onClick={() => void sendMessage(item.prompt)}
+                      className="rounded-full border border-slate-200/90 bg-white px-4 py-1.5 text-xs font-medium text-slate-600 shadow-2xs transition hover:border-[#3d7a96]/50 hover:bg-[#3d7a96]/5 hover:text-[#326780] dark:border-slate-800 dark:bg-[#131b24] dark:text-slate-300 dark:hover:border-[#63a9c9]/40 dark:hover:bg-[#3d7a96]/15 dark:hover:text-[#78bddc]"
+                    >
+                      {item.label}
+                    </button>
+                  ))}
                 </div>
               </div>
             )}
 
-            {/* CHAT HISTORY */}
+            {/* Chat Thread (All Avatars Removed) */}
             {chatHistory.map((msg, idx) => (
-              <div key={idx} className="mb-8">
+              <div key={idx} className="mb-6">
                 {msg.role === "user" ? (
-                  <div className="flex justify-end mb-4">
-                    <div className="rounded-2xl rounded-tr-sm bg-slate-900 px-5 py-3 text-sm font-medium text-white dark:bg-white dark:text-slate-900 max-w-[85%]">
+                  <div className="flex justify-end">
+                    <div className="max-w-[82%] whitespace-pre-wrap rounded-full border border-[#52555c] bg-[#3f4146] px-5 py-2.5 text-[15px] leading-relaxed text-white shadow-xs">
                       {msg.content}
                     </div>
                   </div>
                 ) : (
-                  <div className="flex flex-col gap-3">
-                    {/* AI Message Bubble */}
-                    <div className="flex items-start gap-4">
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FF5D00] text-white">
-                        <Icon.Sparkles className="w-4 h-4" />
-                      </div>
-                      <div className="rounded-2xl rounded-tl-sm bg-slate-100 px-5 py-3 text-sm font-medium text-slate-800 dark:bg-white/10 dark:text-slate-200 max-w-[85%]">
-                        {msg.content}
-                      </div>
-                    </div>
-
-                    {/* Intent Tags */}
-                    {msg.intent && (msg.intent.search_text || msg.intent.location || msg.intent.max_price) && (
-                      <div className="ml-12 flex flex-wrap gap-2">
-                         {msg.intent.search_text && <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700 dark:bg-white/10 dark:text-slate-300">"{msg.intent.search_text}"</span>}
-                         {msg.intent.location && <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-600 dark:bg-emerald-500/10">📍 {msg.intent.location}</span>}
-                         {msg.intent.max_price && <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-600 dark:bg-amber-500/10">≤ {new Intl.NumberFormat("en-RW").format(msg.intent.max_price)} RWF</span>}
+                  <div className="min-w-0 flex-1 space-y-4">
+                    {msg.content && (
+                      <div className="max-w-[94%] rounded-2xl rounded-tl-sm border border-slate-200/80 bg-white px-5 py-4 shadow-2xs dark:border-slate-800/80 dark:bg-[#131b24]">
+                        <FormattedAIMessage content={msg.content} />
                       </div>
                     )}
 
-                    {/* Results Grid */}
                     {msg.results && msg.results.length > 0 && (
-                      <div className="ml-12 mt-2 grid gap-4 sm:grid-cols-2">
-                        {msg.results.map((listing) => (
-                          <Link
-                            key={listing.id}
-                            to={`/listing/${listing.id}`}
-                            className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:border-[#FF5D00]/40 hover:shadow-md dark:border-white/10 dark:bg-[#1a1a1a]"
-                          >
-                            <div className="relative flex h-32 items-center justify-center bg-slate-100 dark:bg-slate-800">
-                               <Icon.Image className="h-8 w-8 text-slate-300 transition-transform group-hover:scale-110" />
-                               <div className="absolute left-2 top-2 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-sm">
-                                 {listing.category?.name || "General"}
-                               </div>
-                            </div>
-                            <div className="flex flex-1 flex-col p-4">
-                              <h3 className="line-clamp-2 text-sm font-bold text-slate-900 group-hover:text-[#FF5D00] dark:text-white">{listing.title}</h3>
-                              <p className="mt-2 text-base font-black text-[#FF5D00]">{formatPrice(listing.price, listing.currency)}</p>
-                              <div className="mt-auto pt-3 text-xs font-semibold text-slate-500 flex items-center gap-1">
-                                <Icon.Pin className="h-3 w-3" /> {listing.location?.district || "Rwanda"}
+                      <div className="grid gap-3.5 sm:grid-cols-2">
+                        {msg.results.map((listing) => {
+                          const thumb = getListingThumbnail(listing)
+                          return (
+                            <Link
+                              key={listing.id}
+                              to={`/listing/${listing.id}`}
+                              className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/85 bg-white shadow-2xs transition duration-200 hover:-translate-y-0.5 hover:border-[#3d7a96]/50 hover:shadow-md dark:border-slate-800 dark:bg-[#131b24]"
+                            >
+                              <div className="relative flex h-36 items-center justify-center overflow-hidden bg-slate-100 dark:bg-slate-800/70">
+                                {thumb ? (
+                                  <img
+                                    src={thumb}
+                                    alt={listing.title}
+                                    loading="lazy"
+                                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                  />
+                                ) : (
+                                  <Icon.Image className="h-7 w-7 text-slate-400" />
+                                )}
+                                {listing.category?.name && (
+                                  <span className="absolute left-2.5 top-2.5 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-medium text-slate-700 backdrop-blur-xs dark:bg-slate-900/85 dark:text-slate-200">
+                                    {listing.category.name}
+                                  </span>
+                                )}
                               </div>
-                            </div>
-                          </Link>
+                              <div className="flex flex-1 flex-col p-3.5">
+                                <h3 className="line-clamp-2 text-sm font-semibold text-slate-900 transition-colors group-hover:text-[#3d7a96] dark:text-white dark:group-hover:text-[#63a9c9]">
+                                  {listing.title}
+                                </h3>
+                                <p className="mt-1.5 text-sm font-bold text-[#3d7a96] dark:text-[#63a9c9]">
+                                  {formatPrice(listing.price, listing.currency)}
+                                </p>
+                                <div className="mt-auto flex items-center gap-1 pt-2.5 text-xs text-slate-500 dark:text-slate-400">
+                                  <Icon.Pin className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                                  <span className="truncate">
+                                    {listing.location?.district || listing.location?.province || "Rwanda"}
+                                  </span>
+                                </div>
+                              </div>
+                            </Link>
+                          )
+                        })}
+                      </div>
+                    )}
+
+                    {msg.sources && msg.sources.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
+                        {msg.sources.slice(0, 4).map((src, sIdx) => (
+                          <a
+                            key={sIdx}
+                            href={src.uri}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-[#3d7a96] transition hover:border-[#3d7a96]/40 hover:bg-[#3d7a96]/5 dark:border-slate-800 dark:bg-[#131b24] dark:text-[#63a9c9] dark:hover:bg-[#3d7a96]/15"
+                          >
+                            <Icon.Globe className="h-3 w-3" />
+                            <span className="max-w-[180px] truncate">{src.title}</span>
+                          </a>
                         ))}
                       </div>
                     )}
-                    
-                    {msg.results && msg.results.length === 0 && (
-                      <div className="ml-12 mt-2 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center dark:border-white/10 dark:bg-white/5">
-                        <Icon.Search className="mx-auto h-8 w-8 text-slate-400 mb-2" />
-                        <p className="text-sm font-bold text-slate-700 dark:text-slate-300">Nta bicuruzwa mbonye</p>
-                        <p className="text-xs text-slate-500 mt-1">Gerageza guhindura amagambo cyangwa ibiciro.</p>
-                      </div>
+
+                    {msg.searchSuggestionsHtml && (
+                      <div
+                        className="pt-1 text-xs"
+                        dangerouslySetInnerHTML={{ __html: msg.searchSuggestionsHtml }}
+                      />
                     )}
                   </div>
                 )}
               </div>
             ))}
 
-            {/* LOADING STATE */}
+            {/* Loading Indicator: Only 3 Small Circles (No Avatar) */}
             {loading && (
-              <div className="flex flex-col gap-3">
-                <div className="flex justify-end mb-4">
-                  <div className="rounded-2xl rounded-tr-sm bg-slate-100 px-5 py-3 text-sm font-medium text-slate-400 dark:bg-white/5">
-                    Iratunganywa...
-                  </div>
-                </div>
-                <div className="flex items-start gap-4">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FF5D00]/20 text-[#FF5D00]">
-                    <Icon.Brain className="w-4 h-4 animate-pulse" />
-                  </div>
-                  <div className="rounded-2xl rounded-tl-sm bg-slate-50 p-4 dark:bg-white/5 w-full max-w-md">
-                    <p className="text-xs font-bold text-slate-500 mb-3">{aiStatus || "Irakumva..."}</p>
-                    <div className="space-y-3">
-                      {thinkingSteps.map((step, i) => {
-                        const StepIcon = step.icon
-                        const isDone = thinkingStep > i
-                        const isActive = thinkingStep === i
-                        return (
-                          <div key={step.label} className="flex items-center gap-3">
-                            <span className={`flex h-5 w-5 items-center justify-center rounded-full ${isDone ? "bg-emerald-500 text-white" : isActive ? "bg-[#FF5D00] text-white" : "bg-slate-200 text-slate-400 dark:bg-white/10"}`}>
-                              {isDone ? <Icon.Check className="w-3 h-3" /> : <StepIcon className="w-3 h-3" />}
-                            </span>
-                            <span className={`text-xs font-semibold ${isDone ? "text-emerald-600" : isActive ? "text-slate-900 dark:text-white" : "text-slate-400"}`}>
-                              {step.label}
-                            </span>
-                          </div>
-                        )
-                      })}
-                    </div>
-                  </div>
+              <div className="mb-6 flex items-center">
+                <div className="inline-flex items-center gap-1 rounded-2xl border border-slate-200/80 bg-white px-3 py-2 shadow-2xs dark:border-slate-800 dark:bg-[#131b24]">
+                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#3d7a96] [animation-delay:-0.2s]" />
+                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#3d7a96] [animation-delay:-0.1s]" />
+                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#3d7a96]" />
                 </div>
               </div>
             )}
 
-            {/* ERROR */}
             {error && (
-              <div className="mt-4 flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-200">
-                <Icon.Alert className="w-5 h-5 shrink-0" />
-                <p className="text-sm font-semibold">{error}</p>
+              <div className="mt-3 whitespace-pre-wrap rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-300">
+                {error}
               </div>
             )}
-
           </div>
         </div>
 
-        {/* BOTTOM INPUT BAR (Only when chat has started) */}
+        {/* Docked Bottom Composer (Active Conversation) */}
         {!isInitialState && (
-          <div className="shrink-0 border-t border-slate-200 bg-white/80 p-4 backdrop-blur-md dark:border-white/10 dark:bg-[#0a0a0a]/80">
+          <div className="shrink-0 bg-gradient-to-t from-[#f8fafc] via-[#f8fafc]/95 to-transparent px-4 pb-4 pt-2 dark:from-[#0b1015] dark:via-[#0b1015]/95 sm:px-8">
             <div className="mx-auto max-w-3xl">
-              <div className="group relative flex items-center rounded-full border border-slate-300 bg-white p-1.5 shadow-sm transition-all focus-within:border-[#FF5D00] dark:border-white/20 dark:bg-[#1a1a1a]">
-                <button onClick={resetChat} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10">
-                  <Icon.Plus className="w-4 h-4" />
-                </button>
-                <input
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === "Enter") void searchListings() }}
-                  placeholder="Baza ikindi kibazo..."
-                  className="min-h-[40px] w-full bg-transparent px-2 text-sm font-medium outline-none dark:text-white"
+              <div className="group relative">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-[1px] rounded-[22px] bg-gradient-to-r from-[#3d7a96]/55 via-[#5296b5]/45 to-[#2b5b72]/55 opacity-70 blur-[1.5px] transition duration-300 group-focus-within:opacity-100 group-focus-within:blur-[2.5px]"
                 />
-                <button onClick={() => void searchListings()} disabled={!query.trim()} className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-900 text-white disabled:opacity-50 dark:bg-white dark:text-slate-900">
-                  <Icon.ArrowUp className="w-4 h-4" />
-                </button>
+                <div className="relative rounded-[21px] border border-slate-200/80 bg-white px-4 pb-2.5 pt-3 shadow-[0_8px_24px_-10px_rgba(61,122,150,0.16)] dark:border-slate-700/70 dark:bg-[#131b24] dark:shadow-[0_10px_28px_-10px_rgba(0,0,0,0.65)]">
+                  <textarea
+                    ref={dockedTextareaRef}
+                    rows={1}
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    onKeyDown={handleComposerKeyDown}
+                    placeholder="Andika ubutumwa bwawe..."
+                    style={{ outline: "none", boxShadow: "none" }}
+                    className="max-h-40 min-h-[44px] w-full resize-none border-0 bg-transparent px-1 text-[15px] leading-relaxed text-slate-900 outline-none ring-0 focus:border-0 focus:outline-none focus:ring-0 focus-visible:outline-none placeholder:text-slate-400 dark:text-white"
+                  />
+
+                  <div className="mt-1.5 flex items-center justify-between pt-1">
+                    <button
+                      type="button"
+                      onClick={resetChat}
+                      title="Bika iki kiganiro utangire gishya"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#52555c] bg-[#3f4146] px-4 py-1.5 text-xs font-medium text-white shadow-2xs transition hover:bg-[#494c52]"
+                    >
+                      <Icon.NewChatBubble className="h-4 w-4 text-white" />
+                      <span>Ikiganiro gishya</span>
+                    </button>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={toggleVoiceInput}
+                        title={listening ? "Hagarika kuvuga" : "Vuga ubutumwa"}
+                        aria-label="Vuga ubutumwa"
+                        style={{ outline: "none", boxShadow: "none" }}
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition ${
+                          listening
+                            ? "border-[#3d7a96] bg-[#3d7a96]/12 text-[#3d7a96] dark:bg-[#3d7a96]/25 dark:text-[#78bddc]"
+                            : "border-slate-200/90 bg-slate-50 text-slate-600 hover:border-[#3d7a96]/40 hover:bg-white hover:text-[#3d7a96] dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300 dark:hover:text-[#78bddc]"
+                        }`}
+                      >
+                        <Icon.Mic className="h-4 w-4" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => void sendMessage()}
+                        disabled={!query.trim() || loading}
+                        aria-label="Ohereza"
+                        style={{ outline: "none", boxShadow: "none" }}
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#3d7a96] text-white transition hover:bg-[#326780] disabled:bg-slate-200/90 disabled:text-slate-400 dark:disabled:bg-slate-800 dark:disabled:text-slate-600"
+                      >
+                        <Icon.ArrowUp className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
