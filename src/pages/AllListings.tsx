@@ -5,7 +5,6 @@ import { Link, useSearchParams } from "react-router-dom"
 import Header from "../components/Header"
 import { supabase } from "../services/supabase"
 
-
 type Listing = {
   id: string
   title: string
@@ -28,70 +27,124 @@ type ListingImage = {
   image_url: string
 }
 
-/* ──────────────────────────────────────────────────────────────────────────
-   ICON SYSTEM
-   ────────────────────────────────────────────────────────────────────────── */
+type SafetyTip = {
+  badge: string
+  title: string
+  text: string
+  dotColor: string
+}
+
+const SAFETY_TIPS: SafetyTip[] = [
+  {
+    badge: "Umutekano",
+    title: "Suzuma igicuruzwa imbona nkubone",
+    text: "Banza usuzume igicuruzwa imbona nkubone mbere yo kohereza amafaranga kuri Mobile Money. Hura n'umucuruzi ahantu hagaragara kandi hatekanye.",
+    dotColor: "bg-emerald-500",
+  },
+  {
+    badge: "Icyitonderwa",
+    title: "Irinde gutanga avance mbere y'igihe",
+    text: "Ntukishyure avance ku muntu utizeye cyangwa ugusaba amafaranga y'ubwikorezi utarabona igicuruzwa cyangwa ibimenyetso byizewe.",
+    dotColor: "bg-[#FF5D00]",
+  },
+  {
+    badge: "Raporo",
+    title: "Menyekanisha itangazo rikekwa",
+    text: "Ubonye itangazo rikekwa, ifoto yibwe, cyangwa igiciro kidashoboka, kanda kuri Report kugira ngo itsinda ryacu ribikurikirane vuba.",
+    dotColor: "bg-violet-500",
+  },
+  {
+    badge: "Inama",
+    title: "Bika amakuru y'ubugure bwawe",
+    text: "Hura n'umucuruzi ahantu hagaragara, genzura nomero ye ya telefone, kandi ubike inyemezabwishyu cyangwa ubutumwa bw'ubugure bwawe.",
+    dotColor: "bg-sky-500",
+  },
+]
+
 type IconProps = { className?: string }
-const Icon = {
-  Search: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+
+const Icon3D = {
+  Menu: ({ className = "w-5 h-5" }: IconProps) => (
+    <svg className={className} viewBox="0 0 28 28" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="menu3dBar" x1="3" y1="5" x2="25" y2="23" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FF8A3D" />
+          <stop offset="100%" stopColor="#EA580C" />
+        </linearGradient>
+      </defs>
+      <rect x="3.5" y="6" width="21" height="3.6" rx="1.8" fill="url(#menu3dBar)" />
+      <rect x="3.5" y="12.2" width="15.5" height="3.6" rx="1.8" fill="url(#menu3dBar)" />
+      <rect x="3.5" y="18.4" width="21" height="3.6" rx="1.8" fill="url(#menu3dBar)" />
     </svg>
   ),
-  Close: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-    </svg>
-  ),
-  Pin: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+  Grid: ({ className = "w-5 h-5" }: IconProps) => (
+    <svg className={className} viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="g3d1" x1="4" y1="4" x2="14" y2="14" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#FF8A3D" />
+          <stop offset="1" stopColor="#EA580C" />
+        </linearGradient>
+        <linearGradient id="g3d2" x1="18" y1="4" x2="28" y2="14" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#34D399" />
+          <stop offset="1" stopColor="#059669" />
+        </linearGradient>
+        <linearGradient id="g3d3" x1="4" y1="18" x2="14" y2="28" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#A78BFA" />
+          <stop offset="1" stopColor="#7C3AED" />
+        </linearGradient>
+        <linearGradient id="g3d4" x1="18" y1="18" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#38BDF8" />
+          <stop offset="1" stopColor="#0284C7" />
+        </linearGradient>
+      </defs>
+      <rect x="4" y="4" width="10.5" height="10.5" rx="3" fill="url(#g3d1)" />
+      <rect x="17.5" y="4" width="10.5" height="10.5" rx="3" fill="url(#g3d2)" />
+      <rect x="4" y="17.5" width="10.5" height="10.5" rx="3" fill="url(#g3d3)" />
+      <rect x="17.5" y="17.5" width="10.5" height="10.5" rx="3" fill="url(#g3d4)" />
     </svg>
   ),
   Tag: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z" />
+    <svg className={className} viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="tag3d" x1="5" y1="5" x2="27" y2="27" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#FB923C" />
+          <stop offset="1" stopColor="#C2410C" />
+        </linearGradient>
+      </defs>
+      <path d="M16 4.5H8.5C6.29 4.5 4.5 6.29 4.5 8.5V16C4.5 17.06 4.92 18.08 5.67 18.83L15.88 29.04C17.44 30.6 19.97 30.6 21.53 29.04L28.04 22.53C29.6 20.97 29.6 18.44 28.04 16.88L17.83 6.67C17.08 5.92 16.06 4.5 16 4.5Z" fill="url(#tag3d)" />
+      <circle cx="10.2" cy="10.2" r="2.1" fill="#FFF7ED" />
     </svg>
   ),
-  ArrowRight: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+  Sparkle: ({ className = "w-4 h-4" }: IconProps) => (
+    <svg className={className} viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="sp3d" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#10B981" />
+          <stop offset="0.5" stopColor="#8B5CF6" />
+          <stop offset="1" stopColor="#FF5D00" />
+        </linearGradient>
+      </defs>
+      <path d="M15 3L17.6 10.4L25 13L17.6 15.6L15 23L12.4 15.6L5 13L12.4 10.4L15 3Z" fill="url(#sp3d)" />
+      <path d="M24 19L25.2 22.2L28.5 23.5L25.2 24.8L24 28L22.8 24.8L19.5 23.5L22.8 22.2L24 19Z" fill="#FF5D00" />
     </svg>
   ),
-  Heart: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+  Pin: ({ className = "w-3.5 h-3.5" }: IconProps) => (
+    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="pin3d" x1="5" y1="2" x2="19" y2="22" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#FF7A2F" />
+          <stop offset="1" stopColor="#E11D48" />
+        </linearGradient>
+      </defs>
+      <path d="M12 2.5C7.86 2.5 4.5 5.86 4.5 10C4.5 15.25 12 21.5 12 21.5C12 21.5 19.5 15.25 19.5 10C19.5 5.86 16.14 2.5 12 2.5Z" fill="url(#pin3d)" />
+      <circle cx="12" cy="10" r="2.8" fill="#FFF" />
     </svg>
   ),
-  HeartFilled: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="currentColor" viewBox="0 0 24 24">
-      <path d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z" />
-    </svg>
-  ),
-  Grid: ({ className = "w-4 h-4" }: IconProps) => (
+  Home: ({ className = "w-4 h-4" }: IconProps) => (
     <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
-    </svg>
-  ),
-  List: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 12h.007v.008H3.75V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm-.375 5.25h.007v.008H3.75v-.008zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
-    </svg>
-  ),
-  Filter: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 01-.659 1.591l-5.432 5.432a2.25 2.25 0 00-.659 1.591v2.927a2.25 2.25 0 01-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 00-.659-1.591L3.659 7.409A2.25 2.25 0 013 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0112 3z" />
-    </svg>
-  ),
-  Sort: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M3 7.5L7.5 3m0 0L12 7.5M7.5 3v13.5m13.5 0L16.5 21m0 0L12 16.5m4.5 4.5V7.5" />
-    </svg>
-  ),
-  Sparkles: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="m3 10 9-7 9 7" />
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M5 9v11h14V9" />
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 20v-6h6v6" />
     </svg>
   ),
   Store: ({ className = "w-4 h-4" }: IconProps) => (
@@ -99,81 +152,34 @@ const Icon = {
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M13.5 21v-7.5a.75.75 0 01.75-.75h3a.75.75 0 01.75.75V21m-4.5 0H2.36m11.14 0H18m0 0h3.64m-1.39 0V9.349m-16.5 11.65V9.35m0 0a3.001 3.001 0 003.75-.615A2.993 2.993 0 009.75 9.75c.896 0 1.7-.393 2.25-1.016a2.993 2.993 0 002.25 1.016c.896 0 1.7-.393 2.25-1.016a3.001 3.001 0 003.75.614m-16.5 0a3.004 3.004 0 01-.621-4.72L4.318 3.44A1.5 1.5 0 015.378 3h13.243a1.5 1.5 0 011.06.44l1.19 1.189a3 3 0 01-.621 4.72m-13.5 8.65h3.75a.75.75 0 00.75-.75V13.5a.75.75 0 00-.75-.75H6.75a.75.75 0 00-.75.75v3.75c0 .415.336.75.75.75z" />
     </svg>
   ),
-  Inbox: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M2.25 13.5h3.86a2.25 2.25 0 012.012 1.244l.256.512a2.25 2.25 0 002.013 1.244h3.218a2.25 2.25 0 002.013-1.244l.256-.512a2.25 2.25 0 012.013-1.244h3.859m-19.5.338V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18v-4.162c0-.224-.034-.447-.1-.661L19.24 5.338a2.25 2.25 0 00-2.15-1.588H6.911a2.25 2.25 0 00-2.15 1.588L2.35 13.177a2.25 2.25 0 00-.1.661z" />
-    </svg>
-  ),
-  Clock: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-    </svg>
-  ),
-  Check: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.4} d="M4.5 12.75l6 6 9-13.5" />
-    </svg>
-  ),
-  Shield: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
-    </svg>
-  ),
-  Bolt: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
-    </svg>
-  ),
-  Image: ({ className = "w-4 h-4" }: IconProps) => (
+  Image: ({ className = "w-8 h-8" }: IconProps) => (
     <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
     </svg>
   ),
-  Chevron: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
-    </svg>
-  ),
 }
 
-/* Animated counter */
-function useCountUp(target: number, duration = 700) {
-  const [value, setValue] = useState(0)
-  useEffect(() => {
-    let raf = 0
-    const start = performance.now()
-    const step = (now: number) => {
-      const t = Math.min(1, (now - start) / duration)
-      const eased = 1 - Math.pow(1 - t, 3)
-      setValue(Math.round(target * eased))
-      if (t < 1) raf = requestAnimationFrame(step)
-    }
-    raf = requestAnimationFrame(step)
-    return () => cancelAnimationFrame(raf)
-  }, [target, duration])
-  return value
-}
-
-type ViewMode = "grid" | "list"
-type SortKey = "newest" | "oldest" | "price-low" | "price-high" | "title"
-
-/* ──────────────────────────────────────────────────────────────────────────
-   COMPONENT
-   ────────────────────────────────────────────────────────────────────────── */
 export default function AllListings() {
   const [listings, setListings] = useState<Listing[]>([])
   const [images, setImages] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(true)
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const [search, setSearch] = useState(() => searchParams.get("category") ?? "")
-  const [view, setView] = useState<ViewMode>("grid")
-  const [sort, setSort] = useState<SortKey>("newest")
-  const [categoryFilter, setCategoryFilter] = useState<string>("all")
-  const [provinceFilter, setProvinceFilter] = useState<string>("all")
-  const [wishlist, setWishlist] = useState<Record<string, boolean>>({})
-  const [showFilters, setShowFilters] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [tipIndex, setTipIndex] = useState(0)
+  const [warningModalOpen, setWarningModalOpen] = useState(false)
 
-  useEffect(() => { void loadAllListings() }, [])
+  useEffect(() => {
+    void loadAllListings()
+  }, [])
+
+  useEffect(() => {
+    if (warningModalOpen) return
+    const interval = window.setInterval(() => {
+      setTipIndex((prev) => (prev + 1) % SAFETY_TIPS.length)
+    }, 5500)
+    return () => window.clearInterval(interval)
+  }, [warningModalOpen])
 
   async function loadAllListings() {
     try {
@@ -188,7 +194,10 @@ export default function AllListings() {
         .eq("status", "active")
         .order("created_at", { ascending: false })
 
-      if (listingError) { console.error(listingError); return }
+      if (listingError) {
+        console.error(listingError)
+        return
+      }
 
       const loadedListings: Listing[] = (listingData || []).map((listing: any) => ({
         ...listing,
@@ -223,7 +232,7 @@ export default function AllListings() {
 
   function formatPrice(listing: Listing) {
     if (listing.listing_type === "free") return "Ubuntu"
-    if (listing.price === null || listing.price === undefined) return "Twandikire ku giciro"
+    if (listing.price === null || listing.price === undefined) return "Twandikire"
     return `${Number(listing.price).toLocaleString("en-US")} Frw`
   }
 
@@ -245,493 +254,390 @@ export default function AllListings() {
     return map[condition] || null
   }
 
-  const categories = useMemo(() => {
-    const set = new Set<string>()
-    listings.forEach((l) => { if (l.category?.name) set.add(l.category.name) })
-    return ["all", ...Array.from(set)]
-  }, [listings])
-
-  const provinces = useMemo(() => {
-    const set = new Set<string>()
-    listings.forEach((l) => { if (l.location?.province) set.add(l.location.province) })
-    return ["all", ...Array.from(set)]
-  }, [listings])
-
   const filteredListings = useMemo(() => {
     const query = search.toLowerCase().trim()
-    let arr = listings
-
-    if (query) {
-      arr = arr.filter((listing) =>
+    if (!query) return listings
+    return listings.filter(
+      (listing) =>
         listing.title.toLowerCase().includes(query) ||
         listing.description?.toLowerCase().includes(query) ||
         listing.category?.name.toLowerCase().includes(query) ||
         formatLocation(listing).toLowerCase().includes(query)
-      )
-    }
+    )
+  }, [listings, search])
 
-    if (categoryFilter !== "all") arr = arr.filter((l) => l.category?.name === categoryFilter)
-    if (provinceFilter !== "all") arr = arr.filter((l) => l.location?.province === provinceFilter)
+  const categoryStats = useMemo(() => {
+    const counts: Record<string, number> = {}
+    listings.forEach((l) => {
+      const name = l.category?.name
+      if (name) counts[name] = (counts[name] || 0) + 1
+    })
+    return Object.entries(counts).sort((a, b) => b[1] - a[1])
+  }, [listings])
 
-    const sorted = [...arr]
-    switch (sort) {
-      case "newest": sorted.sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at)); break
-      case "oldest": sorted.sort((a, b) => +new Date(a.created_at) - +new Date(b.created_at)); break
-      case "price-low": sorted.sort((a, b) => (a.price || 0) - (b.price || 0)); break
-      case "price-high": sorted.sort((a, b) => (b.price || 0) - (a.price || 0)); break
-      case "title": sorted.sort((a, b) => a.title.localeCompare(b.title)); break
-    }
-    return sorted
-  }, [listings, search, categoryFilter, provinceFilter, sort])
-
-  const cTotal = useCountUp(filteredListings.length)
-  const cTotalAll = useCountUp(listings.length)
-  const cCategories = useCountUp(Math.max(0, categories.length - 1))
-  const cProvinces = useCountUp(Math.max(0, provinces.length - 1))
-
-  const activeFilterCount =
-    (categoryFilter !== "all" ? 1 : 0) +
-    (provinceFilter !== "all" ? 1 : 0) +
-    (search ? 1 : 0)
-
-  function toggleWishlist(id: string, e: React.MouseEvent) {
-    e.preventDefault()
-    e.stopPropagation()
-    setWishlist((current) => ({ ...current, [id]: !current[id] }))
-  }
-
-  function clearAllFilters() {
-    setSearch("")
-    setCategoryFilter("all")
-    setProvinceFilter("all")
-  }
+  const activeTip = SAFETY_TIPS[tipIndex]
 
   return (
-    <main className="min-h-screen overflow-x-hidden bg-[#f4f8fb] text-[#102436] dark:bg-[#060f19] dark:text-slate-100">
+    <>
+      <style>{`
+        .yheza-prism-shell {
+          position: relative;
+          border-radius: 1.25rem;
+          padding: 1.5px;
+          background: linear-gradient(115deg, #10b981 0%, #8b5cf6 48%, #38bdf8 80%, #ff5d00 100%);
+          box-shadow: 0 12px 32px -12px rgba(139, 92, 246, 0.22), 0 8px 20px -10px rgba(16, 185, 129, 0.18);
+        }
+
+        @keyframes tipMorph {
+          0% { opacity: 0; transform: translateY(5px); filter: blur(2px); }
+          100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+        .animate-tip-morph {
+          animation: tipMorph 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .animate-tip-morph { animation: none !important; }
+        }
+      `}</style>
+
       <Header
         searchValue={search}
         onSearchChange={setSearch}
         onSearchSubmit={() => {}}
       />
 
-      {/* Ambient glows */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -top-40 -left-40 h-[600px] w-[600px] rounded-full bg-blue-500/10 blur-[140px] dark:bg-blue-500/[0.05]" />
-        <div className="absolute top-1/3 -right-40 h-[600px] w-[600px] rounded-full bg-[#FF5D00]/10 blur-[140px] dark:bg-[#FF5D00]/[0.05]" />
-      </div>
-
-      {/* HERO */}
-      <section className="relative overflow-hidden border-b border-slate-200/60 bg-white/40 backdrop-blur-sm dark:border-white/10 dark:bg-white/[0.02]">
-        <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-            <div>
-              <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-white/70 px-3 py-1.5 text-[10px] font-black uppercase tracking-widest text-blue-600 backdrop-blur dark:border-white/10 dark:bg-white/[0.06] dark:text-blue-400">
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inset-0 animate-ping rounded-full bg-blue-500 opacity-75" />
-                  <span className="relative flex h-2 w-2 rounded-full bg-blue-500" />
-                </span>
-              </div>
-              <h1 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white sm:text-4xl lg:text-5xl">
-                Ibicuruzwa <span className="bg-gradient-to-r from-[#FF5D00] via-[#FF7424] to-[#e05200] bg-clip-text text-transparent">byose</span>
-              </h1>
-              {search && (
-                <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-[#FF5D00]/30 bg-[#FF5D00]/10 px-3 py-1.5 text-xs font-bold text-[#FF5D00]">
-                  <Icon.Search className="w-3 h-3" />
-                  Ibisubizo bya: <span className="font-black">{search}</span>
-                  <button
-                    type="button"
-                    onClick={() => setSearch("")}
-                    className="ml-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#FF5D00]/20 transition hover:bg-[#FF5D00]/30"
-                  >
-                    <Icon.Close className="w-2.5 h-2.5" />
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {/* STATS */}
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-              {[
-                { label: "Byose", value: cTotalAll, icon: Icon.Inbox, tone: "slate" },
-                { label: "Bihari", value: cTotal, icon: Icon.Bolt, tone: "orange" },
-                { label: "Ibyiciro", value: cCategories, icon: Icon.Tag, tone: "blue" },
-                { label: "Intara", value: cProvinces, icon: Icon.Pin, tone: "emerald" },
-              ].map((s) => {
-                const SIcon = s.icon
-                const toneMap: Record<string, string> = {
-                  slate: "text-slate-600 dark:text-slate-300",
-                  orange: "text-[#FF5D00]",
-                  blue: "text-blue-600 dark:text-blue-400",
-                  emerald: "text-emerald-600 dark:text-emerald-400",
-                }
-                return (
-                  <div key={s.label} className="rounded-2xl border border-slate-200/70 bg-white/80 px-4 py-2.5 shadow-sm backdrop-blur dark:border-white/10 dark:bg-slate-900/60">
-                    <p className={`flex items-center gap-1 text-[9px] font-black uppercase tracking-wider ${toneMap[s.tone]}`}>
-                      <SIcon className="w-2.5 h-2.5" />
-                      {s.label}
-                    </p>
-                    <p className="mt-0.5 text-xl font-black text-slate-900 dark:text-white">{s.value}</p>
-                  </div>
-                )
-              })}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* TOOLBAR */}
-      <section className="sticky top-16 z-20 border-b border-slate-200/60 bg-white/70 backdrop-blur-2xl dark:border-white/10 dark:bg-[#060f19]/70">
-        <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6">
-          <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
-            {/* Left: filter + category pills */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0">
+      {/* Generous top offset clears fixed Header completely */}
+      <main className="relative z-10 min-h-screen overflow-x-clip bg-[#FAF9F6] pt-28 text-[#0B192C] antialiased dark:bg-[#070C14] dark:text-slate-100 sm:pt-32 lg:pt-28">
+        {/* MENU ICON + PRISMATIC SEARCH BOX + AI SEARCH + AUTO-REWRITING WARNING */}
+        <section className="mx-auto max-w-[1600px] px-3.5 pt-2 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-12 lg:items-center">
+            {/* Menu Icon + Prismatic Search Box + AI Button */}
+            <div className="flex items-center gap-2.5 lg:col-span-6">
               <button
                 type="button"
-                onClick={() => setShowFilters(!showFilters)}
-                className={`group inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-black transition ${
-                  showFilters || activeFilterCount > 0
-                    ? "border-[#FF5D00] bg-[#FF5D00]/10 text-[#FF5D00]"
-                    : "border-slate-200/80 bg-white text-slate-700 hover:border-slate-300 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-200"
-                }`}
+                onClick={() => setMenuOpen(true)}
+                aria-label="Fungura Menu"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-slate-200/80 bg-white shadow-xs transition hover:-translate-y-0.5 hover:border-[#FF5D00]/50 hover:shadow-md dark:border-white/10 dark:bg-[#0E1624]"
               >
-                <Icon.Filter className="w-3.5 h-3.5" />
-                Filtre
-                {activeFilterCount > 0 && (
-                  <span className="flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-[#FF5D00] px-1 text-[9px] font-black text-white">
-                    {activeFilterCount}
-                  </span>
-                )}
+                <Icon3D.Menu className="h-5 w-5" />
               </button>
 
-              <span className="h-5 w-px shrink-0 bg-slate-200 dark:bg-white/10" />
-
-              {categories.slice(0, 6).map((cat) => {
-                const isActive = categoryFilter === cat
-                return (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setCategoryFilter(cat)}
-                    className={`shrink-0 rounded-full px-3 py-1.5 text-[11px] font-black transition ${
-                      isActive
-                        ? "bg-[#102436] text-white shadow-md dark:bg-[#FF5D00]"
-                        : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/[0.06]"
-                    }`}
-                  >
-                    {cat === "all" ? "Zose" : cat}
-                  </button>
-                )
-              })}
-            </div>
-
-            {/* Right: sort + view */}
-            <div className="flex items-center gap-2">
-              <div className="relative">
-                <Icon.Sort className="pointer-events-none absolute left-2.5 top-1/2 w-3 h-3 -translate-y-1/2 text-slate-400" />
-                <select
-                  value={sort}
-                  onChange={(e) => setSort(e.target.value as SortKey)}
-                  className="appearance-none rounded-full border border-slate-200 bg-white pl-8 pr-8 py-1.5 text-[11px] font-bold text-slate-700 outline-none dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-200"
-                >
-                  <option value="newest">Nshya mbere</option>
-                  <option value="oldest">Zishaje mbere</option>
-                  <option value="price-low">Igiciro gito</option>
-                  <option value="price-high">Igiciro kinini</option>
-                  <option value="title">A-Z</option>
-                </select>
-                <Icon.Chevron className="pointer-events-none absolute right-2 top-1/2 w-3 h-3 -translate-y-1/2 text-slate-400" />
+              <div className="yheza-prism-shell min-w-0 flex-1">
+                <div className="flex items-center gap-2.5 rounded-[1.15rem] bg-white px-3.5 py-2.5 dark:bg-[#0E1624]">
+                  <svg className="h-4 w-4 shrink-0 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                  </svg>
+                  <input
+                    type="text"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Shakisha telefone, imodoka, inzu muri Kigali..."
+                    className="w-full bg-transparent text-xs font-medium text-[#0B192C] placeholder-slate-400 outline-none dark:text-white sm:text-sm"
+                  />
+                  {search && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearch("")
+                        searchParams.delete("category")
+                        setSearchParams(searchParams, { replace: true })
+                      }}
+                      aria-label="Siba"
+                      className="rounded-full bg-slate-100 p-1 text-slate-500 hover:bg-slate-200 dark:bg-white/10 dark:text-slate-300"
+                    >
+                      <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    </button>
+                  )}
+                </div>
               </div>
 
-              <div className="flex rounded-full border border-slate-200 bg-white p-0.5 dark:border-white/10 dark:bg-white/[0.06]">
-                {[
-                  { key: "grid" as ViewMode, icon: Icon.Grid },
-                  { key: "list" as ViewMode, icon: Icon.List },
-                ].map(({ key, icon: VIcon }) => (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => setView(key)}
-                    className={`flex h-7 w-7 items-center justify-center rounded-full transition ${
-                      view === key ? "bg-[#102436] text-white shadow-sm dark:bg-[#FF5D00]" : "text-slate-500 hover:text-slate-900 dark:text-slate-400"
-                    }`}
-                  >
-                    <VIcon className="w-3.5 h-3.5" />
-                  </button>
-                ))}
+              <Link
+                to="/ai-search"
+                className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-2xl border border-slate-200/90 bg-white px-3.5 text-xs font-extrabold text-[#0B192C] shadow-xs transition hover:border-violet-400 hover:shadow-md dark:border-white/10 dark:bg-[#111927] dark:text-white"
+              >
+                <Icon3D.Sparkle className="h-4 w-4" />
+                <span>AI</span>
+              </Link>
+            </div>
+
+            {/* Auto-Rewriting Safety Ticker with "Reba" Full-Message Action */}
+            <div className="flex items-center justify-between gap-2 rounded-2xl border border-slate-200/80 bg-white/90 px-3.5 py-2.5 shadow-2xs dark:border-white/[0.08] dark:bg-[#0E1624] lg:col-span-6">
+              <div key={tipIndex} className="animate-tip-morph flex min-w-0 items-center gap-2">
+                <span className={`h-2 w-2 shrink-0 rounded-full ${activeTip.dotColor} animate-pulse`} />
+                <span className="shrink-0 rounded-md bg-[#0B192C] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white dark:bg-white/15">
+                  {activeTip.badge}
+                </span>
+                <p className="truncate text-xs font-medium text-slate-600 dark:text-slate-300">
+                  {activeTip.text}
+                </p>
+              </div>
+
+              <div className="flex shrink-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setWarningModalOpen(true)}
+                  className="rounded-lg bg-[#FF5D00]/12 px-2.5 py-1 text-[10px] font-black text-[#FF5D00] transition hover:bg-[#FF5D00] hover:text-white"
+                >
+                  Reba
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTipIndex((prev) => (prev + 1) % SAFETY_TIPS.length)}
+                  title="Inama ikurikira"
+                  aria-label="Inama ikurikira"
+                  className="rounded-lg border border-slate-200/80 px-2 py-1 text-[10px] font-extrabold text-slate-500 transition hover:border-[#FF5D00] hover:text-[#FF5D00] dark:border-white/10 dark:text-slate-400"
+                >
+                  {tipIndex + 1}/{SAFETY_TIPS.length} ↻
+                </button>
               </div>
             </div>
           </div>
+        </section>
 
-          {/* Filter panel (expandable) */}
-          {showFilters && (
-            <div className="mt-3 grid gap-3 rounded-2xl border border-slate-200/70 bg-white/80 p-3.5 backdrop-blur-sm dark:border-white/10 dark:bg-slate-900/60 sm:grid-cols-2">
-              <div>
-                <label className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  Icyiciro
-                </label>
-                <div className="relative mt-1.5">
-                  <select
-                    value={categoryFilter}
-                    onChange={(e) => setCategoryFilter(e.target.value)}
-                    className="w-full appearance-none rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 outline-none dark:border-white/10 dark:bg-slate-900 dark:text-slate-200"
-                  >
-                    {categories.map((cat) => (
-                      <option key={cat} value={cat}>{cat === "all" ? "Zose" : cat}</option>
-                    ))}
-                  </select>
-                  <Icon.Chevron className="pointer-events-none absolute right-2.5 top-1/2 w-3 h-3 -translate-y-1/2 text-slate-400" />
+        {/* FULL WARNING MESSAGE MODAL ("Reba") */}
+        {warningModalOpen && (
+          <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
+            <div
+              className="fixed inset-0 bg-[#0B192C]/55 backdrop-blur-xs"
+              onClick={() => setWarningModalOpen(false)}
+            />
+            <div className="relative z-10 w-full max-w-md rounded-3xl border border-slate-200/80 bg-white p-5 shadow-2xl dark:border-white/10 dark:bg-[#0E1624] sm:p-6">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-white/10">
+                <div className="flex items-center gap-2">
+                  <span className={`h-2.5 w-2.5 rounded-full ${activeTip.dotColor}`} />
+                  <span className="rounded-md bg-[#0B192C] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white dark:bg-white/15">
+                    {activeTip.badge}
+                  </span>
                 </div>
-              </div>
-              <div>
-                <label className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  Intara
-                </label>
-                <div className="relative mt-1.5">
-                  <select
-                    value={provinceFilter}
-                    onChange={(e) => setProvinceFilter(e.target.value)}
-                    className="w-full appearance-none rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 outline-none dark:border-white/10 dark:bg-slate-900 dark:text-slate-200"
-                  >
-                    {provinces.map((p) => (
-                      <option key={p} value={p}>{p === "all" ? "Zose" : p}</option>
-                    ))}
-                  </select>
-                  <Icon.Chevron className="pointer-events-none absolute right-2.5 top-1/2 w-3 h-3 -translate-y-1/2 text-slate-400" />
-                </div>
-              </div>
-              {activeFilterCount > 0 && (
                 <button
                   type="button"
-                  onClick={clearAllFilters}
-                  className="col-span-full flex items-center justify-center gap-1.5 rounded-xl border border-rose-500/25 bg-rose-500/10 py-2 text-[11px] font-black text-rose-600 transition hover:bg-rose-500/20 dark:text-rose-400"
+                  onClick={() => setWarningModalOpen(false)}
+                  className="rounded-full bg-slate-100 p-1.5 text-slate-600 transition hover:bg-slate-200 dark:bg-white/10 dark:text-slate-300"
                 >
-                  <Icon.Close className="w-3 h-3" />
-                  Kuraho filtre zose ({activeFilterCount})
+                  ✕
                 </button>
-              )}
-            </div>
-          )}
-        </div>
-      </section>
+              </div>
 
-      {/* LISTINGS */}
-      <section className="relative py-8 sm:py-10">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          {loading ? (
-            <div className={`grid gap-4 ${view === "grid" ? "sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" : "grid-cols-1"}`}>
-              {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-                <div key={n} className={`overflow-hidden rounded-2xl border border-slate-200/70 bg-white/70 dark:border-white/10 dark:bg-slate-900/60 ${view === "grid" ? "h-72" : "h-28"}`}>
-                  <div className={view === "grid" ? "h-40 animate-pulse bg-slate-200 dark:bg-white/10" : "h-full animate-pulse bg-slate-200 dark:bg-white/10"} />
+              <h2 className="mt-4 text-base font-black text-[#0B192C] dark:text-white sm:text-lg">
+                {activeTip.title}
+              </h2>
+              <p className="mt-2 text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-300 sm:text-sm">
+                {activeTip.text}
+              </p>
+
+              {/* Quick Tip Switcher */}
+              <div className="mt-5 flex items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-white/10">
+                <div className="flex items-center gap-1.5">
+                  {SAFETY_TIPS.map((tip, idx) => (
+                    <button
+                      key={tip.badge}
+                      type="button"
+                      onClick={() => setTipIndex(idx)}
+                      className={`h-2 rounded-full transition-all ${
+                        idx === tipIndex
+                          ? "w-6 bg-[#FF5D00]"
+                          : "w-2 bg-slate-300 dark:bg-slate-600"
+                      }`}
+                      aria-label={`Inama ${idx + 1}`}
+                    />
+                  ))}
                 </div>
+
+                <button
+                  type="button"
+                  onClick={() => setTipIndex((prev) => (prev + 1) % SAFETY_TIPS.length)}
+                  className="rounded-xl bg-[#0B192C] px-3.5 py-1.5 text-xs font-extrabold text-white transition hover:bg-[#FF5D00] dark:bg-white dark:text-[#0B192C] dark:hover:bg-[#FF5D00] dark:hover:text-white"
+                >
+                  Indi nama →
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* DASHBOARD MENU DRAWER */}
+        {menuOpen && (
+          <div className="fixed inset-0 z-[100] flex">
+            <div
+              className="fixed inset-0 bg-[#0B192C]/50 backdrop-blur-xs"
+              onClick={() => setMenuOpen(false)}
+            />
+            <aside className="relative flex h-full w-72 max-w-[85vw] flex-col bg-white p-4 shadow-2xl dark:bg-[#0E1624]">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-white/10">
+                <span className="text-sm font-black text-[#0B192C] dark:text-white">Menu</span>
+                <button
+                  type="button"
+                  onClick={() => setMenuOpen(false)}
+                  className="rounded-full bg-slate-100 p-1.5 text-slate-600 dark:bg-white/10 dark:text-slate-300"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div className="mt-4 flex-1 space-y-5 overflow-y-auto pr-1">
+                <div>
+                  <p className="px-2 pb-2 text-[10px] font-black uppercase tracking-wider text-slate-400">
+                    Main Menu
+                  </p>
+                  <div className="space-y-1">
+                    <Link
+                      to="/"
+                      onClick={() => setMenuOpen(false)}
+                      className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5"
+                    >
+                      <Icon3D.Home className="h-4 w-4 text-slate-400" /> Ahabanza
+                    </Link>
+                    <Link
+                      to="/Listings"
+                      onClick={() => setMenuOpen(false)}
+                      className="flex items-center gap-2.5 rounded-xl bg-[#FF5D00]/10 px-2.5 py-2 text-xs font-black text-[#FF5D00]"
+                    >
+                      <Icon3D.Grid className="h-4 w-4" /> Ibicuruzwa
+                    </Link>
+                    <Link
+                      to="/create-listing"
+                      onClick={() => setMenuOpen(false)}
+                      className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5"
+                    >
+                      <Icon3D.Store className="h-4 w-4 text-slate-400" /> Gurisha
+                    </Link>
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between px-2 pb-2">
+                    <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+                      Categories
+                    </p>
+                    {search && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSearch("")
+                          setMenuOpen(false)
+                        }}
+                        className="text-[10px] font-bold text-[#FF5D00]"
+                      >
+                        Byose ({listings.length})
+                      </button>
+                    )}
+                  </div>
+                  <div className="space-y-1">
+                    {categoryStats.map(([cat, count]) => (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => {
+                          setSearch(cat)
+                          setMenuOpen(false)
+                        }}
+                        className="flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white"
+                      >
+                        <span className="flex min-w-0 items-center gap-2">
+                          <Icon3D.Tag className="h-3.5 w-3.5 shrink-0" />
+                          <span className="truncate">{cat}</span>
+                        </span>
+                        <span className="ml-2 text-[11px] font-bold text-slate-400">{count}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </aside>
+          </div>
+        )}
+
+        {/* PRODUCTS GRID */}
+        <section className="mx-auto max-w-[1600px] px-3.5 py-5 sm:px-6 lg:px-8">
+          {loading ? (
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 xl:grid-cols-5">
+              {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+                <div
+                  key={n}
+                  className="aspect-[4/5] animate-pulse rounded-[1.25rem] bg-slate-200/60 dark:bg-white/5"
+                />
               ))}
             </div>
           ) : filteredListings.length > 0 ? (
-            view === "grid" ? (
-              /* ───────── GRID VIEW — image is the card, info overlaid on the image ───────── */
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {filteredListings.map((listing) => {
-                  const liked = wishlist[listing.id]
-                  const condition = conditionLabel(listing.condition)
-                  return (
-                    <Link
-                      key={listing.id}
-                      to={`/listing/${listing.id}`}
-                      className="group relative block overflow-hidden rounded-2xl border border-slate-200/70 bg-slate-100 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#FF5D00]/40 hover:shadow-xl dark:border-white/10 dark:bg-slate-800"
-                    >
-                      {/* Image fills the whole card — 4:5 portrait, natural display */}
-                      <div className="relative aspect-[4/5] w-full overflow-hidden">
-                        {images[listing.id] ? (
-                          <img
-                            src={images[listing.id]}
-                            alt={listing.title}
-                            loading="lazy"
-                            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                          />
-                        ) : (
-                          <div className="flex h-full w-full items-center justify-center text-slate-400">
-                            <Icon.Image className="w-10 h-10" />
-                          </div>
-                        )}
-
-                        {/* Bottom gradient — only enough for text legibility, keeps image visible */}
-                        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-black/90 via-black/45 to-transparent" />
-
-                        {/* Top-left: category + condition chips */}
-                        <div className="absolute left-3 right-3 top-3 flex items-start justify-between gap-2">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="rounded-full bg-black/65 px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-wider text-white backdrop-blur-md">
-                              {listing.category?.name || "Ibindi"}
-                            </span>
-                            {condition && (
-                              <span className="rounded-full bg-[#FF5D00] px-2 py-1 text-[9px] font-black uppercase text-white shadow-sm">
-                                {condition}
-                              </span>
-                            )}
-                          </div>
-                          <button
-                            type="button"
-                            onClick={(e) => toggleWishlist(listing.id, e)}
-                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full backdrop-blur-md transition ${
-                              liked
-                                ? "bg-rose-500 text-white shadow-md"
-                                : "bg-white/90 text-slate-600 hover:bg-white dark:bg-black/50 dark:text-white"
-                            }`}
-                            aria-label="Kubika mu byakunzwe"
-                          >
-                            {liked ? <Icon.HeartFilled className="w-4 h-4" /> : <Icon.Heart className="w-4 h-4" />}
-                          </button>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 xl:grid-cols-5">
+              {filteredListings.map((listing) => {
+                const condition = conditionLabel(listing.condition)
+                return (
+                  <Link
+                    key={listing.id}
+                    to={`/listing/${listing.id}`}
+                    className="group relative block overflow-hidden rounded-[1.25rem] border border-slate-200/70 bg-white shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-[#FF5D00]/40 hover:shadow-lg dark:border-white/10 dark:bg-[#0f1a26]"
+                  >
+                    <div className="relative aspect-[4/5] w-full overflow-hidden">
+                      {images[listing.id] ? (
+                        <img
+                          src={images[listing.id]}
+                          alt={listing.title}
+                          loading="lazy"
+                          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center bg-slate-100 text-slate-400 dark:bg-slate-800">
+                          <Icon3D.Image className="opacity-50" />
                         </div>
+                      )}
 
-                        {/* Bottom overlay — title, price, location on top of image */}
-                        <div className="absolute inset-x-0 bottom-0 p-3.5">
-                          <h3 className="line-clamp-2 text-sm font-black leading-tight text-white drop-shadow-md">
-                            {listing.title}
-                          </h3>
-
-                          <p className="mt-1.5 flex items-center gap-1 text-base font-black text-[#FF7A29] drop-shadow">
-                            <Icon.Tag className="w-3.5 h-3.5" />
-                            {formatPrice(listing)}
-                          </p>
-
-                          <p className="mt-1 flex items-center gap-1 text-[11px] font-semibold text-white/85">
-                            <Icon.Pin className="w-3 h-3 shrink-0 text-[#82c4e0]" />
-                            <span className="truncate">{formatLocation(listing)}</span>
-                          </p>
-
-                          {/* Hover CTA (desktop only — mobile users just tap) */}
-                          <div className="mt-2 hidden items-center justify-end sm:flex">
-                            <span className="flex h-7 items-center gap-1 rounded-full bg-white/95 px-2.5 text-[10px] font-black text-[#102436] opacity-0 shadow-sm transition group-hover:opacity-100">
-                              Reba <Icon.ArrowRight className="w-3 h-3" />
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    </Link>
-                  )
-                })}
-              </div>
-            ) : (
-              /* ───────── LIST VIEW — info alongside image (unchanged) ───────── */
-              <div className="space-y-2.5">
-                {filteredListings.map((listing) => {
-                  const liked = wishlist[listing.id]
-                  const condition = conditionLabel(listing.condition)
-                  return (
-                    <Link
-                      key={listing.id}
-                      to={`/listing/${listing.id}`}
-                      className="group flex gap-4 overflow-hidden rounded-2xl border border-slate-200/70 bg-white p-3 shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#FF5D00]/40 hover:shadow-lg dark:border-white/10 dark:bg-slate-900/60 sm:p-4"
-                    >
-                      <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-900 sm:h-24 sm:w-24">
-                        {images[listing.id] ? (
-                          <img
-                            src={images[listing.id]}
-                            alt={listing.title}
-                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-                          />
-                        ) : (
-                          <div className="flex h-full items-center justify-center text-slate-400">
-                            <Icon.Image className="w-6 h-6" />
-                          </div>
-                        )}
+                      <div className="absolute left-2.5 right-2.5 top-2.5 flex items-start justify-between gap-1.5">
+                        <span className="rounded-md bg-black/60 px-1.5 py-1 text-[8px] font-black uppercase tracking-wider text-white backdrop-blur-md sm:text-[9px]">
+                          {listing.category?.name || "Ibindi"}
+                        </span>
                         {condition && (
-                          <span className="absolute left-1 top-1 rounded bg-[#FF5D00] px-1 py-0.5 text-[8px] font-black uppercase text-white">
+                          <span className="rounded-md bg-white/90 px-1.5 py-1 text-[8px] font-black uppercase tracking-wider text-slate-900 shadow-xs backdrop-blur-md sm:text-[9px] dark:bg-black/70 dark:text-white">
                             {condition}
                           </span>
                         )}
                       </div>
 
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="min-w-0">
-                            <span className="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-slate-600 dark:bg-white/[0.06] dark:text-slate-300">
-                              {listing.category?.name || "Ibindi"}
-                            </span>
-                            <h3 className="mt-1 line-clamp-1 text-sm font-black text-slate-900 transition group-hover:text-[#FF5D00] dark:text-white sm:text-base">
-                              {listing.title}
-                            </h3>
-                            <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                              <Icon.Pin className="w-3 h-3 shrink-0 text-[#569ab5]" />
-                              {formatLocation(listing)}
-                            </p>
-                          </div>
+                      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-black/95 via-black/50 to-transparent" />
 
-                          <div className="flex shrink-0 flex-col items-end gap-1.5">
-                            <button
-                              type="button"
-                              onClick={(e) => toggleWishlist(listing.id, e)}
-                              className={`flex h-7 w-7 items-center justify-center rounded-full transition ${
-                                liked ? "bg-rose-500 text-white" : "bg-slate-100 text-slate-500 hover:bg-rose-100 hover:text-rose-500 dark:bg-white/[0.06] dark:text-slate-400"
-                              }`}
-                            >
-                              {liked ? <Icon.HeartFilled className="w-3.5 h-3.5" /> : <Icon.Heart className="w-3.5 h-3.5" />}
-                            </button>
-                            <p className="flex items-center gap-1 text-base font-black text-[#FF5D00]">
-                              <Icon.Tag className="w-3 h-3" />
-                              {formatPrice(listing)}
-                            </p>
-                          </div>
-                        </div>
+                      <div className="absolute inset-x-0 bottom-0 flex flex-col justify-end p-2.5 sm:p-3.5">
+                        <h3 className="line-clamp-2 text-[11px] font-black leading-tight !text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] sm:text-sm">
+                          {listing.title}
+                        </h3>
 
-                        <p className="mt-1.5 line-clamp-1 text-xs text-slate-500 dark:text-slate-400">
-                          {listing.description || "Nta bisobanuro bihari."}
-                        </p>
-
-                        <div className="mt-2 flex items-center justify-end">
-                          <span className="flex items-center gap-1 text-[10px] font-black text-[#FF5D00] transition group-hover:gap-1.5">
-                            Reba
-                            <Icon.ArrowRight className="w-3 h-3" />
+                        <div className="mt-1.5 flex items-center">
+                          <span className="inline-flex items-center rounded-full bg-[#FF5D00] px-2 py-0.5 text-[10px] font-black text-white shadow-xs sm:text-xs">
+                            {formatPrice(listing)}
                           </span>
                         </div>
+
+                        <p className="mt-1 flex items-center gap-1 text-[9px] font-semibold text-white/90 sm:text-[11px]">
+                          <Icon3D.Pin className="h-3 w-3 shrink-0" />
+                          <span className="truncate">{formatLocation(listing)}</span>
+                        </p>
                       </div>
-                    </Link>
-                  )
-                })}
-              </div>
-            )
+                    </div>
+                  </Link>
+                )
+              })}
+            </div>
           ) : (
-            /* EMPTY */
-            <div className="mx-auto max-w-md rounded-3xl border border-slate-200/70 bg-white/80 px-6 py-16 text-center shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-slate-900/60">
-              <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-blue-500/15 to-indigo-500/10 text-blue-500">
-                <Icon.Search className="w-9 h-9" />
-              </div>
-              <h3 className="mt-5 text-xl font-black text-slate-900 dark:text-white">Nta bicuruzwa byabonetse</h3>
-              <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-                Nta bicuruzwa bihuje n'amakuru washakishije.
+            <div className="mx-auto max-w-md rounded-3xl border border-slate-200/70 bg-white/80 px-6 py-14 text-center shadow-xs dark:border-white/10 dark:bg-slate-900/60">
+              <h3 className="text-lg font-black text-slate-900 dark:text-white">
+                Nta bicuruzwa byabonetse
+              </h3>
+              <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400 sm:text-sm">
+                Nta bicuruzwa bihuje n&apos;amakuru washakishije.
               </p>
-              {activeFilterCount > 0 && (
-                <button
-                  type="button"
-                  onClick={clearAllFilters}
-                  className="group mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#FF5D00] via-[#FF7424] to-[#e05200] px-5 py-2.5 text-xs font-black text-white shadow-lg shadow-[#FF5D00]/30 transition hover:-translate-y-0.5"
-                >
-                  <Icon.Close className="w-3.5 h-3.5" />
-                  Kuraho filtre zose
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => setSearch("")}
+                className="mt-5 inline-flex items-center rounded-full bg-slate-900 px-5 py-2 text-xs font-black text-white transition hover:bg-slate-800 dark:bg-white dark:text-slate-900"
+              >
+                Kuraho amakuru
+              </button>
             </div>
           )}
-
-          {/* Trust footer */}
-          {!loading && filteredListings.length > 0 && (
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[11px] font-semibold text-slate-400">
-              <span className="flex items-center gap-1.5">
-                <Icon.Shield className="w-3.5 h-3.5 text-emerald-500" />
-                Kugurisha mu mutekano
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Icon.Check className="w-3.5 h-3.5 text-emerald-500" />
-                Byose bigenzurwa
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Icon.Sparkles className="w-3.5 h-3.5 text-[#FF5D00]" />
-                {filteredListings.length} ibicuruzwa bihari
-              </span>
-            </div>
-          )}
-        </div>
-      </section>
-
-    </main>
+        </section>
+      </main>
+    </>
   )
 }
