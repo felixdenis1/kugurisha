@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { Link, useLocation } from "react-router-dom"
 
 /* ─────────────────────────────────────────────────────────
@@ -74,46 +74,95 @@ const footerGroups: FooterGroup[] = [
 type SocialLink = {
   name: string
   url: string
-  path: string
-  brand: string // hover color
+  icon: React.ReactNode
 }
 
 const socialLinks: SocialLink[] = [
   {
-    name: "Instagram",
-    url: "https://www.instagram.com/eafricandevelopers/",
-    brand: "#E1306C",
-    path: "M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z",
+    name: "X (Twitter)",
+    url: "https://x.com/eafricandev_",
+    icon: (
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        className="h-[18px] w-[18px] fill-black transition-transform duration-300 group-hover:scale-110 dark:fill-white motion-reduce:group-hover:scale-100"
+      >
+        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+      </svg>
+    ),
   },
   {
     name: "LinkedIn",
     url: "https://www.linkedin.com/in/east-african-developers-foundation-78505944a/",
-    brand: "#0A66C2",
-    path: "M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z",
-  },
-  {
-    name: "TikTok",
-    url: "https://www.tiktok.com/@felixdenis_",
-    brand: "#FE2C55",
-    path: "M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z",
+    icon: (
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        className="h-5 w-5 transition-transform duration-300 group-hover:scale-110 motion-reduce:group-hover:scale-100"
+      >
+        <path
+          fill="#0A66C2"
+          d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"
+        />
+      </svg>
+    ),
   },
   {
     name: "Threads",
     url: "https://www.threads.com/@eafricandevelopers",
-    brand: "#000000",
-    path: "M12.186 24h-.007C5.495 24 0 18.625 0 11.95 0 5.276 5.495 0 12.179 0h.014c6.677 0 12.08 5.397 12.08 12.057 0 6.634-5.325 12-11.979 12h-.008zm-.014-22C6.586 2 2 6.586 2 12.05 2 17.514 6.586 22 12.172 22h.007c5.514 0 9.98-4.448 9.98-9.943 0-5.514-4.466-9.957-9.979-9.957zm1.758 14.502c-1.127.525-2.527.756-3.877.756-3.69 0-6.195-2.227-6.195-5.992 0-3.64 2.455-5.972 6.075-5.972 3.013 0 5.068 1.764 5.068 4.786 0 2.924-1.579 4.887-3.957 4.965-1.173.039-2.078-.309-2.709-1.025-.568-.642-.876-1.578-.898-2.735-.045-2.14 1.341-3.666 3.196-3.666 1.139 0 1.944.475 2.274 1.363.178.477.262 1.05.262 1.737 0 .809-.136 1.547-.394 2.152-.303.708-.85 1.144-1.616 1.144-.805 0-1.396-.451-1.531-1.218-.112-.633-.146-1.398-.106-2.247.05-1.02.261-1.892.62-2.551.411-.767 1.137-1.196 2.072-1.196 1.418 0 2.378 1.054 2.378 2.96 0 1.332-.249 2.484-.71 3.238-.403.659-.971 1.025-1.67 1.025z",
+    icon: (
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        className="h-5 w-5 fill-black text-black transition-transform duration-300 group-hover:scale-110 dark:fill-white dark:text-white motion-reduce:group-hover:scale-100"
+      >
+        <path d="M12.186 24h-.007C5.495 24 0 18.625 0 11.95 0 5.276 5.495 0 12.179 0h.014c6.677 0 12.08 5.397 12.08 12.057 0 6.634-5.325 12-11.979 12h-.008zm-.014-22C6.586 2 2 6.586 2 12.05 2 17.514 6.586 22 12.172 22h.007c5.514 0 9.98-4.448 9.98-9.943 0-5.514-4.466-9.957-9.979-9.957zm1.758 14.502c-1.127.525-2.527.756-3.877.756-3.69 0-6.195-2.227-6.195-5.992 0-3.64 2.455-5.972 6.075-5.972 3.013 0 5.068 1.764 5.068 4.786 0 2.924-1.579 4.887-3.957 4.965-1.173.039-2.078-.309-2.709-1.025-.568-.642-.876-1.578-.898-2.735-.045-2.14 1.341-3.666 3.196-3.666 1.139 0 1.944.475 2.274 1.363.178.477.262 1.05.262 1.737 0 .809-.136 1.547-.394 2.152-.303.708-.85 1.144-1.616 1.144-.805 0-1.396-.451-1.531-1.218-.112-.633-.146-1.398-.106-2.247.05-1.02.261-1.892.62-2.551.411-.767 1.137-1.196 2.072-1.196 1.418 0 2.378 1.054 2.378 2.96 0 1.332-.249 2.484-.71 3.238-.403.659-.971 1.025-1.67 1.025z" />
+      </svg>
+    ),
   },
   {
-    name: "X (Twitter)",
-    url: "https://x.com/felixdenis_",
-    brand: "#000000",
-    path: "M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z",
+    name: "Instagram",
+    url: "https://www.instagram.com/eafricandevelopers/",
+    icon: (
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        className="h-5 w-5 transition-transform duration-300 group-hover:scale-110 motion-reduce:group-hover:scale-100"
+      >
+        <defs>
+          <radialGradient id="ig-grad" cx="30%" cy="107%" r="150%">
+            <stop offset="0%" stopColor="#fdf497" />
+            <stop offset="5%" stopColor="#fdf497" />
+            <stop offset="45%" stopColor="#fd5949" />
+            <stop offset="60%" stopColor="#d6249f" />
+            <stop offset="90%" stopColor="#285AEB" />
+          </radialGradient>
+        </defs>
+        <rect x="2" y="2" width="20" height="20" rx="5.5" fill="url(#ig-grad)" />
+        <circle cx="12" cy="12" r="4.2" fill="none" stroke="#fff" strokeWidth="1.9" />
+        <circle cx="17.3" cy="6.7" r="1.25" fill="#fff" />
+      </svg>
+    ),
   },
   {
     name: "Facebook",
-    url: "https://web.facebook.com/tuyizere.denys.1",
-    brand: "#1877F2",
-    path: "M9 8H6v4h3v12h5V12h3.642L18 8h-4V6.333C14 5.376 14.5 5 15.5 5H18V0h-3.808C10.5 0 9 1.5 9 4.615V8z",
+    url: "https://web.facebook.com/profile.php?id=61558875206604",
+    icon: (
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        className="h-5 w-5 transition-transform duration-300 group-hover:scale-110 motion-reduce:group-hover:scale-100"
+      >
+        <path
+          fill="#1877F2"
+          d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"
+        />
+        <path
+          fill="#fff"
+          d="M16.671 15.543l.532-3.47h-3.328v-2.25c0-.949.465-1.874 1.956-1.874h1.513V4.996s-1.374-.235-2.686-.235c-2.741 0-4.533 1.662-4.533 4.669v2.643H7.078v3.47h3.047v8.385a12.1 12.1 0 003.75 0v-8.385h2.796z"
+        />
+      </svg>
+    ),
   },
 ]
 
@@ -123,8 +172,6 @@ const legalLinks = [
   { label: "Amabwiriza", to: "/terms" },
   { label: "Cookies", to: "/cookies" },
 ]
-
-
 
 const CURRENT_YEAR = new Date().getFullYear()
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
@@ -156,68 +203,16 @@ function StrokeIcon({
 }
 
 function SocialIcon({ social }: { social: SocialLink }) {
-  const ref = useRef<HTMLAnchorElement | null>(null)
-  const [pos, setPos] = useState({ x: 50, y: 50, active: false })
-
   return (
     <a
-      ref={ref}
       href={social.url}
       target="_blank"
       rel="noopener noreferrer"
       aria-label={social.name}
-      onMouseMove={(e) => {
-        const el = ref.current
-        if (!el) return
-        const r = el.getBoundingClientRect()
-        setPos({
-          x: ((e.clientX - r.left) / r.width) * 100,
-          y: ((e.clientY - r.top) / r.height) * 100,
-          active: true,
-        })
-      }}
-      onMouseLeave={() => setPos((p) => ({ ...p, active: false }))}
-      style={{
-        // @ts-expect-error CSS var
-        "--social-brand": social.brand,
-      }}
-      className="group relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-transparent text-[var(--text-muted)] transition-all duration-300 hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+      title={social.name}
+      className="group inline-flex h-8 w-8 items-center justify-center transition-transform duration-300 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
     >
-      {/* Hover-only brand-tinted gradient border */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-full opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-        style={{
-          background: `conic-gradient(from 180deg, ${social.brand}33, transparent 40%, ${social.brand}33)`,
-          padding: 1,
-          WebkitMask:
-            "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
-          WebkitMaskComposite: "xor",
-          maskComposite: "exclude",
-        }}
-      />
-      {/* Cursor-following spotlight */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-full opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-        style={{
-          background: `radial-gradient(60px circle at ${pos.x}% ${pos.y}%, ${social.brand}22, transparent 70%)`,
-        }}
-      />
-      <svg
-        aria-hidden="true"
-        className="relative h-4 w-4 fill-current transition-transform duration-300 group-hover:scale-110 motion-reduce:group-hover:scale-100"
-        viewBox="0 0 24 24"
-        style={{ color: "currentColor" }}
-      >
-        <path d={social.path} />
-      </svg>
-      {/* Hover colorize */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-full mix-blend-multiply opacity-0 transition-opacity duration-300 group-hover:opacity-100 dark:mix-blend-screen"
-        style={{ backgroundColor: `${social.brand}0F` }}
-      />
+      {social.icon}
     </a>
   )
 }
@@ -450,11 +445,6 @@ export default function HomeFooter() {
             Umugereka w'urubuga
           </h2>
 
-          {/* ── Trust bar ─────────────────────────────── */}
-          <div className="mb-10 grid gap-3 rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-soft-bg)] p-2 backdrop-blur-md sm:grid-cols-3">
-            
-          </div>
-
           {/* ── Main grid ─────────────────────────────── */}
           <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr] lg:gap-12">
             {/* Brand column */}
@@ -571,7 +561,7 @@ export default function HomeFooter() {
               <ul
                 role="list"
                 aria-label="Aho wadusanga ku mbuga nkoranyambaga"
-                className="order-1 flex items-center gap-1.5 md:order-2"
+                className="order-1 flex items-center gap-3 md:order-2"
               >
                 {socialLinks.map((s) => (
                   <li key={s.name}>
@@ -601,7 +591,7 @@ export default function HomeFooter() {
                     aria-hidden="true"
                     className="h-1.5 w-1.5 rounded-full bg-[#569ab5]"
                   />
-                  East African Developers Foundation
+                  EafricanDevelopers Foundation
                 </span>
               </p>
             </div>

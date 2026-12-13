@@ -662,7 +662,7 @@ export default function Home() {
                           <br />
                           <span className="relative inline-block">
                             <span className="bg-[linear-gradient(110deg,#FF5D00_0%,#FF7A29_40%,#FFA066_65%,#FF5D00_100%)] bg-[size:200%_100%] bg-clip-text text-transparent [animation:kg-shimmer_6s_ease-in-out_infinite]">
-                              Cyangwa Amazu .
+                              Cyangwa Imodoka.
                             </span>
                             <span className="absolute -bottom-1.5 left-0 h-[4px] w-28 rounded-full bg-gradient-to-r from-[#FF5D00] via-[#FF7A29] to-transparent opacity-90" />
                           </span>

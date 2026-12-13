@@ -2,6 +2,13 @@ import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import { supabase } from "../services/supabase"
 
+type AiDailyPoint = {
+  usage_date: string
+  total_messages: number
+  guest_messages: number
+  registered_messages: number
+}
+
 type Stats = {
   users: number
   listings: number
@@ -11,6 +18,10 @@ type Stats = {
   pendingReports: number
   conversations: number
   websiteViews: number
+  aiMessagesToday: number
+  aiGuestToday: number
+  aiRegisteredToday: number
+  aiDailyTrend: AiDailyPoint[]
 }
 
 function StatCard({
@@ -108,6 +119,10 @@ export default function AdminDashboard() {
     pendingReports: 0,
     conversations: 0,
     websiteViews: 0,
+    aiMessagesToday: 0,
+    aiGuestToday: 0,
+    aiRegisteredToday: 0,
+    aiDailyTrend: [],
   })
 
   const [loading, setLoading] = useState(true)
@@ -150,6 +165,41 @@ export default function AdminDashboard() {
     }
   }
 
+  async function loadAiUsageStats(): Promise<{
+    aiMessagesToday: number
+    aiGuestToday: number
+    aiRegisteredToday: number
+    aiDailyTrend: AiDailyPoint[]
+  }> {
+    const empty = {
+      aiMessagesToday: 0,
+      aiGuestToday: 0,
+      aiRegisteredToday: 0,
+      aiDailyTrend: [] as AiDailyPoint[],
+    }
+
+    const { data, error: rpcError } = await supabase.rpc("get_admin_ai_usage_stats")
+    if (rpcError || !data) {
+      return empty
+    }
+
+    const row = Array.isArray(data) ? data[0] : data
+    const trendRaw = Array.isArray(row?.daily_trend) ? row.daily_trend : []
+    const aiDailyTrend: AiDailyPoint[] = trendRaw.map((pt: any) => ({
+      usage_date: String(pt?.usage_date || ""),
+      total_messages: Number(pt?.total_messages ?? 0),
+      guest_messages: Number(pt?.guest_messages ?? 0),
+      registered_messages: Number(pt?.registered_messages ?? 0),
+    }))
+
+    return {
+      aiMessagesToday: Number(row?.total_messages_today ?? 0),
+      aiGuestToday: Number(row?.guest_messages_today ?? 0),
+      aiRegisteredToday: Number(row?.registered_messages_today ?? 0),
+      aiDailyTrend,
+    }
+  }
+
   async function loadStats() {
     const [
       usersResult,
@@ -160,6 +210,7 @@ export default function AdminDashboard() {
       pendingReportsResult,
       conversationsResult,
       pageViewsResult,
+      aiUsageResult,
     ] = await Promise.all([
       supabase.from("profiles").select("id", { count: "exact", head: true }),
       supabase.from("listings").select("id", { count: "exact", head: true }),
@@ -168,8 +219,8 @@ export default function AdminDashboard() {
       supabase.from("listings").select("id", { count: "exact", head: true }).eq("status", "sold"),
       supabase.from("reports").select("id", { count: "exact", head: true }).eq("status", "pending"),
       supabase.from("conversations").select("id", { count: "exact", head: true }),
-      // Website views — reads from page_views. If your table differs, change the name here.
       supabase.from("page_views").select("id", { count: "exact", head: true }),
+      loadAiUsageStats(),
     ])
 
     const results = [
@@ -187,7 +238,6 @@ export default function AdminDashboard() {
       throw new Error(`${failed.name}: ${failed.result.error.message}`)
     }
 
-    // Page views — fail silently if table doesn't exist
     const websiteViews = !pageViewsResult.error ? pageViewsResult.count ?? 0 : 0
     if (pageViewsResult.error) {
       console.warn("page_views table missing — defaulting to 0", pageViewsResult.error.message)
@@ -202,6 +252,7 @@ export default function AdminDashboard() {
       pendingReports: pendingReportsResult.count ?? 0,
       conversations: conversationsResult.count ?? 0,
       websiteViews,
+      ...aiUsageResult,
     })
   }
 
@@ -329,6 +380,74 @@ export default function AdminDashboard() {
           description="Abasuye urubuga"
           gradient="from-orange-100 to-amber-200"
         />
+      </div>
+
+      {/* AI USAGE (AFRICA/KIGALI) */}
+      <div className="rounded-2xl border border-slate-200/80 bg-white/80 p-6 shadow-sm backdrop-blur-sm dark:border-white/10 dark:bg-[#0f1716]/80">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h3 className="text-lg font-black text-slate-900 dark:text-white">
+              AI Usage (Africa/Kigali)
+            </h3>
+            <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-400">
+              Uko ubutumwa bwa AI bw'uyu munsi bukoreshwa n'abashyitsi n'abafite konti.
+            </p>
+          </div>
+          <span className="inline-flex w-fit rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-black text-slate-600 dark:bg-white/10 dark:text-slate-300">
+            Reset: 00:00 Kigali
+          </span>
+        </div>
+
+        <div className="mt-5 grid gap-4 sm:grid-cols-3">
+          <StatCard
+            icon="🤖"
+            label="AI Messages Today"
+            value={stats.aiMessagesToday}
+            description="Ubutumwa bwose bwa AI uyu munsi"
+            gradient="from-sky-100 to-cyan-200"
+          />
+          <StatCard
+            icon="👤"
+            label="Guest Messages Today"
+            value={stats.aiGuestToday}
+            description="Abashyitsi (5 / day limit)"
+            gradient="from-amber-100 to-yellow-200"
+          />
+          <StatCard
+            icon="✅"
+            label="Registered Messages Today"
+            value={stats.aiRegisteredToday}
+            description="Abafite konti (10 / day limit)"
+            gradient="from-emerald-100 to-green-200"
+          />
+        </div>
+
+        {stats.aiDailyTrend.length > 0 && (
+          <div className="mt-5 overflow-x-auto rounded-xl border border-slate-200/80 dark:border-white/10">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-50 font-black uppercase tracking-wider text-slate-500 dark:bg-white/[0.03] dark:text-slate-400">
+                <tr>
+                  <th className="px-4 py-2.5">Date (Kigali)</th>
+                  <th className="px-4 py-2.5">Total</th>
+                  <th className="px-4 py-2.5">Guest</th>
+                  <th className="px-4 py-2.5">Registered</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-white/5">
+                {stats.aiDailyTrend.map((day) => (
+                  <tr key={day.usage_date} className="font-semibold text-slate-700 dark:text-slate-300">
+                    <td className="px-4 py-2.5">{day.usage_date}</td>
+                    <td className="px-4 py-2.5 font-black text-slate-900 dark:text-white">
+                      {day.total_messages.toLocaleString()}
+                    </td>
+                    <td className="px-4 py-2.5">{day.guest_messages.toLocaleString()}</td>
+                    <td className="px-4 py-2.5">{day.registered_messages.toLocaleString()}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
       {/* MIDDLE GRID */}
