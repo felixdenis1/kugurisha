@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MouseEvent } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Link } from "react-router-dom"
 
 type Step = {
@@ -40,283 +40,27 @@ const steps: Step[] = [
   },
 ]
 
-/* ═══════════════════════════════════════════════════════════
-   3D SCENE — house / listing / keys variants
-   ═══════════════════════════════════════════════════════════ */
-function Scene({ type, isActive }: { type: Step["scene"]; isActive: boolean }) {
-  return (
-    <div
-      className={`kg-scene3d relative mx-auto transition-transform duration-700 ease-out ${
-        isActive
-          ? "scale-105 -translate-y-1"
-          : "group-hover:scale-105 group-hover:-translate-y-1"
-      }`}
-      aria-hidden="true"
-    >
-      {/* Dynamic multi-layered ambient aura — teal-tinted */}
-      <div className="kg-scene3d__glow" />
-      <div
-        className={`pointer-events-none absolute inset-4 rounded-full blur-2xl transition-opacity duration-700 ${
-          isActive ? "opacity-55" : "opacity-20 group-hover:opacity-50"
-        }`}
-        style={{
-          background:
-            type === "house"
-              ? "radial-gradient(circle, rgba(57,119,143,0.5) 0%, transparent 70%)"
-              : type === "list"
-                ? "radial-gradient(circle, rgba(86,154,181,0.5) 0%, transparent 70%)"
-                : "radial-gradient(circle, rgba(110,197,201,0.5) 0%, transparent 70%)",
-        }}
-      />
+const RENT_HEADINGS = [
+  {
+    prefix: "Ufite inzu ushaka gukodesha, ariko",
+    highlight: "ukabura abashaka gukodesha?",
+  },
+  {
+    prefix: "Amazu yawe ari mu Rwanda hose,",
+    highlight: "hura n'abayakeneye vuba.",
+  },
+  {
+    prefix: "Gukodesha cyangwa kugura inzu,",
+    highlight: "byose mu mucyo kuri make.",
+  },
+]
 
-      {/* Viewfinder corner brackets — premium framing cue */}
-      <span className="pointer-events-none absolute left-1 top-1 h-3 w-3 border-l-2 border-t-2 border-[#569ab5]/40 rounded-tl transition-opacity duration-500 group-hover:opacity-100" />
-      <span className="pointer-events-none absolute right-1 top-1 h-3 w-3 border-r-2 border-t-2 border-[#569ab5]/40 rounded-tr transition-opacity duration-500 group-hover:opacity-100" />
-      <span className="pointer-events-none absolute bottom-1 left-1 h-3 w-3 border-b-2 border-l-2 border-[#569ab5]/40 rounded-bl transition-opacity duration-500 group-hover:opacity-100" />
-      <span className="pointer-events-none absolute bottom-1 right-1 h-3 w-3 border-b-2 border-r-2 border-[#569ab5]/40 rounded-br transition-opacity duration-500 group-hover:opacity-100" />
-
-      {type === "house" && (
-        <div className="kg-scene3d__stage">
-          {/* 3D House */}
-          <div className="kg-3d-house">
-            <div className="kg-3d-house__roof" />
-            <div className="kg-3d-house__body">
-              <div className="kg-3d-house__door" />
-              <div className="kg-3d-house__window kg-3d-house__window--l" />
-              <div className="kg-3d-house__window kg-3d-house__window--r" />
-            </div>
-            <div className="kg-3d-house__chimney" />
-          </div>
-
-          {/* Floating camera to shoot the house */}
-          <div className="kg-3d-camera kg-3d-camera--teal">
-            <div className="kg-3d-camera__body">
-              <div className="kg-3d-camera__lens">
-                <div className="kg-3d-camera__lens-inner" />
-              </div>
-              <div className="kg-3d-camera__flash" />
-            </div>
-          </div>
-
-          {/* For-sale / for-rent badge */}
-          <div className="kg-3d-badge kg-3d-badge--teal">
-            <span>🏠</span>
-          </div>
-        </div>
-      )}
-
-      {type === "list" && (
-        <div className="kg-scene3d__stage">
-          <div className="kg-3d-card kg-3d-card--teal">
-            <div className="kg-3d-card__img kg-3d-card__img--teal">
-              <div className="kg-3d-card__mount kg-3d-card__mount--teal" />
-              <div className="kg-3d-card__sun kg-3d-card__sun--teal" />
-            </div>
-            <div className="kg-3d-card__line kg-3d-card__line--lg" />
-            <div className="kg-3d-card__line kg-3d-card__line--md" />
-            <div className="kg-3d-card__line kg-3d-card__line--sm" />
-          </div>
-
-          <div className="kg-3d-arrow kg-3d-arrow--teal">
-            <span>→</span>
-          </div>
-
-          {/* Key instead of bag */}
-          <div className="kg-3d-key">
-            <div className="kg-3d-key__ring" />
-            <div className="kg-3d-key__shaft" />
-            <div className="kg-3d-key__tooth kg-3d-key__tooth--1" />
-            <div className="kg-3d-key__tooth kg-3d-key__tooth--2" />
-          </div>
-
-          <div className="kg-3d-check kg-3d-check--teal">
-            <span>✓</span>
-          </div>
-        </div>
-      )}
-
-      {type === "keys" && (
-        <div className="kg-scene3d__stage">
-          <div className="kg-3d-chat kg-3d-chat--left">
-            <div className="kg-3d-chat__avatar kg-3d-chat__avatar--user" />
-            <div className="kg-3d-chat__bubble kg-3d-chat__bubble--light">
-              <div className="kg-3d-chat__line kg-3d-chat__line--lg" />
-              <div className="kg-3d-chat__line kg-3d-chat__line--sm" />
-            </div>
-          </div>
-
-          <div className="kg-3d-arrow kg-3d-arrow--chat kg-3d-arrow--teal">
-            <span>→</span>
-          </div>
-
-          <div className="kg-3d-chat kg-3d-chat--right">
-            <div className="kg-3d-chat__avatar kg-3d-chat__avatar--landlord" />
-            <div className="kg-3d-chat__bubble kg-3d-chat__bubble--teal">
-              <div className="kg-3d-chat__line kg-3d-chat__line--lg" />
-              <div className="kg-3d-chat__line kg-3d-chat__line--sm" />
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  )
-}
-
-/* ═══════════════════════════════════════════════════════════
-   STEP CARD — tilt/spotlight engine, layered teal accents
-   ═══════════════════════════════════════════════════════════ */
-function StoryStepCard({
-  step,
-  index,
-  isActive,
-  visible,
-  onSelect,
-}: {
-  step: Step
-  index: number
-  isActive: boolean
-  visible: boolean
-  onSelect: () => void
-}) {
-  const cardRef = useRef<HTMLElement | null>(null)
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0, mx: 50, my: 50, hovering: false })
-
-  // Layered accent per step — creates a light→deep progression
-  const accents = [
-    { ring: "rgba(57,119,143,", chip: "#39778f", glow: "rgba(57,119,143,0.22)" },
-    { ring: "rgba(66,124,148,", chip: "#427c94", glow: "rgba(66,124,148,0.24)" },
-    { ring: "rgba(86,154,181,", chip: "#569ab5", glow: "rgba(86,154,181,0.26)" },
-  ][index] ?? { ring: "rgba(57,119,143,", chip: "#39778f", glow: "rgba(57,119,143,0.22)" }
-
-  const handleMouseMove = (e: MouseEvent<HTMLElement>) => {
-    const el = cardRef.current
-    if (!el) return
-    const rect = el.getBoundingClientRect()
-    const x = e.clientX - rect.left
-    const y = e.clientY - rect.top
-    const px = x / rect.width
-    const py = y / rect.height
-
-    setTilt({
-      rx: (0.5 - py) * 10,
-      ry: (px - 0.5) * 10,
-      mx: px * 100,
-      my: py * 100,
-      hovering: true,
-    })
-  }
-
-  const handleMouseLeave = () => {
-    setTilt((prev) => ({ ...prev, rx: 0, ry: 0, hovering: false }))
-  }
-
-  return (
-    <article
-      ref={cardRef}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      onMouseEnter={onSelect}
-      style={{
-        transitionDelay: visible ? `${index * 140}ms` : "0ms",
-        transform: tilt.hovering
-          ? `perspective(1100px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) translateY(-6px)`
-          : isActive
-            ? "perspective(1100px) translateY(-4px)"
-            : "perspective(1100px) translateY(0px)",
-      }}
-      className={`kg-story-step group relative flex flex-col justify-between overflow-hidden rounded-[2rem] border p-6 text-center backdrop-blur-xl transition-all duration-500 ease-out sm:p-9 ${
-        visible ? "translate-y-0 opacity-100" : "translate-y-12 opacity-0"
-      } ${
-        isActive
-          ? `border-[${accents.chip}]/45 bg-[var(--glass-soft-bg)] shadow-[0_24px_60px_-15px_${accents.glow},0_0_0_1px_${accents.ring}0.14)]`
-          : "border-[var(--glass-border)] bg-[var(--glass-soft-bg)]/65 shadow-[0_12px_40px_-15px_rgba(16,36,54,0.08)] hover:border-[var(--primary)]/50 hover:shadow-[0_24px_60px_-15px_rgba(57,119,143,0.22)]"
-      }`}
-    >
-      {/* Cursor-following radial spotlight — teal-centric */}
-      <div
-        className="pointer-events-none absolute inset-0 transition-opacity duration-500"
-        style={{
-          opacity: tilt.hovering ? 1 : 0,
-          background: `radial-gradient(420px circle at ${tilt.mx}% ${tilt.my}%, rgba(86, 154, 181, 0.14), rgba(57, 119, 143, 0.08) 45%, transparent 75%)`,
-        }}
-      />
-
-      {/* Top rim light highlight */}
-      <div
-        className={`pointer-events-none absolute inset-x-8 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#39778f]/70 to-transparent transition-opacity duration-500 ${
-          isActive || tilt.hovering ? "opacity-100" : "opacity-0"
-        }`}
-      />
-
-      {/* Giant watermark step number */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-2 -top-4 select-none text-[5.5rem] font-black leading-none tracking-tighter text-[var(--text)] opacity-[0.035] transition-transform duration-500 group-hover:scale-110"
-      >
-        {step.number}
-      </span>
-
-      {/* Top status pill */}
-      <div className="relative z-10 mb-4 flex items-center justify-between gap-2">
-        <span
-          className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider transition-colors duration-300"
-          style={
-            isActive
-              ? { background: `${accents.chip}1f`, color: accents.chip }
-              : { background: `${accents.chip}12`, color: accents.chip }
-          }
-        >
-          <span
-            className={`h-1.5 w-1.5 rounded-full ${isActive ? "animate-pulse" : ""}`}
-            style={{ background: accents.chip }}
-          />
-          {step.badge}
-        </span>
-
-        <span className="font-mono text-xs font-black tracking-widest text-[var(--text-muted)]">
-          /{step.number}
-        </span>
-      </div>
-
-      {/* 3D Scene Stage */}
-      <div className="relative z-10 my-2">
-        <Scene type={step.scene} isActive={isActive} />
-      </div>
-
-      {/* Text Content */}
-      <div className="relative z-10 mt-6">
-        <h3
-          className="text-xl font-black tracking-tight text-[var(--text)] transition-colors duration-300 sm:text-2xl"
-          style={{ transition: "color .3s" }}
-        >
-          {step.title}
-        </h3>
-        <p className="mt-3 text-sm leading-7 text-[var(--text-secondary)]">
-          {step.description}
-        </p>
-      </div>
-
-      {/* Bottom active progress bar — teal gradient */}
-      <div className="relative z-10 mt-7 h-1 w-full overflow-hidden rounded-full bg-[var(--glass-border)]/50">
-        <div
-          className="h-full rounded-full bg-gradient-to-r from-[#39778f] via-[#569ab5] to-[#6ec5c9] transition-all duration-700 ease-out"
-          style={{
-            width: isActive ? "100%" : tilt.hovering ? "65%" : "22%",
-          }}
-        />
-      </div>
-    </article>
-  )
-}
-
-/* ═══════════════════════════════════════════════════════════
-   HOME RENT STORY — property variant (professional polish)
-   ═══════════════════════════════════════════════════════════ */
 export default function HomeRentStory() {
   const sectionRef = useRef<HTMLElement | null>(null)
   const [visible, setVisible] = useState(false)
   const [activeStep, setActiveStep] = useState(0)
   const [paused, setPaused] = useState(false)
+  const [headingIndex, setHeadingIndex] = useState(0)
 
   useEffect(() => {
     const section = sectionRef.current
@@ -346,222 +90,316 @@ export default function HomeRentStory() {
     return () => clearInterval(timer)
   }, [visible, paused])
 
-  const categoryPills = [
-    { label: "Inzu yo guturamo", icon: "🏡" },
-    { label: "Apartment", icon: "🏢" },
-    { label: "Icyumba", icon: "🛏️" },
-    { label: "Ubutaka", icon: "🌍" },
-  ]
+  // Slow-motion heading rotation every 15 seconds (paragraphs stay static)
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setHeadingIndex((prev) => (prev + 1) % RENT_HEADINGS.length)
+    }, 15_000)
+    return () => window.clearInterval(timer)
+  }, [])
+
+  const currentHeading = RENT_HEADINGS[headingIndex]
 
   return (
     <section
       ref={sectionRef}
-      aria-labelledby="home-rent-story-title"
-      className="kg-story-section relative overflow-x-clip bg-[var(--bg-secondary)] px-4 py-20 sm:px-6 sm:py-28"
+      className="relative isolate w-full overflow-x-clip bg-gradient-to-b from-[#ECEEF1] via-[#E4E7EB] to-[#DFE3E8] py-16 dark:from-[#10141C] dark:via-[#0C0F15] dark:to-[#090C11] sm:py-24"
     >
-      {/* Top fade — smooth transition from previous section */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[var(--bg)] to-transparent" />
-      {/* Bottom fade — smooth exit */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[var(--bg)] to-transparent" />
+      <style>{`
+        @keyframes kug-rent-heading {
+          0% {
+            opacity: 0;
+            transform: translateY(8px);
+            filter: blur(5px);
+          }
+          8% {
+            opacity: 1;
+            transform: translateY(0);
+            filter: blur(0px);
+          }
+          92% {
+            opacity: 1;
+            transform: translateY(0);
+            filter: blur(0px);
+          }
+          100% {
+            opacity: 0;
+            transform: translateY(-8px);
+            filter: blur(5px);
+          }
+        }
+        @keyframes kug-rent-underline {
+          0% { transform: scaleX(0); transform-origin: left; opacity: 0.4; }
+          18% { transform: scaleX(1); transform-origin: left; opacity: 1; }
+          82% { transform: scaleX(1); transform-origin: right; opacity: 1; }
+          100% { transform: scaleX(0); transform-origin: right; opacity: 0.3; }
+        }
+        .kug-rent-heading {
+          animation: kug-rent-heading 15s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .kug-rent-underline {
+          animation: kug-rent-underline 15s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+        }
+        .kug-rent-surface {
+          background: linear-gradient(
+            180deg,
+            rgba(255, 255, 255, 0.96) 0%,
+            rgba(248, 250, 252, 0.88) 100%
+          );
+          backdrop-filter: blur(22px) saturate(145%);
+          -webkit-backdrop-filter: blur(22px) saturate(145%);
+          box-shadow:
+            inset 0 1.5px 0 0 #ffffff,
+            0 18px 42px -18px rgba(15, 23, 42, 0.14),
+            0 2px 10px -2px rgba(15, 23, 42, 0.05);
+        }
+        .dark .kug-rent-surface {
+          background: linear-gradient(
+            180deg,
+            rgba(24, 29, 40, 0.92) 0%,
+            rgba(16, 20, 28, 0.86) 100%
+          );
+          backdrop-filter: blur(22px) saturate(145%);
+          -webkit-backdrop-filter: blur(22px) saturate(145%);
+          box-shadow:
+            inset 0 1px 0 0 rgba(255, 255, 255, 0.11),
+            0 22px 48px -18px rgba(0, 0, 0, 0.68);
+        }
+      `}</style>
 
-      {/* Architectural ambient light mesh — teal-tinted, subtle grid */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+      <div className="pointer-events-none absolute -left-24 top-20 h-72 w-72 rounded-full bg-[#F55036]/10 blur-3xl" />
+      <div className="pointer-events-none absolute -right-24 bottom-20 h-72 w-72 rounded-full bg-sky-400/12 blur-3xl dark:bg-sky-500/10" />
+
+      <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        {/* 1. HEADING SECTION */}
         <div
-          className="absolute inset-0 opacity-[0.03]"
-          style={{
-            backgroundImage:
-              "radial-gradient(circle at 1px 1px, currentColor 1px, transparent 0)",
-            backgroundSize: "32px 32px",
-          }}
-        />
-        <div className="absolute -left-40 top-16 h-[520px] w-[520px] rounded-full bg-[#569ab5]/20 opacity-45 blur-[130px]" />
-        <div className="absolute left-1/2 top-1/3 h-[360px] w-[360px] -translate-x-1/2 rounded-full bg-[#39778f]/12 blur-[140px]" />
-        <div className="absolute -right-32 bottom-16 h-[460px] w-[460px] rounded-full bg-[#6ec5c9]/15 blur-[130px]" />
-      </div>
-
-      <div className="relative mx-auto max-w-7xl">
-        {/* CHAPTER RIBBON — professional editorial marker */}
-        <div
-          className={`mb-6 flex items-center justify-center transition-all duration-1000 ease-out ${
-            visible ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
-          }`}
-        >
-          <div className="inline-flex items-center gap-3 rounded-full border border-[var(--glass-border)] bg-[var(--glass-soft-bg)]/90 px-4 py-1.5 backdrop-blur-md">
-            <span className="font-mono text-[10px] font-black tracking-[0.3em] text-[#39778f]">
-              CHAPTER 02
-            </span>
-            <span className="h-3 w-px bg-[var(--glass-border)]" />
-            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[var(--text-muted)]">
-              Inzu n'Amazu
-            </span>
-          </div>
-        </div>
-
-        {/* Editorial Header */}
-        <div
-          className={`mx-auto max-w-3xl text-center transition-all duration-1000 ease-out motion-reduce:transform-none motion-reduce:transition-none ${
-            visible ? "translate-y-0 opacity-100" : "translate-y-10 opacity-0"
-          }`}
-        >
-          <span className="inline-flex items-center gap-2.5 rounded-full border border-[var(--glass-border)] bg-[var(--glass-soft-bg)] px-4 py-2 text-[11px] font-extrabold uppercase tracking-[0.22em] text-[#39778f] shadow-sm backdrop-blur-md">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inset-0 animate-ping rounded-full bg-[#569ab5] opacity-75" />
-              <span className="relative flex h-2 w-2 rounded-full bg-[#569ab5]" />
-            </span>
-            Inzu cyangwa amazu
-          </span>
-
-          <h2
-            id="home-rent-story-title"
-            className="mt-7 text-4xl font-black leading-[1.03] tracking-[-0.045em] text-[var(--text)] sm:text-5xl lg:text-[3.75rem]"
-          >
-            Ufite inzu ushaka gukodesha, ariko{" "}
-            <span className="relative inline-block">
-              <span className="bg-[linear-gradient(110deg,#39778f_0%,#569ab5_45%,#6ec5c9_85%,#FF7A29_100%)] bg-[size:200%_100%] bg-clip-text text-transparent [animation:kg-shimmer_7s_ease-in-out_infinite]">
-                ukabura abashaka gukodesha?
-              </span>
-              {/* Hand-drawn underline */}
-              <svg
-                className="absolute -bottom-3 left-0 right-0 w-full"
-                height="12"
-                viewBox="0 0 200 12"
-                preserveAspectRatio="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M2 8 Q 50 2, 100 6 T 198 5"
-                  fill="none"
-                  stroke="url(#underline-gradient)"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                />
-                <defs>
-                  <linearGradient id="underline-gradient" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stopColor="#39778f" stopOpacity="0.3" />
-                    <stop offset="50%" stopColor="#569ab5" stopOpacity="1" />
-                    <stop offset="100%" stopColor="#6ec5c9" stopOpacity="0.3" />
-                  </linearGradient>
-                </defs>
-              </svg>
-            </span>
-          </h2>
-
-          <p className="mx-auto mt-7 max-w-2xl text-base leading-8 text-[var(--text-secondary)] sm:text-lg">
-            Hari igihe ufite inzu cyangwa amazu ahari, ariko ukabura
-            abayakodesha cyangwa abayagura.{" "}
-            <span className="font-extrabold text-[var(--text)]">KUGURISHA.COM</span>{" "}
-            iguha aho werekanira inzu yawe kugira ngo abayikeneye babashe
-            kuyibona vuba.
-          </p>
-
-          {/* Interactive category pills — property-focused with icons */}
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
-            {categoryPills.map((item) => (
-              <span
-                key={item.label}
-                className="group inline-flex items-center gap-1.5 rounded-full border border-[var(--glass-border)] bg-[var(--glass-soft-bg)]/80 px-3.5 py-1.5 text-xs font-semibold text-[var(--text-muted)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#39778f]/45 hover:text-[var(--text)] hover:shadow-[0_4px_14px_-6px_rgba(57,119,143,0.35)]"
-              >
-                <span className="text-sm transition-transform duration-200 group-hover:scale-110">
-                  {item.icon}
-                </span>
-                {item.label}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        {/* 3D Interactive Cards Grid + Desktop Energy Connector */}
-        <div
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
-          className="relative mt-16 sm:mt-20"
-        >
-          {/* Glowing horizontal energy pipeline — teal gradient */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute left-[16%] right-[16%] top-1/2 hidden -translate-y-1/2 md:block"
-          >
-            <div className="h-[2px] w-full rounded-full bg-[var(--glass-border)]/70" />
-            <div
-              className="h-[2px] -translate-y-[2px] rounded-full bg-gradient-to-r from-[#39778f] via-[#569ab5] to-[#6ec5c9] shadow-[0_0_16px_rgba(57,119,143,0.6)] transition-all duration-700 ease-out"
-              style={{
-                width:
-                  activeStep === 0 ? "18%" : activeStep === 1 ? "55%" : "100%",
-              }}
-            />
-          </div>
-
-          <div className="relative z-10 grid gap-6 md:grid-cols-3 md:gap-8 lg:gap-10">
-            {steps.map((step, index) => (
-              <StoryStepCard
-                key={step.number}
-                step={step}
-                index={index}
-                isActive={activeStep === index}
-                visible={visible}
-                onSelect={() => setActiveStep(index)}
-              />
-            ))}
-          </div>
-        </div>
-
-        {/* High-Craft Bottom CTA — dual-action block with trust ribbon */}
-        <div
-          className={`mt-16 flex flex-col items-center gap-5 text-center transition-all delay-300 duration-1000 sm:mt-20 ${
+          className={`kug-rent-surface relative mb-5 flex flex-col items-center justify-center overflow-hidden rounded-[24px] border border-white px-6 py-14 text-center transition-all duration-1000 dark:border-white/10 sm:px-10 sm:py-16 ${
             visible ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
           }`}
         >
-          <p className="max-w-xl text-sm font-semibold leading-7 text-[var(--text-secondary)] sm:text-base">
-            Ntugomba gutegereza ko inzu yawe yangirika ugitegereje uyikodesha.{" "}
-            <span className="text-[var(--text)] font-bold">
-              Tangira uyu munsi.
+          <div
+            className="pointer-events-none absolute inset-0 opacity-90 dark:opacity-50"
+            style={{
+              background:
+                "linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.5) 50%, rgba(245,80,54,0.07) 100%)",
+            }}
+          />
+
+          <div className="relative inline-flex items-center gap-2 rounded-full border border-white/85 bg-white/75 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.15em] text-zinc-600 shadow-xs dark:border-white/10 dark:bg-white/5 dark:text-zinc-300">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#F55036]" />
+            Amazu &amp; Ubuhahirane
+          </div>
+
+          <h2
+            key={headingIndex}
+            className="kug-rent-heading relative mt-4 flex flex-wrap items-center justify-center gap-2 text-center text-[21px] font-bold tracking-tight text-zinc-800 dark:text-zinc-100 sm:text-[28px]"
+          >
+            <span>{currentHeading.prefix}</span>
+            <span className="relative inline-flex items-center gap-1.5 text-[#F55036]">
+             
+              {currentHeading.highlight}
+              <span className="kug-rent-underline absolute -bottom-1 left-0 h-[2.5px] w-full rounded-full bg-gradient-to-r from-[#F55036] via-[#FF8A75] to-transparent" />
             </span>
+          </h2>
+
+          <p className="relative mt-4 max-w-xl text-center text-[14px] leading-relaxed text-zinc-600 dark:text-zinc-300/85 sm:text-[15px]">
+            Hari igihe ufite inzu cyangwa amazu ahari, ariko ukabura abayakodesha cyangwa abayagura. KUGURISHA.COM iguha aho werekanira inzu yawe kugira ngo abayikeneye babashe kuyibona vuba.
           </p>
 
-          {/* Dual-action CTA cluster */}
-          <div className="flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row sm:gap-4">
-            {/* Primary CTA — full gradient with shadow halo */}
+          <div className="relative mt-8 flex flex-col items-center gap-3 sm:flex-row">
             <Link
               to="/create-listing"
-              aria-label="Shyiraho inzu yawe kuri KUGURISHA.COM"
-              className="group relative inline-flex min-h-14 w-full items-center justify-center overflow-hidden rounded-full bg-gradient-to-r from-[#39778f] via-[#569ab5] to-[#FF7A29] p-[2px] shadow-[0_14px_40px_-10px_rgba(57,119,143,0.55)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_50px_-10px_rgba(57,119,143,0.7)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#39778f] sm:w-auto"
+              className="inline-flex h-[44px] items-center justify-center gap-2 rounded-full border-[1.5px] border-[#F55036] bg-white px-8 text-[14px] font-semibold text-zinc-900 shadow-[0_0_0_4px_rgba(245,80,54,0.09),0_8px_20px_-6px_rgba(245,80,54,0.25)] transition-all duration-300 hover:bg-[#F55036] hover:text-white hover:shadow-[0_12px_26px_-4px_rgba(245,80,54,0.45)] active:scale-[0.98] dark:bg-[#191E29] dark:text-white dark:hover:bg-[#F55036]"
             >
-              <span className="relative flex h-full w-full items-center justify-center rounded-full bg-[#102436] px-8 py-3.5 text-sm font-black tracking-wide text-white transition-colors duration-300 group-hover:bg-[#102436]/90 sm:px-9 sm:text-base">
-                {/* Shimmer sweep */}
-                <span className="pointer-events-none absolute inset-0 -translate-x-full bg-[linear-gradient(115deg,transparent_35%,rgba(255,255,255,0.28)_50%,transparent_65%)] transition-transform duration-700 group-hover:translate-x-full" />
-                <span className="relative">Shyiraho inzu yawe</span>
-                <span
-                  aria-hidden="true"
-                  className="relative ml-2.5 inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#569ab5] text-xs text-white transition-transform duration-300 group-hover:translate-x-1"
-                >
-                  →
-                </span>
-              </span>
+              
+              Shyiraho inzu yawe
             </Link>
 
-            {/* Secondary ghost CTA */}
             <Link
-              to="/listings?category=property"
-              aria-label="Reba amazu ari ku isoko"
-              className="group inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full border border-[var(--glass-border)] bg-[var(--glass-soft-bg)]/60 px-6 py-3.5 text-sm font-bold text-[var(--text)] backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-[#39778f]/40 hover:bg-[var(--glass-soft-bg)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#39778f] sm:w-auto"
+              to="/ibikodeshwa"
+              className="inline-flex h-[44px] items-center justify-center rounded-full border border-white/85 bg-white/80 px-8 text-[14px] font-semibold text-zinc-700 backdrop-blur-md transition-all hover:bg-white dark:border-white/10 dark:bg-white/5 dark:text-zinc-200 dark:hover:bg-white/10"
             >
-              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#39778f]/15 text-[#39778f] transition-transform duration-300 group-hover:rotate-45">
-                <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.4}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                </svg>
-              </span>
               Reba amazu ari ku isoko
             </Link>
           </div>
+        </div>
 
-          {/* Trust ribbon */}
-          <div className="mt-2 inline-flex items-center gap-2 rounded-full border border-[var(--glass-border)] bg-[var(--glass-soft-bg)]/50 px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] backdrop-blur-sm">
-            <svg className="h-3 w-3 text-[#39778f]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.4}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
-            </svg>
-            Kwerekana inzu yawe ni ubuntu
-            <span className="h-2 w-px bg-[var(--glass-border)]" />
-            Abaguzi babibona vuba
+        {/* 2. TOP CARD (Usage & Upgrade) */}
+        <div className="kug-rent-surface relative overflow-hidden rounded-[24px] border border-white dark:border-white/10">
+          <div className="flex flex-col justify-between gap-4 border-b border-zinc-200/80 p-6 dark:border-white/10 md:flex-row md:items-center">
+            <div className="flex items-center gap-4">
+
+              <div>
+                <h2 className="relative inline-block text-[20px] font-semibold tracking-tight text-zinc-900 dark:text-white">
+                  Kodesha ubu
+                  <span className="absolute -bottom-0.5 left-0 h-[2px] w-12 rounded-full bg-[#F55036]/70" />
+                </h2>
+                <p className="mt-1 text-[13.5px] text-zinc-600 dark:text-zinc-400">
+                  Ntugomba gutegereza ko inzu yawe yangirika ugitegereje uyikodesha.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 p-6 md:grid-cols-3">
+            {/* Stat Mock */}
+            <div className="flex flex-col justify-center rounded-2xl border border-white/80 bg-white/65 p-4 dark:border-white/10 dark:bg-white/[0.03]">
+              <h3 className="text-[15.5px] font-semibold text-zinc-900 dark:text-white">
+                Amahirwe yo gukodesha
+              </h3>
+              <p className="mt-1 text-[13px] text-zinc-500 dark:text-zinc-400">
+                Ufite inzu ushaka gukodesha
+              </p>
+
+              <div className="mt-4 flex items-end gap-2">
+                <span className="text-[22px] font-bold text-zinc-900 dark:text-white">
+                  100%
+                </span>
+                <svg
+                  className="h-4 w-4 text-emerald-500"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                >
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </div>
+
+              <div className="relative mt-2 h-10 w-full">
+                <svg
+                  viewBox="0 0 200 40"
+                  className="h-full w-full overflow-visible"
+                  preserveAspectRatio="none"
+                >
+                  <path
+                    d="M0,38 L120,38 L130,32 L140,38 L200,38"
+                    fill="none"
+                    stroke="#3B708B"
+                    strokeWidth="1.8"
+                  />
+                  <path
+                    d="M0,38 L120,38 L130,32 L140,38 L200,38 L200,40 L0,40 Z"
+                    fill="#3B708B"
+                    opacity="0.14"
+                  />
+                </svg>
+              </div>
+              
+            </div>
+
+            {/* Text Info */}
+            <div className="flex flex-col justify-center px-1">
+              <h3 className="text-[16px] font-semibold text-zinc-900 dark:text-white">
+                Isoko Ryawe
+              </h3>
+              <p className="mt-2 max-w-xs text-[13.5px] leading-relaxed text-zinc-600 dark:text-zinc-400">
+                Huza n&apos;abantu bakeneye inzu vuba kandi mu mucyo.
+              </p>
+            </div>
+
+            {/* CTA Button */}
+            <div className="flex flex-col items-start justify-center md:items-center">
+              <Link
+                to="/create-listing"
+                className="inline-flex h-[42px] items-center justify-center gap-2 rounded-full border border-[#F55036] bg-white px-5 text-[13.5px] font-semibold text-zinc-900 shadow-xs transition-all hover:bg-[#F55036] hover:text-white dark:bg-[#191E29] dark:text-zinc-100 dark:hover:bg-[#F55036]"
+              >
+                
+                Shyiraho inzu yawe
+              </Link>
+              <p className="mt-2.5 text-center text-[12px] leading-snug text-zinc-500 dark:text-zinc-400">
+                Kwerekana inzu yawe ni ubuntu.
+                <br />
+                Tangira uyu munsi.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* 3. 3-COLUMN GRID (Heading-only slow-motion underline & full untruncated copy) */}
+        <div
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          className="kug-rent-surface relative mt-5 overflow-hidden rounded-[24px] border border-white p-5 dark:border-white/10 sm:p-6"
+        >
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-5">
+            {steps.map((step, index) => {
+              const accents = [
+                {
+                  border: "border-teal-400/55 dark:border-teal-400/35",
+                  glow: "bg-teal-400/18 dark:bg-teal-500/15",
+                  badge:
+                    "border-teal-500/25 bg-teal-500/12 text-teal-700 dark:text-teal-300",
+                  bar: "bg-teal-500",
+                },
+                {
+                  border: "border-amber-400/60 dark:border-amber-400/35",
+                  glow: "bg-amber-400/18 dark:bg-amber-500/15",
+                  badge:
+                    "border-amber-500/25 bg-amber-500/12 text-amber-700 dark:text-amber-300",
+                  bar: "bg-amber-500",
+                },
+                {
+                  border: "border-sky-400/55 dark:border-sky-400/35",
+                  glow: "bg-sky-400/18 dark:bg-sky-500/15",
+                  badge:
+                    "border-sky-500/25 bg-sky-500/12 text-sky-700 dark:text-sky-300",
+                  bar: "bg-sky-500",
+                },
+              ]
+              const accent = accents[index % accents.length]
+              const isSelected = activeStep === index
+
+              const icons = [
+                ,
+               
+              ]
+
+              return (
+                <div
+                  key={step.number}
+                  onClick={() => setActiveStep(index)}
+                  className={`group relative flex min-h-[210px] cursor-pointer flex-col justify-between gap-4 overflow-hidden rounded-2xl border bg-gradient-to-b from-white/95 to-white/80 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_12px_28px_-16px_rgba(15,23,42,0.16)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 dark:from-[#181D27]/95 dark:to-[#131720]/90 ${accent.border} ${
+                    isSelected ? "ring-2 ring-[#F55036]/25" : ""
+                  }`}
+                >
+                  <div
+                    className={`pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full blur-2xl transition-transform duration-500 group-hover:scale-125 ${accent.glow}`}
+                  />
+
+                  <div className="relative flex items-center justify-between gap-2">
+                    <div
+                      className={`flex h-10 w-10 items-center justify-center rounded-xl border ${accent.badge}`}
+                    >
+                      {icons[index]}
+                    </div>
+                    <span className="text-xs font-bold tracking-widest text-zinc-400 dark:text-zinc-500">
+                      {step.number}
+                    </span>
+                  </div>
+
+                  <div className="relative space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="relative inline-block text-[17px] font-semibold text-zinc-900 dark:text-white">
+                        {step.title}
+                        <span
+                          className={`absolute -bottom-0.5 left-0 h-[2px] rounded-full transition-all duration-700 ease-out ${accent.bar} ${
+                            isSelected ? "w-full" : "w-0 group-hover:w-full"
+                          }`}
+                        />
+                      </h3>
+                      <span className="shrink-0 text-[12px] font-medium text-zinc-500 dark:text-zinc-400">
+                        {step.badge}
+                      </span>
+                    </div>
+
+                    <p className="text-[13px] leading-relaxed text-zinc-600 dark:text-zinc-300/85">
+                      {step.description}
+                    </p>
+                  </div>
+                </div>
+              )
+            })}
           </div>
         </div>
       </div>

@@ -6,7 +6,6 @@ type Category = { id: string; name: string }
 type PreviousPhoneOption = { number: string; lastUsedAt: string }
 type IconProps = { className?: string }
 
-// Updated Icons including the Warning icon for legal
 const Icon = {
   Pencil: ({ className = "w-4 h-4" }: IconProps) => (
     <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M19.5 7.125L16.875 4.5" /></svg>
@@ -51,19 +50,13 @@ const Icon = {
     <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" /></svg>
   ),
   Sparkles: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" /></svg>
-  ),
-  Eye: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" /></svg>
   ),
   Image: ({ className = "w-4 h-4" }: IconProps) => (
     <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z" /></svg>
   ),
   Plus: ({ className = "w-4 h-4" }: IconProps) => (
     <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M12 4.5v15m7.5-7.5h-15" /></svg>
-  ),
-  Shield: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" /></svg>
   ),
   Clock: ({ className = "w-4 h-4" }: IconProps) => (
     <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
@@ -116,16 +109,16 @@ type RentalCategory = "inzu" | "imodoka" | "ibikoresho" | "ibindi"
 type PropertyType = "icyumba" | "aparitama" | "inzu"
 
 const RENTAL_CATEGORIES = [
-  { value: "inzu", label: "Inzu", icon: Icon.Home, hint: "Icyumba, aparitama, inzu" },
-  { value: "imodoka", label: "Imodoka", icon: Icon.Car, hint: "Imodoka, moto, bikes" },
-  { value: "ibikoresho", label: "Ibikoresho", icon: Icon.Tool, hint: "Ibyuma, ibikoresho" },
-  { value: "ibindi", label: "Ibindi", icon: Icon.Box, hint: "Ibindi bintu" },
+  { value: "inzu", label: "Inzu", icon: Icon.Home },
+  { value: "imodoka", label: "Imodoka", icon: Icon.Car },
+  { value: "ibikoresho", label: "Ibikoresho", icon: Icon.Tool },
+  { value: "ibindi", label: "Ibindi", icon: Icon.Box },
 ] as const
 
 const PROPERTY_TYPES = [
-  { value: "icyumba", label: "Icyumba", icon: Icon.Door, hint: "Icyumba cyigenga" },
-  { value: "aparitama", label: "Aparitama", icon: Icon.Building, hint: "Aparitama yigenga" },
-  { value: "inzu", label: "Inzu", icon: Icon.Home, hint: "Inzu yuzuye" },
+  { value: "icyumba", label: "Icyumba", icon: Icon.Door },
+  { value: "aparitama", label: "Aparitama", icon: Icon.Building },
+  { value: "inzu", label: "Inzu", icon: Icon.Home },
 ] as const
 
 const BEDROOM_OPTIONS = ["1", "2", "3", "4", "5", "6+"]
@@ -273,8 +266,6 @@ export default function CreateListing() {
     return cleaned
   }
 
-  function formatLocation(): string { return [sector, district, province].filter(Boolean).join(", ") }
-
   const stepStatus = useMemo(() => {
     const isTitleDone = title.trim().length >= 3
     const isCategoryDone = Boolean(categoryId)
@@ -363,6 +354,15 @@ export default function CreateListing() {
         if (!phoneNumber.trim()) { setMessage("Shyiramo nimero ya telefoni."); setErrorField("phone"); setStepIndex(5); return }
         if (!validatePhone(phoneNumber)) { setMessage("Nimero wanditse ntabwo yemewe (+250 cyangwa 07...)."); setErrorField("phone"); setStepIndex(5); return }
       }
+      
+      // ⚠️ IMAGE VALIDATION ENFORCED: cannot submit without at least 1 image
+      if (images.length === 0) {
+        setMessage("Ugomba ushyiremo nibura ifoto imwe y'icyo ugurisha.")
+        setErrorField("images")
+        setStepIndex(6)
+        return
+      }
+
       if (!termsAccepted) { setMessage("Ugomba kwemera amabwiriza mbere yo kohereza."); return }
 
       const { data: { user } } = await supabase.auth.getUser()
@@ -423,7 +423,6 @@ export default function CreateListing() {
   }
 
   const selectedCategoryName = categories.find((c) => c.id === categoryId)?.name
-  const conditionLabelMap: Record<string, string> = { new: "Bishya", used: "Byakoreshejwe", refurbished: "Byavuguruwe" }
   const propertyTypeLabel = PROPERTY_TYPES.find((p) => p.value === propertyType)?.label || "Inzu"
 
   const previewRentalLabel = listingType === "rent"
@@ -431,133 +430,72 @@ export default function CreateListing() {
     : "Kugurisha"
 
   const previewCard = (
-    <div className="overflow-hidden rounded-[2rem] border border-slate-200/90 bg-white shadow-[0_30px_80px_-25px_rgba(16,36,54,0.28)] dark:border-white/10 dark:bg-slate-900">
-      <div className="relative aspect-[4/3] w-full overflow-hidden bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-900">
+    <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-[#272A31] dark:bg-[#16181D]">
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-gray-100 dark:bg-[#0F1115]">
         {previewUrls.length > 0 ? (
-          <img src={previewUrls[activePreviewIndex]} alt={title || "Preview"} className="h-full w-full object-cover transition-all duration-500" />
+          <img src={previewUrls[activePreviewIndex]} alt={title || "Preview"} className="h-full w-full object-cover" />
         ) : (
           <div className="flex h-full flex-col items-center justify-center p-6 text-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-white/60 text-slate-400 shadow-inner dark:bg-white/5"><Icon.Image className="w-8 h-8" /></div>
-            <p className="mt-3 text-xs font-extrabold text-slate-500 dark:text-slate-400">Ifoto y'ikintu izagaragara hano</p>
+            <Icon.Image className="w-8 h-8 text-gray-400" />
+            <p className="mt-3 text-[12px] font-medium text-gray-500">Ifoto y'ikintu izagaragara hano</p>
           </div>
         )}
-        <div className="absolute left-3.5 right-3.5 top-3.5 flex items-center justify-between gap-2">
-          <span className="rounded-full bg-black/60 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-white backdrop-blur-md">{selectedCategoryName || "Icyiciro"}</span>
-          <div className="flex items-center gap-1.5">
-            <span className="rounded-full bg-[#0F172A]/85 px-2.5 py-1 text-[10px] font-extrabold text-white backdrop-blur-md">
-              {listingType === "rent" ? `Gukodesha · ${previewRentalLabel}` : "Kugurisha"}
-            </span>
-            <span className="rounded-full bg-[#569ab5] px-2.5 py-1 text-[10px] font-black text-white shadow-sm">{conditionLabelMap[condition] || "Used"}</span>
-          </div>
+        <div className="absolute left-3 right-3 top-3 flex items-center justify-between gap-2">
+          <span className="rounded bg-black/70 px-2 py-0.5 text-[10px] font-medium text-white">{selectedCategoryName || "Icyiciro"}</span>
+          <span className="rounded bg-[#F55036] px-2 py-0.5 text-[10px] font-medium text-white">
+            {listingType === "rent" ? `Gukodesha · ${previewRentalLabel}` : "Kugurisha"}
+          </span>
         </div>
-        {previewUrls.length > 0 && <span className="absolute bottom-3 right-3 rounded-full bg-black/65 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur-md">{activePreviewIndex + 1} / {previewUrls.length}</span>}
       </div>
-      {previewUrls.length > 1 && (
-        <div className="flex gap-2 border-b border-slate-100 bg-slate-50/70 px-4 py-2.5 dark:border-white/5 dark:bg-white/[0.02]">
-          {previewUrls.map((url, idx) => (
-            <button key={idx} type="button" onClick={() => setActivePreviewIndex(idx)} className={`h-11 w-11 overflow-hidden rounded-xl border-2 transition-all ${activePreviewIndex === idx ? "scale-105 border-[#569ab5] shadow-sm" : "border-transparent opacity-60 hover:opacity-100"}`}>
-              <img src={url} alt="" className="h-full w-full object-cover" />
-            </button>
-          ))}
+      <div className="p-4">
+        <h2 className="text-[14px] font-medium text-gray-900 dark:text-white line-clamp-1">{title.trim() || "Izina ry'ikintu ugurisha..."}</h2>
+        <div className="mt-1 text-[15px] font-semibold text-[#F55036]">
+          {price && Number(price) > 0 ? `${Number(price).toLocaleString()} FRW` : "0 FRW"}
         </div>
-      )}
-      <div className="p-6">
-        <h2 className="text-lg font-black leading-snug text-slate-900 dark:text-white">{title.trim() || "Izina ry'ikintu ugurisha..."}</h2>
-        <div className="mt-2.5 flex flex-wrap items-baseline gap-2">
-          <span className="text-2xl font-black tracking-tight text-[#569ab5]">{price && Number(price) > 0 ? `${Number(price).toLocaleString()} FRW` : "0 FRW"}</span>
-          {listingType === "rent" && <span className="text-xs font-bold text-slate-400">/ ukwezi</span>}
-        </div>
-
-        {listingType === "rent" && rentalCategory === "inzu" && (
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-extrabold text-slate-600 dark:bg-white/[0.06] dark:text-slate-300">
-              <Icon.Bed className="w-3 h-3" />{bedrooms} {bedrooms === "1" ? "icyumba" : "ibyumba"}
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-extrabold text-slate-600 dark:bg-white/[0.06] dark:text-slate-300">
-              <Icon.Bath className="w-3 h-3" />{bathrooms} ubwiherero
-            </span>
-            {furnished && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-1 text-[10px] font-extrabold text-emerald-600 ring-1 ring-emerald-500/20 dark:text-emerald-400">
-                <Icon.Sofa className="w-3 h-3" />Ifite ibikoresho
-              </span>
-            )}
-          </div>
-        )}
-
-        <div className="mt-3 flex items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-slate-400"><Icon.Pin className="w-3.5 h-3.5 text-[#569ab5]" /><span>{formatLocation() || "Kigali, Rwanda"}</span></div>
-        <p className="mt-3.5 line-clamp-3 rounded-2xl bg-slate-50 p-3.5 text-xs font-medium leading-relaxed text-slate-600 dark:bg-white/[0.04] dark:text-slate-300">{description.trim() || "Ibisobanuro by'ikintu cyawe bizagaragara hano..."}</p>
-        <div className="mt-5 grid grid-cols-2 gap-2.5 border-t border-slate-100 pt-4 dark:border-white/10">
-          <div className="flex items-center justify-center gap-1.5 rounded-xl bg-[#0F172A] py-2.5 text-xs font-extrabold text-white dark:bg-white/10"><Icon.Chat className="w-3.5 h-3.5" /><span>Andikira</span></div>
-          <div className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-extrabold ${contactPhone && phoneNumber.trim() ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300" : "bg-slate-100 text-slate-400 dark:bg-white/[0.04]"}`}>
-            <Icon.Phone className="w-3.5 h-3.5" /><span className="truncate">{contactPhone && phoneNumber.trim() ? phoneNumber.trim() : "Nta telefoni"}</span>
-          </div>
-        </div>
+        <p className="mt-2 line-clamp-2 text-[12px] text-gray-500 dark:text-gray-400">{description.trim() || "Ibisobanuro bizagaragara hano..."}</p>
       </div>
     </div>
   )
 
-  /* ---------- TERMS GATE (LEGAL WARNING) ---------- */
+  /* ---------- TERMS GATE ---------- */
   if (!termsAccepted) {
     return (
-      <main className="relative flex min-h-screen items-center justify-center bg-slate-50 p-4 text-[#0F172A] dark:bg-[#060f19] dark:text-slate-100">
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute -top-40 -left-40 h-[500px] w-[500px] rounded-full bg-orange-500/5 blur-[120px] dark:bg-orange-500/[0.05]" />
-        </div>
-
-        <div className="relative z-10 w-full max-w-xl rounded-[1.5rem] border border-slate-200/60 bg-white/95 p-5 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-900/95 sm:p-7">
-          
-          <div className="mb-4 flex items-center gap-3 border-b border-slate-100 pb-4 dark:border-white/10">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-orange-100 text-orange-600 dark:bg-orange-500/20 dark:text-orange-400">
-              <Icon.Warning className="h-5 w-5" />
+      <main className="relative flex min-h-screen items-center justify-center bg-[#F9FAFB] p-4 text-gray-900 dark:bg-[#0F1115] dark:text-gray-100">
+        <div className="relative z-10 w-full max-w-xl rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-[#272A31] dark:bg-[#16181D] sm:p-7">
+          <div className="mb-4 flex items-center gap-3 border-b border-gray-100 pb-4 dark:border-[#272A31]">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F55036]/10 text-[#F55036]">
+              <Icon.Warning className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="text-lg font-black text-slate-900 dark:text-white">Amabwiriza & Amategeko</h2>
-              <p className="text-xs font-bold text-orange-600 dark:text-orange-400">Ugomba kuyasoma mbere yo gukomeza</p>
+              <h2 className="text-[16px] font-semibold">Amabwiriza & Amategeko</h2>
+              <p className="text-[12px] font-medium text-[#F55036]">Ugomba kuyasoma mbere yo gukomeza</p>
             </div>
           </div>
 
-          <div className="max-h-[40vh] space-y-4 overflow-y-auto pr-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300 custom-scrollbar">
+          <div className="max-h-[40vh] space-y-4 overflow-y-auto pr-2 text-[12px] leading-relaxed text-gray-500 dark:text-gray-400">
             <section>
-              <h3 className="mb-1 font-black text-slate-900 dark:text-white">01. Kwiyandikisha n'ubushobozi</h3>
+              <h3 className="mb-1 font-medium text-gray-900 dark:text-white">01. Kwiyandikisha n'ubushobozi</h3>
               <p>Kugira ngo ugurishe cyangwa ugure binyuze kuri KUGURISHA.COM, ugomba kuba ufite nibura imyaka 18 y'amavuko kandi ukagurisha ikintu uzi neza ko ari icyawe.</p>
-              <ul className="mt-1 list-disc space-y-0.5 pl-4 marker:text-orange-500">
-                <li>Ugomba gutanga amakuru y'ukuri igihe wiyandikisha.</li>
-                <li>Ugomba kugumana ibanga ry'ijambo banga (password) yawe.</li>
-                <li>Konti imwe ni iy'umuntu umwe.</li>
-              </ul>
             </section>
             <section>
-              <h3 className="mb-1 font-black text-slate-900 dark:text-white">02. Ibicuruzwa byemewe</h3>
-              <p>Kuri KUGURISHA.COM hashobora gushyirwaho ibicuruzwa byemewe n'amategeko y'u Rwanda. Ibicuruzwa bikurikira ntibyemewe:</p>
-              <ul className="mt-1 list-disc space-y-0.5 pl-4 marker:text-orange-500">
-                <li>Intwaro, ibisasu, cyangwa ibikoresho by'urugamba.</li>
-                <li>Ibiyobyabwenge n'ibikoresho byabyo.</li>
-                <li>Ibinyabuzima cyangwa ibice byabyo bidafite uruhushya.</li>
-              </ul>
+              <h3 className="mb-1 font-medium text-gray-900 dark:text-white">02. Ibicuruzwa byemewe</h3>
+              <p>Kuri KUGURISHA.COM hashobora gushyirwaho ibicuruzwa byemewe n'amategeko y'u Rwanda.</p>
             </section>
             <section>
-              <h3 className="mb-1 font-black text-slate-900 dark:text-white">03. Ingwate n'ubwishingizi</h3>
+              <h3 className="mb-1 font-medium text-gray-900 dark:text-white">03. Ingwate n'ubwishingizi</h3>
               <p>KUGURISHA.COM ni isoko rihuza abagurisha n'abagura. Ntitwishingira ubwiza cyangwa ukuri kw'ibicuruzwa byatanzwe n'umugurisha.</p>
-            </section>
-            <section>
-              <h3 className="mb-1 font-black text-slate-900 dark:text-white">04. Ubwishyu</h3>
-              <p>Ubwishyu bw'ibicuruzwa bukorwa hagati y'umugura n'umugurisha. Niba ubwishyu bukorwa binyuze ku buryo bwemewe, amategeko azagaragazwa mbere yo kwemeza.</p>
-            </section>
-            <section>
-              <h3 className="mb-1 font-black text-slate-900 dark:text-white">05. Ihohoterwa n'ibyaha</h3>
-              <p>Birabujijwe gukoresha uru rubuga mu: gushyiraho ibicuruzwa bitemewe, guhohotera abandi, kugerageza gusahura sisitemu, cyangwa kohereza spam.</p>
             </section>
           </div>
 
-          <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-xl border border-orange-200 bg-orange-50/50 p-3 transition hover:border-orange-400 dark:border-orange-500/30 dark:bg-orange-500/10">
+          <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-lg border border-gray-200 bg-gray-50 p-3 dark:border-[#272A31] dark:bg-[#0F1115]">
             <input
               type="checkbox"
               checked={termsChecked}
               onChange={(e) => setTermsChecked(e.target.checked)}
-              className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-orange-500"
+              className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#F55036]"
             />
-            <span className="text-xs font-bold leading-relaxed text-slate-700 dark:text-slate-300">
-              Ndasomye kandi nemera <span className="text-orange-600 dark:text-orange-400 underline">Amabwiriza yo gukoresha</span> agenga urubuga rwa KUGURISHA.COM, ndetse n'amategeko y'u Rwanda agenga ubucuruzi.
+            <span className="text-[12px] font-medium leading-relaxed text-gray-600 dark:text-gray-300">
+              Ndasomye kandi nemera <span className="text-[#F55036] underline">Amabwiriza yo gukoresha</span> agenga urubuga rwa KUGURISHA.COM.
             </span>
           </label>
 
@@ -565,7 +503,7 @@ export default function CreateListing() {
             type="button"
             disabled={!termsChecked}
             onClick={() => setTermsAccepted(true)}
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-orange-500 py-3 text-sm font-black text-white shadow-lg transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
+            className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-[#F55036] py-2.5 text-[13px] font-medium text-white transition-colors hover:bg-[#E03E25] disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Icon.Check className="w-4 h-4" />
             Emeza & Tangira
@@ -575,66 +513,49 @@ export default function CreateListing() {
     )
   }
 
-  /* ---------- WIZARD (CENTERED) ---------- */
+  /* ---------- WIZARD ---------- */
   const currentStep = STEPS[stepIndex]
   const isLastStep = stepIndex === STEPS.length - 1
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center bg-slate-50 p-4 text-[#0F172A] dark:bg-[#060f19] dark:text-slate-100">
-      {/* Background Blur Effect */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 -left-40 h-[500px] w-[500px] rounded-full bg-[#569ab5]/10 blur-[120px] dark:bg-[#569ab5]/[0.08]" />
-        <div className="absolute top-1/3 -right-40 h-[500px] w-[500px] rounded-full bg-emerald-500/10 blur-[120px] dark:bg-emerald-500/[0.06]" />
-      </div>
-
-      {/* Floating Top Header */}
+    <main className="relative flex min-h-screen items-center justify-center bg-[#F9FAFB] p-4 text-gray-900 dark:bg-[#0F1115] dark:text-gray-100">
       <div className="absolute top-4 left-4 z-20 sm:top-6 sm:left-6">
-        <Link to="/dashboard" className="group inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-white/80 px-3 py-1.5 text-[11px] font-extrabold text-slate-600 shadow-sm backdrop-blur-md transition-all hover:border-[#569ab5] hover:text-[#569ab5] dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-300">
-          <Icon.ArrowLeft className="w-3 h-3 transition-transform group-hover:-translate-x-0.5" />
-          <span>Dashboard</span>
+        <Link to="/dashboard" className="inline-flex items-center gap-1.5 rounded-md border border-gray-200 bg-white px-3 py-1.5 text-[12px] font-medium text-gray-600 transition-colors hover:bg-gray-50 dark:border-[#272A31] dark:bg-[#16181D] dark:text-gray-300">
+          <Icon.ArrowLeft className="w-3 h-3" /> Dashboard
         </Link>
       </div>
 
-      {/* Toast */}
       {message && (
         <div className="fixed top-4 left-1/2 z-[60] w-full max-w-sm -translate-x-1/2 px-4">
-          <div className={`flex items-center justify-between gap-3 rounded-xl border p-3 text-xs font-bold shadow-2xl ${success ? "border-emerald-400 bg-emerald-500 text-white" : "border-rose-400 bg-rose-500 text-white"}`}>
+          <div className={`flex items-center justify-between gap-3 rounded-lg border p-3 text-[12px] font-medium shadow-sm ${success ? "border-green-500 bg-green-500 text-white" : "border-red-500 bg-red-500 text-white"}`}>
             <div className="flex min-w-0 items-center gap-2">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/25 text-white">
-                {success ? <Icon.Check className="w-3.5 h-3.5" /> : <Icon.Alert className="w-3.5 h-3.5" />}
-              </span>
+              {success ? <Icon.Check className="w-4 h-4" /> : <Icon.Alert className="w-4 h-4" />}
               <span className="min-w-0 break-words">{message}</span>
             </div>
-            <button type="button" onClick={() => setMessage("")} className="shrink-0 rounded-full p-1 text-white/90 transition hover:bg-white/20" aria-label="Funga">
+            <button type="button" onClick={() => setMessage("")} className="shrink-0 rounded p-1 hover:bg-white/20">
               <Icon.Close className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
       )}
 
-      {/* Main Centered Wizard Container */}
       <div className="relative z-10 w-full max-w-md mt-10">
-        {/* Progress Bar & Header */}
+        {/* Progress Header */}
         <div className="mb-4 text-center">
-          <div className="flex items-center justify-center gap-2">
-            <span className="text-[11px] font-black uppercase tracking-widest text-[#569ab5]">
-              {currentStep?.label}
-            </span>
-          </div>
+          <span className="text-[11px] font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">
+            {currentStep?.label} ({stepIndex + 1}/{STEPS.length})
+          </span>
           <div className="mt-2 flex items-center justify-center gap-1">
             {STEPS.map((s, i) => (
-              <span key={s.key} className={`h-1 rounded-full transition-all duration-300 ${i === stepIndex ? "w-6 bg-[#569ab5]" : i < stepIndex ? "w-3 bg-emerald-500" : "w-1.5 bg-slate-300 dark:bg-white/20"}`} />
+              <span key={s.key} className={`h-1 rounded-full transition-all duration-300 ${i === stepIndex ? "w-6 bg-[#F55036]" : i < stepIndex ? "w-3 bg-green-500" : "w-1.5 bg-gray-300 dark:bg-[#272A31]"}`} />
             ))}
           </div>
-          <p className="mt-1.5 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
-            Intambwe {stepIndex + 1} kuri {STEPS.length}
-          </p>
         </div>
 
-        {/* Glassmorphism Card */}
-        <form ref={formRef} onSubmit={handleFormSubmit} noValidate className="relative overflow-hidden rounded-3xl border border-white/60 bg-white/90 p-4 shadow-[0_20px_60px_-15px_rgba(16,36,54,0.1)] backdrop-blur-2xl dark:border-white/10 dark:bg-slate-900/90 sm:p-6">
-          
-          <div className="min-h-[260px]">
+        {/* Form Card */}
+        <form ref={formRef} onSubmit={handleFormSubmit} noValidate className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-[#272A31] dark:bg-[#16181D] sm:p-6">
+          <div className="min-h-[240px]">
+            
             {/* 1. TITLE */}
             {stepIndex === 0 && (
               <StepCard icon={Icon.Pencil} title="Izina ry'ikintu" done={stepStatus.isTitleDone} error={errorField === "title"}>
@@ -648,7 +569,7 @@ export default function CreateListing() {
                   className={inputClass}
                 />
                 <div className="mt-1 flex justify-end">
-                  <span className={`text-[9px] font-bold ${title.length > 70 ? "text-amber-500" : "text-slate-400"}`}>{title.length}/80</span>
+                  <span className="text-[10px] text-gray-400">{title.length}/80</span>
                 </div>
               </StepCard>
             )}
@@ -665,7 +586,7 @@ export default function CreateListing() {
                     <option value="">Hitamo ubwoko...</option>
                     {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                   </select>
-                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"><Icon.ChevronDown className="w-3.5 h-3.5" /></span>
+                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"><Icon.ChevronDown className="w-3.5 h-3.5" /></span>
                 </div>
               </StepCard>
             )}
@@ -678,7 +599,7 @@ export default function CreateListing() {
                     const active = listingType === item.value
                     const ItemIcon = item.icon
                     return (
-                      <button key={item.value} type="button" onClick={() => { setListingType(item.value); if (item.value === "sale") setFurnished(false); if (errorField === "price") setErrorField(null) }} className={`flex items-center justify-center gap-1.5 rounded-lg border py-1.5 text-[11px] font-black transition-all ${active ? "border-[#0F172A] bg-[#0F172A] text-white shadow-sm dark:border-[#569ab5] dark:bg-[#569ab5]" : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/[0.08]"}`}>
+                      <button key={item.value} type="button" onClick={() => { setListingType(item.value); if (item.value === "sale") setFurnished(false); if (errorField === "price") setErrorField(null) }} className={`flex items-center justify-center gap-1.5 rounded-md border py-1.5 text-[12px] font-medium transition-all ${active ? "border-[#F55036] bg-[#F55036] text-white" : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50 dark:border-[#272A31] dark:bg-[#0F1115] dark:text-gray-300"}`}>
                         <ItemIcon className="w-3 h-3" />{item.label}
                       </button>
                     )
@@ -686,18 +607,14 @@ export default function CreateListing() {
                 </div>
 
                 {listingType === "rent" && (
-                  <div className="mb-3 space-y-2 rounded-lg border border-[#569ab5]/25 bg-[#569ab5]/[0.04] p-2.5 dark:border-[#569ab5]/30 dark:bg-[#569ab5]/[0.06]">
-                    <div className="flex items-center gap-1.5">
-                      <span className="flex h-4 w-4 items-center justify-center rounded bg-[#569ab5] text-white"><Icon.Home className="w-2.5 h-2.5" /></span>
-                      <p className="text-[9px] font-black uppercase tracking-wider text-[#569ab5]">Ubwoko bw'ikintu ukodesha</p>
-                    </div>
-
+                  <div className="mb-3 space-y-2 rounded-lg border border-gray-200 bg-gray-50 p-3 dark:border-[#272A31] dark:bg-[#0F1115]">
+                    <p className="text-[10px] font-medium uppercase tracking-wider text-gray-500">Ubwoko bw'ikintu ukodesha</p>
                     <div className="grid grid-cols-4 gap-1.5">
                       {RENTAL_CATEGORIES.map((item) => {
                         const active = rentalCategory === item.value
                         const ItemIcon = item.icon
                         return (
-                          <button key={item.value} type="button" onClick={() => { setRentalCategory(item.value); if (errorField === "price") setErrorField(null) }} className={`flex flex-col items-center gap-1 rounded-md border px-1 py-1 text-[8px] font-black transition-all ${active ? "border-[#569ab5] bg-[#569ab5] text-white shadow-sm" : "border-slate-200 bg-white text-slate-600 hover:border-[#569ab5]/40 hover:bg-[#569ab5]/5 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/[0.08]"}`}>
+                          <button key={item.value} type="button" onClick={() => { setRentalCategory(item.value); if (errorField === "price") setErrorField(null) }} className={`flex flex-col items-center gap-1 rounded border px-1 py-1.5 text-[10px] font-medium transition-all ${active ? "border-[#F55036] bg-[#F55036] text-white" : "border-gray-200 bg-white text-gray-600 dark:border-[#272A31] dark:bg-[#16181D] dark:text-gray-300"}`}>
                             <ItemIcon className="w-3 h-3" />{item.label}
                           </button>
                         )
@@ -706,41 +623,35 @@ export default function CreateListing() {
 
                     {rentalCategory === "inzu" && (
                       <>
-                        <p className="text-[8px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">Ubwoko bw'inzu</p>
+                        <p className="text-[10px] font-medium uppercase tracking-wider text-gray-500">Ubwoko bw'inzu</p>
                         <div className="grid grid-cols-3 gap-1.5">
                           {PROPERTY_TYPES.map((item) => {
                             const active = propertyType === item.value
                             const ItemIcon = item.icon
                             return (
-                              <button key={item.value} type="button" onClick={() => { setPropertyType(item.value); if (errorField === "price") setErrorField(null) }} className={`flex flex-col items-center gap-1 rounded-md border px-1.5 py-1.5 text-[9px] font-black transition-all ${active ? "border-[#569ab5] bg-[#569ab5] text-white shadow-sm" : "border-slate-200 bg-white text-slate-600 hover:border-[#569ab5]/40 hover:bg-[#569ab5]/5 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/[0.08]"}`}>
+                              <button key={item.value} type="button" onClick={() => { setPropertyType(item.value); if (errorField === "price") setErrorField(null) }} className={`flex flex-col items-center gap-1 rounded border px-1.5 py-1.5 text-[10px] font-medium transition-all ${active ? "border-[#F55036] bg-[#F55036] text-white" : "border-gray-200 bg-white text-gray-600 dark:border-[#272A31] dark:bg-[#16181D] dark:text-gray-300"}`}>
                                 <ItemIcon className="w-3 h-3" />{item.label}
                               </button>
                             )
                           })}
                         </div>
 
-                        <div className="grid grid-cols-3 gap-1.5">
+                        <div className="grid grid-cols-3 gap-1.5 pt-1">
                           <div>
-                            <label className="mb-1 block text-[8px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">Ibyumba</label>
-                            <div className="relative">
-                              <select value={bedrooms} onChange={(e) => setBedrooms(e.target.value)} className={`${inputClass} appearance-none px-1.5 py-1 pr-5 text-[10px]`}>
-                                {BEDROOM_OPTIONS.map((n) => <option key={n} value={n}>{n}</option>)}
-                              </select>
-                              <span className="pointer-events-none absolute right-1 top-1/2 -translate-y-1/2 text-slate-400"><Icon.ChevronDown className="w-2.5 h-2.5" /></span>
-                            </div>
+                            <label className="mb-1 block text-[10px] text-gray-500">Ibyumba</label>
+                            <select value={bedrooms} onChange={(e) => setBedrooms(e.target.value)} className={`${inputClass} px-2 py-1 text-[11px]`}>
+                              {BEDROOM_OPTIONS.map((n) => <option key={n} value={n}>{n}</option>)}
+                            </select>
                           </div>
                           <div>
-                            <label className="mb-1 block text-[8px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">Ubwiherero</label>
-                            <div className="relative">
-                              <select value={bathrooms} onChange={(e) => setBathrooms(e.target.value)} className={`${inputClass} appearance-none px-1.5 py-1 pr-5 text-[10px]`}>
-                                {BATHROOM_OPTIONS.map((n) => <option key={n} value={n}>{n}</option>)}
-                              </select>
-                              <span className="pointer-events-none absolute right-1 top-1/2 -translate-y-1/2 text-slate-400"><Icon.ChevronDown className="w-2.5 h-2.5" /></span>
-                            </div>
+                            <label className="mb-1 block text-[10px] text-gray-500">Ubwiherero</label>
+                            <select value={bathrooms} onChange={(e) => setBathrooms(e.target.value)} className={`${inputClass} px-2 py-1 text-[11px]`}>
+                              {BATHROOM_OPTIONS.map((n) => <option key={n} value={n}>{n}</option>)}
+                            </select>
                           </div>
                           <div>
-                            <label className="mb-1 block text-[8px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">Ibikoresho?</label>
-                            <button type="button" onClick={() => setFurnished((v) => !v)} className={`flex w-full items-center justify-center gap-1 rounded-lg border py-1.5 text-[9px] font-black transition ${furnished ? "border-emerald-500 bg-emerald-500 text-white" : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-400"}`}>
+                            <label className="mb-1 block text-[10px] text-gray-500">Ibikoresho?</label>
+                            <button type="button" onClick={() => setFurnished((v) => !v)} className={`w-full rounded-md border py-1.5 text-[11px] font-medium ${furnished ? "border-[#F55036] bg-[#F55036] text-white" : "border-gray-200 bg-white text-gray-600 dark:border-[#272A31] dark:bg-[#16181D] dark:text-gray-300"}`}>
                               {furnished ? "Yego" : "Oya"}
                             </button>
                           </div>
@@ -753,16 +664,13 @@ export default function CreateListing() {
                 <div className="grid gap-2 sm:grid-cols-2">
                   <div className="relative">
                     <input type="number" value={price} onChange={(e) => { setPrice(e.target.value); if (errorField === "price") setErrorField(null) }} min="0" inputMode="numeric" placeholder={listingType === "rent" ? "Igiciro ku kwezi" : "Igiciro"} className={`${inputClass} pr-10`} />
-                    <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[9px] font-black text-slate-400">FRW</span>
+                    <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-medium text-gray-400">FRW</span>
                   </div>
-                  <div className="relative">
-                    <select value={condition} onChange={(e) => setCondition(e.target.value)} className={`${inputClass} appearance-none pr-8`}>
-                      <option value="new">Bishya</option>
-                      <option value="used">Byakoreshejwe</option>
-                      <option value="refurbished">Byavuguruwe</option>
-                    </select>
-                    <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"><Icon.ChevronDown className="w-3.5 h-3.5" /></span>
-                  </div>
+                  <select value={condition} onChange={(e) => setCondition(e.target.value)} className={`${inputClass}`}>
+                    <option value="new">Bishya</option>
+                    <option value="used">Byakoreshejwe</option>
+                    <option value="refurbished">Byavuguruwe</option>
+                  </select>
                 </div>
               </StepCard>
             )}
@@ -770,8 +678,7 @@ export default function CreateListing() {
             {/* 4. DESCRIPTION */}
             {stepIndex === 3 && (
               <StepCard icon={Icon.Document} title="Ibisobanuro birambuye" done={stepStatus.isDescriptionDone} error={false}>
-                <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} maxLength={800} placeholder={listingType === "rent" && rentalCategory === "inzu" ? "Sobanura inzu: ibice byayo, ibikoresho biyirimo, amazi, umuriro..." : "Sobanura neza ikintu cyawe, ingano, imimerere n'ibindi..."} className={`${inputClass} min-h-[90px] resize-none font-semibold`} />
-                <div className="mt-1 flex justify-end"><span className={`text-[9px] font-bold ${description.length > 700 ? "text-amber-500" : "text-slate-400"}`}>{description.length}/800</span></div>
+                <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} maxLength={800} placeholder="Sobanura neza ikintu cyawe..." className={`${inputClass} min-h-[90px] resize-none`} />
               </StepCard>
             )}
 
@@ -791,76 +698,73 @@ export default function CreateListing() {
               <StepCard icon={Icon.Phone} title="Nimero ya Telefoni" done={stepStatus.isPhoneDone} error={errorField === "phone"}>
                 <label className="mb-2 inline-flex cursor-pointer items-center gap-2">
                   <input type="checkbox" checked={contactPhone} onChange={(e) => setContactPhone(e.target.checked)} className="peer sr-only" />
-                  <div className="relative h-4 w-7 rounded-full bg-slate-300 transition-colors after:absolute after:left-[2px] after:top-[2px] after:h-3 after:w-3 after:rounded-full after:bg-white after:shadow-sm after:transition-all peer-checked:bg-emerald-500 peer-checked:after:translate-x-3 dark:bg-white/15" />
-                  <span className="text-[10px] font-bold text-slate-600 dark:text-slate-300">Erekana nimero ya telefoni</span>
+                  <div className="relative h-4 w-7 rounded-full bg-gray-300 transition-colors after:absolute after:left-[2px] after:top-[2px] after:h-3 after:w-3 after:rounded-full after:bg-white after:shadow-sm after:transition-all peer-checked:bg-[#F55036] peer-checked:after:translate-x-3 dark:bg-[#272A31]" />
+                  <span className="text-[12px] font-medium text-gray-600 dark:text-gray-300">Erekana nimero ya telefoni</span>
                 </label>
 
                 {contactPhone && (
                   <div className="space-y-2">
                     {fetchingPhones ? (
-                      <p className="flex items-center gap-2 text-[10px] font-semibold text-slate-400"><span className="h-2.5 w-2.5 animate-spin rounded-full border-2 border-slate-400 border-t-transparent" />Turimo gushaka nimero zawe...</p>
+                      <p className="text-[12px] text-gray-400">Turimo gushaka nimero zawe...</p>
                     ) : previousNumbers.length > 0 ? (
-                      <div className="space-y-1.5">
+                      <div className="space-y-2">
                         <div className="flex flex-wrap gap-1.5">
-                          <button type="button" onClick={() => { setSelectedPhoneOption("previous"); setPhoneNumber(previousNumbers[0].number) }} className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[9px] font-bold transition ${selectedPhoneOption === "previous" ? "bg-[#0F172A] text-white shadow-sm dark:bg-white/15" : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-white/[0.05] dark:text-slate-300 dark:hover:bg-white/[0.08]"}`}><Icon.Clock className="w-2.5 h-2.5" />Nimero ya mbere</button>
-                          <button type="button" onClick={() => { setSelectedPhoneOption("new"); setPhoneNumber("") }} className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[9px] font-bold transition ${selectedPhoneOption === "new" ? "bg-[#0F172A] text-white shadow-sm dark:bg-white/15" : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-white/[0.05] dark:text-slate-300 dark:hover:bg-white/[0.08]"}`}><Icon.Plus className="w-2.5 h-2.5" />Nimero nshya</button>
+                          <button type="button" onClick={() => { setSelectedPhoneOption("previous"); setPhoneNumber(previousNumbers[0].number) }} className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition ${selectedPhoneOption === "previous" ? "bg-[#F55036] text-white" : "bg-gray-100 text-gray-600 dark:bg-[#272A31] dark:text-gray-300"}`}>Nimero ya mbere</button>
+                          <button type="button" onClick={() => { setSelectedPhoneOption("new"); setPhoneNumber("") }} className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition ${selectedPhoneOption === "new" ? "bg-[#F55036] text-white" : "bg-gray-100 text-gray-600 dark:bg-[#272A31] dark:text-gray-300"}`}>Nimero nshya</button>
                         </div>
                         {selectedPhoneOption === "previous" && (
-                          <div className="relative">
-                            <select value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} className={`${inputClass} appearance-none pr-8`}>
-                              {previousNumbers.map((item, idx) => <option key={idx} value={item.number}>{item.number} {idx === 0 ? "(Iyaherukaga)" : ""}</option>)}
-                            </select>
-                            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"><Icon.ChevronDown className="w-3.5 h-3.5" /></span>
-                          </div>
+                          <select value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} className={`${inputClass}`}>
+                            {previousNumbers.map((item, idx) => <option key={idx} value={item.number}>{item.number} {idx === 0 ? "(Iyaherukaga)" : ""}</option>)}
+                          </select>
                         )}
                       </div>
                     ) : null}
                     {(selectedPhoneOption === "new" || previousNumbers.length === 0) && (
-                      <input type="tel" value={phoneNumber} onChange={(e) => { setPhoneNumber(e.target.value); if (errorField === "phone") setErrorField(null) }} inputMode="tel" autoComplete="tel" placeholder="Urugero: 0788000000 cyangwa +250788000000" className={inputClass} />
+                      <input type="tel" value={phoneNumber} onChange={(e) => { setPhoneNumber(e.target.value); if (errorField === "phone") setErrorField(null) }} placeholder="Urugero: 0788000000" className={inputClass} />
                     )}
                   </div>
                 )}
               </StepCard>
             )}
 
-            {/* 7. IMAGES */}
+            {/* 7. IMAGES (ENFORCED REQUIRED) */}
             {stepIndex === 6 && (
-              <StepCard icon={Icon.Camera} title="Amafoto" done={stepStatus.isImagesDone} error={false} extra={<span className="font-bold text-slate-400 text-[10px]">({images.length}/5)</span>}>
+              <StepCard icon={Icon.Camera} title="Amafoto (Ntibisubirwaho)" done={stepStatus.isImagesDone} error={errorField === "images"} extra={<span className="text-[11px] text-gray-400">({images.length}/5)</span>}>
                 {images.length === 0 && (
-                  <label className="group/drop relative flex cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-slate-300 bg-gradient-to-br from-slate-50 to-white p-4 text-center transition-all duration-300 hover:border-[#569ab5] sm:p-6">
-                    <div className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-[#569ab5]/10 blur-3xl" />
-                    <span className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#569ab5] to-[#3d7d96] text-white shadow-lg"><Icon.Camera className="h-5 w-5" /></span>
-                    <span className="relative mt-2 text-xs font-black text-slate-900 dark:text-white">Kanda ushyiremo amafoto</span>
-                    <span className="relative mt-0.5 max-w-xs text-[9px] font-medium leading-relaxed text-slate-500 dark:text-slate-400">Ifoto ya mbere ni yo igaragara imbere ku isoko · Kugera kuri 5</span>
+                  <label className={`flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed p-6 text-center transition-colors ${errorField === "images" ? "border-red-400 bg-red-50 dark:border-red-500/50 dark:bg-red-500/10" : "border-gray-300 bg-gray-50 hover:border-[#F55036] dark:border-[#272A31] dark:bg-[#0F1115]"}`}>
+                    <Icon.Camera className="h-6 w-6 text-gray-400" />
+                    <span className="mt-2 text-[13px] font-medium text-gray-900 dark:text-white">Kanda ushyiremo amafoto</span>
+                    <span className="mt-1 text-[11px] text-gray-500">Ifoto ya mbere ni yo igaragara imbere · Kugera kuri 5</span>
                     <input type="file" accept="image/*" multiple onChange={handleImageSelect} className="hidden" />
                   </label>
                 )}
 
                 {images.length > 0 && (
                   <div className="space-y-2">
-                    <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-slate-100 dark:border-white/10 dark:bg-slate-800">
+                    <div className="relative overflow-hidden rounded-lg border border-gray-200 dark:border-[#272A31]">
                       <div className="relative aspect-[16/10] w-full">
                         <img src={previewUrls[0]} alt="Ifoto y'ibanze" className="h-full w-full object-cover" />
-                        <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-[#569ab5] px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-white shadow-sm"><Icon.Sparkles className="h-2.5 w-2.5" />Ifoto y'ibanze</span>
-                        <button type="button" onClick={() => removeImage(0)} className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/55 text-white hover:bg-rose-600" aria-label="Siba"><Icon.Trash className="h-3.5 w-3.5" /></button>
-                        <label className="absolute bottom-2 right-2 inline-flex cursor-pointer items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[9px] font-black uppercase tracking-wide text-slate-800 shadow-sm dark:bg-slate-900/95 dark:text-slate-100"><Icon.Camera className="h-2.5 w-2.5" />Hindura<input type="file" accept="image/*" multiple onChange={handleImageSelect} className="hidden" /></label>
+                        <span className="absolute left-2 top-2 rounded bg-[#F55036] px-2 py-0.5 text-[10px] font-medium text-white">Ifoto y'ibanze</span>
+                        <button type="button" onClick={() => removeImage(0)} className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-white hover:bg-red-600"><Icon.Trash className="h-3 w-3" /></button>
+                        <label className="absolute bottom-2 right-2 inline-flex cursor-pointer items-center gap-1 rounded bg-white/90 px-2 py-1 text-[10px] font-medium text-gray-800 dark:bg-[#16181D]/90 dark:text-gray-200">
+                          <Icon.Camera className="h-3 w-3" />Hindura
+                          <input type="file" accept="image/*" multiple onChange={handleImageSelect} className="hidden" />
+                        </label>
                       </div>
                     </div>
-                    <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5 sm:gap-2">
+                    <div className="grid grid-cols-4 gap-2">
                       {previewUrls.slice(1).map((url, idx) => {
                         const realIndex = idx + 1
                         return (
-                          <div key={realIndex} className="group/img relative aspect-square overflow-hidden rounded-lg border border-slate-200 bg-slate-100 dark:border-white/10 dark:bg-slate-800">
+                          <div key={realIndex} className="relative aspect-square overflow-hidden rounded border border-gray-200 dark:border-[#272A31]">
                             <img src={url} alt={`Ifoto ${realIndex + 1}`} className="h-full w-full object-cover" />
-                            <span className="absolute left-1 top-1 rounded-full bg-black/55 px-1 py-0.5 text-[8px] font-black text-white">{realIndex + 1}</span>
-                            <button type="button" onClick={() => removeImage(realIndex)} className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-black/55 text-white hover:bg-rose-600" aria-label={`Siba ${realIndex + 1}`}><Icon.Trash className="h-2.5 w-2.5" /></button>
+                            <button type="button" onClick={() => removeImage(realIndex)} className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-black/60 text-white hover:bg-red-600"><Icon.Trash className="h-2.5 w-2.5" /></button>
                           </div>
                         )
                       })}
                       {images.length < 5 && (
-                        <label className="relative flex aspect-square cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-slate-300 bg-gradient-to-br from-slate-50 to-white hover:border-[#569ab5]">
-                          <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#569ab5]/10 text-[#569ab5]"><Icon.Plus className="h-3 w-3" /></span>
-                          <span className="mt-0.5 text-[8px] font-black uppercase tracking-wider text-slate-500">Ongeraho</span>
+                        <label className="flex aspect-square cursor-pointer flex-col items-center justify-center rounded border-2 border-dashed border-gray-300 bg-gray-50 hover:border-[#F55036] dark:border-[#272A31] dark:bg-[#0F1115]">
+                          <Icon.Plus className="h-4 w-4 text-gray-400" />
                           <input type="file" accept="image/*" multiple onChange={handleImageSelect} className="hidden" />
                         </label>
                       )}
@@ -871,24 +775,30 @@ export default function CreateListing() {
             )}
           </div>
 
-          {/* Wizard Actions */}
-          <div className="mt-5 flex items-center justify-between gap-3 border-t border-slate-100 pt-3 dark:border-white/10">
+          {/* Actions */}
+          <div className="mt-5 flex items-center justify-between gap-3 border-t border-gray-100 pt-4 dark:border-[#272A31]">
             {stepIndex > 0 ? (
-              <button type="button" onClick={handleBack} className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-black text-slate-600 shadow-sm transition hover:bg-slate-50 hover:text-slate-900 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/[0.08]">
+              <button type="button" onClick={handleBack} className="inline-flex items-center gap-1 rounded-full border border-gray-300 bg-white px-4 py-1.5 text-[12px] font-medium text-gray-700 hover:bg-gray-50 dark:border-[#272A31] dark:bg-[#0F1115] dark:text-gray-300">
                 <Icon.ArrowLeft className="w-3 h-3" /> Inyuma
               </button>
-            ) : (
-              <div />
-            )}
+            ) : <div />}
 
             {isLastStep ? (
-              <SubmitButton saving={saving} onClick={submitListing} />
+              <button
+                type="button"
+                onClick={submitListing}
+                disabled={saving || images.length === 0}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#F55036] px-5 py-2 text-[12px] font-medium text-white transition-colors hover:bg-[#E03E25] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                {saving ? "Birikoherezwa..." : "Ohereza"}
+                {!saving && <Icon.ArrowRight className="w-3.5 h-3.5" />}
+              </button>
             ) : (
               <button
                 type="button"
                 onClick={handleNext}
                 disabled={!stepDoneMap[currentStep.key] && !(currentStep.key === "phone" && !contactPhone)}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#569ab5] px-5 py-2 text-xs font-black text-white shadow-sm transition hover:bg-[#46839b] disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#F55036] px-5 py-2 text-[12px] font-medium text-white transition-colors hover:bg-[#E03E25] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Komeza <Icon.ArrowRight className="w-3.5 h-3.5" />
               </button>
@@ -896,20 +806,16 @@ export default function CreateListing() {
           </div>
         </form>
 
-        {/* Desktop Preview (Hidden on mobile) */}
-        <div className="mt-6 hidden sm:block">
-          {previewCard}
-        </div>
+        {/* Desktop Preview */}
+        <div className="mt-6 hidden sm:block">{previewCard}</div>
       </div>
     </main>
   )
 }
 
-/* ---------- SHARED INPUT CLASS ---------- */
 const inputClass =
-  "w-full rounded-xl border border-slate-200/80 bg-slate-50/50 px-3 py-2 text-xs font-bold text-slate-900 outline-none transition-all placeholder:font-semibold placeholder:text-slate-400 focus:border-[#569ab5] focus:bg-white focus:ring-4 focus:ring-[#569ab5]/10 dark:border-white/10 dark:bg-white/[0.03] dark:text-white dark:placeholder:text-slate-500"
+  "w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-[13px] text-gray-900 placeholder:text-gray-400 outline-none focus:border-[#F55036] dark:border-[#272A31] dark:bg-[#0F1115] dark:text-white"
 
-/* ---------- STEP CARD WRAPPER ---------- */
 function StepCard({
   icon: IconComp,
   title,
@@ -926,45 +832,26 @@ function StepCard({
   children: React.ReactNode
 }) {
   const cls = error
-    ? "border-rose-500 bg-rose-50/60 ring-4 ring-rose-500/15 dark:border-rose-500 dark:bg-rose-500/[0.08]"
+    ? "border-red-400 bg-red-50/50 dark:border-red-500/50 dark:bg-red-500/10"
     : done
-    ? "border-emerald-400/40 bg-gradient-to-br from-emerald-50/60 to-white shadow-[0_10px_40px_-15px_rgba(16,185,129,0.35)] dark:border-emerald-500/30 dark:from-emerald-500/[0.06] dark:to-slate-900"
-    : "border-[#569ab5] bg-white shadow-[0_20px_50px_-15px_rgba(86,154,181,0.35)] ring-4 ring-[#569ab5]/10 dark:border-[#569ab5] dark:bg-slate-900"
+    ? "border-green-400/50 bg-green-50/30 dark:border-green-500/30 dark:bg-green-500/5"
+    : "border-gray-200 bg-white dark:border-[#272A31] dark:bg-[#16181D]"
 
   return (
-    <div className={`animate-[fadeIn_0.25s_ease-out] rounded-xl border p-3.5 transition-all duration-300 sm:p-4 ${cls}`}>
-      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-1.5">
-        <label className="flex items-center gap-1.5 text-xs font-black text-slate-900 dark:text-white">
-          <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors ${done ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" : "bg-[#569ab5]/10 text-[#569ab5]"}`}>
-            <IconComp className="w-3 h-3" />
-          </span>
+    <div className={`rounded-lg border p-4 transition-all ${cls}`}>
+      <div className="mb-3 flex items-center justify-between">
+        <label className="flex items-center gap-2 text-[13px] font-medium text-gray-900 dark:text-white">
+          <IconComp className="w-4 h-4 text-gray-400" />
           {title}
-          <span className="text-rose-500">*</span>
           {extra}
         </label>
         {done && (
-          <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-emerald-500/10 px-1.5 py-0.5 text-[8px] font-black uppercase tracking-wider text-emerald-600 ring-1 ring-emerald-500/25 dark:text-emerald-400">
-            <span className="flex h-2.5 w-2.5 items-center justify-center rounded-full bg-emerald-500 text-white"><Icon.Check className="w-1.5 h-1.5" /></span>
-            Byemejwe
+          <span className="inline-flex items-center gap-1 rounded bg-green-500/10 px-2 py-0.5 text-[10px] font-medium text-green-600 dark:text-green-400">
+            <Icon.Check className="w-3 h-3" /> Byemejwe
           </span>
         )}
       </div>
       {children}
     </div>
-  )
-}
-
-/* ---------- SUBMIT BUTTON ---------- */
-function SubmitButton({ saving, onClick, compact = false }: { saving: boolean; onClick: () => void | Promise<void>; compact?: boolean }) {
-  return (
-    <button type="button" onClick={onClick} disabled={saving} aria-busy={saving} className={`group relative overflow-hidden rounded-full bg-[#569ab5] text-center text-xs font-black text-white shadow-lg transition-all duration-300 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 ${compact ? "shrink-0 px-4 py-2" : "px-5 py-2"}`} style={{ touchAction: "manipulation" }}>
-      <span className="relative z-10 flex items-center justify-center gap-1.5">
-        {saving ? (
-          <><span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" /><span>Birikoherezwa...</span></>
-        ) : (
-          <><Icon.Sparkles className="w-3.5 h-3.5" /><span>Ohereza</span>{!compact && <Icon.ArrowRight className="w-3.5 h-3.5" />}</>
-        )}
-      </span>
-    </button>
   )
 }

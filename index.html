@@ -9,27 +9,12 @@
       content="3gKpOzqyC--DhjwHVs_4Q86-gSEwGqXubl0NWfwB9CI"
     />
 
-    <!-- BROWSER TAB TITLE LOGO (FAVICON) -->
-    <link
-      rel="icon"
-      type="image/svg+xml"
-      href="/favicon.svg"
-    />
-    
-    <!-- GOOGLE SEARCH FAVICON (Must be actual PNG file) -->
-    <link
-      rel="icon"
-      type="image/png"
-      sizes="512x512"
-      href="/favicon.png"
-    />
-    
-    <!-- Apple devices icon -->
-    <link
-      rel="apple-touch-icon"
-      sizes="180x180"
-      href="/favicon.png"
-    />
+    <!-- KUGURISHA FAVICONS: vector first, raster fallbacks -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 
     <meta
       name="viewport"
@@ -38,7 +23,7 @@
 
     <meta
       name="theme-color"
-      content="#ffffff"
+      content="#eff0f2"
     />
 
     <!-- SEO META DESCRIPTIONS -->
@@ -67,7 +52,7 @@
     <!-- Updated to point to PNG for Google & social media -->
     <meta
       property="og:image"
-      content="https://www.kugurisha.com/favicon.png"
+      content="https://www.kugurisha.com/kugurisha-logo-1024.png"
     />
 
     <!-- Schema.org Organization Logo (Updated to point to PNG) -->
@@ -76,7 +61,7 @@
       "@context": "https://schema.org",
       "@type": "Organization",
       "url": "https://www.kugurisha.com",
-      "logo": "https://www.kugurisha.com/favicon.png"
+      "logo": "https://www.kugurisha.com/kugurisha-logo-1024.png"
     }
     </script>
 
@@ -112,6 +97,16 @@
           } else {
             document.documentElement.classList.remove("dark")
           }
+
+          const themeColorMeta = document.querySelector(
+            'meta[name="theme-color"]'
+          )
+          if (themeColorMeta) {
+            themeColorMeta.setAttribute(
+              "content",
+              theme === "dark" ? "#111827" : "#eff0f2"
+            )
+          }
         } catch {
           document.documentElement.setAttribute(
             "data-theme",
@@ -125,6 +120,18 @@
         }
       })()
     </script>
+
+    <style>
+      html,
+      body {
+        background-color: #eff0f2;
+      }
+
+      html.dark,
+      html.dark body {
+        background-color: #111827;
+      }
+    </style>
   </head>
 
   <body>

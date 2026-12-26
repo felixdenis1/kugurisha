@@ -48,6 +48,7 @@ import AdminConversations from "./pages/AdminConversations"
 import AdminActivityLog from "./pages/AdminActivityLog"
 import AdminNotifications from "./pages/AdminNotifications"
 
+
 // Legal / help
 import Terms from "./pages/Terms"
 import Privacy from "./pages/Privacy"
@@ -74,16 +75,17 @@ function App() {
             <Route path="/categories" element={<Categories />} />
             <Route path="/about" element={<About />} />
             <Route path="/how-it-works" element={<HowItWorks />} />
-<Route path="/ibikodeshwa" element={<RentListings />} />
+            <Route path="/ibikodeshwa" element={<RentListings />} />
             {/* Legal & help */}
             <Route path="/terms" element={<Terms />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/help" element={<Help />} />
             <Route path="/cookies" element={<Cookies />} />
           </Route>
-         <Route path="/Wanted" element={<Wanted/>} />
-         <Route path="/CreateWantedAd" element={<CreateWantedAd/>}/>
-         <Route path="/WantedFeed" element={<WantedFeed/>}/>
+
+          <Route path="/wanted" element={<Wanted />} />
+          <Route path="/create-wanted-ad" element={<CreateWantedAd />} />
+          <Route path="/wanted-feed" element={<WantedFeed />} />
 
           {/* Authentication */}
           <Route path="/login" element={<Login />} />
@@ -121,6 +123,8 @@ function App() {
             <Route path="activity-log" element={<AdminActivityLog />} />
             <Route path="notifications" element={<AdminNotifications />} />
           </Route>
+
+          
 
           {/* Convenience aliases */}
           <Route path="/faq" element={<Navigate to="/help" replace />} />

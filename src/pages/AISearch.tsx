@@ -1,5 +1,5 @@
-import { useEffect, useState, useRef, type KeyboardEvent, type ReactNode } from "react"
-import { Link } from "react-router-dom"
+import { useEffect, useState, useRef, useMemo, type KeyboardEvent, type ReactNode } from "react"
+import { Link, useLocation, useNavigate } from "react-router-dom"
 import { FunctionsHttpError } from "@supabase/supabase-js"
 import { supabase } from "../services/supabase"
 
@@ -112,40 +112,43 @@ const STOP_WORDS = new Set([
 type IconProps = { className?: string }
 const Icon = {
   ArrowLeft: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" /></svg>
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}><path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" /></svg>
   ),
   ArrowUp: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M12 19V5m0 0l-6 6m6-6l6 6" /></svg>
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 19V5m0 0l-6 6m6-6l6 6" /></svg>
   ),
   Mic: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 15a3 3 0 003-3V6a3 3 0 10-6 0v6a3 3 0 003 3zm6-3a6 6 0 01-12 0m6 6v3m-3 0h6" /></svg>
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}><path strokeLinecap="round" strokeLinejoin="round" d="M12 15a3 3 0 003-3V6a3 3 0 10-6 0v6a3 3 0 003 3zm6-3a6 6 0 01-12 0m6 6v3m-3 0h6" /></svg>
   ),
   Languages: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M4 5h7M7.5 3v2m2 0c-.5 2.5-2 5-4.5 7m1-3c1.2 1.5 2.7 2.8 4.5 3.5M13 19l4-9 4 9m-7.2-2.5h4.4" /></svg>
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}><path strokeLinecap="round" strokeLinejoin="round" d="M4 5h7M7.5 3v2m2 0c-.5 2.5-2 5-4.5 7m1-3c1.2 1.5 2.7 2.8 4.5 3.5M13 19l4-9 4 9m-7.2-2.5h4.4" /></svg>
   ),
   NewChatBubble: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
       <path strokeLinecap="round" strokeLinejoin="round" d="M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.444 3 12c0 2.104.859 4.023 2.273 5.48.432.447.74 1.04.586 1.641a4.483 4.483 0 01-.923 1.785A5.969 5.969 0 006 21c1.282 0 2.47-.402 3.445-1.087.81.22 1.668.337 2.555.337z" />
       <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v6m3-3H9" />
     </svg>
   ),
   History: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}><path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
   ),
   Trash: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}><path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
   ),
   Menu: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" /></svg>
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}><path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
   ),
   Pin: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" /></svg>
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}><path strokeLinecap="round" strokeLinejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" /></svg>
   ),
   Image: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" /></svg>
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}><path strokeLinecap="round" strokeLinejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" /></svg>
   ),
   Globe: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 21a9 9 0 100-18 9 9 0 000 18zm0 0c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m-8.485 9h16.97" /></svg>
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}><path strokeLinecap="round" strokeLinejoin="round" d="M12 21a9 9 0 100-18 9 9 0 000 18zm0 0c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m-8.485 9h16.97" /></svg>
+  ),
+  Spark: ({ className = "w-4 h-4" }: IconProps) => (
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}><path strokeLinecap="round" strokeLinejoin="round" d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z" /></svg>
   ),
 }
 
@@ -319,6 +322,70 @@ function formatPrice(price: number | null, currency: string) {
   return `${new Intl.NumberFormat("en-RW").format(price)} ${currency}`
 }
 
+function SlowListingMarquee({
+  items,
+  label = "Amatangazo agezweho",
+}: {
+  items: Listing[]
+  label?: string
+}) {
+  const [activeIndex, setActiveIndex] = useState(0)
+  const [paused, setPaused] = useState(false)
+
+  const validItems = useMemo(() => items.filter((item) => Boolean(item.title)), [items])
+
+  useEffect(() => {
+    setActiveIndex(0)
+  }, [validItems.length])
+
+  useEffect(() => {
+    if (validItems.length <= 1 || paused) return
+    const timer = window.setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % validItems.length)
+    }, 4800)
+    return () => window.clearInterval(timer)
+  }, [validItems.length, paused])
+
+  if (validItems.length === 0) return null
+
+  const current = validItems[activeIndex]
+  const area = current.location?.district || current.location?.province || "Rwanda"
+
+  return (
+    <div
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      className="flex w-full items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white px-4 py-2.5 shadow-2xs dark:border-[#242934] dark:bg-[#161A22]"
+    >
+      <div className="flex min-w-0 items-center gap-2.5">
+        <span className="h-2 w-2 shrink-0 rounded-full bg-[#4AB39E]" />
+        <span className="shrink-0 rounded-md bg-slate-100 px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-slate-600 dark:bg-[#242934] dark:text-slate-300">
+          {label}
+        </span>
+        <Link
+          key={current.id}
+          to={`/listing/${current.id}`}
+          className="animate-slow-listing truncate text-[13px] font-medium text-slate-800 transition-colors hover:text-[#D96B52] dark:text-slate-100 dark:hover:text-[#E28672]"
+        >
+          {current.title}
+        </Link>
+      </div>
+
+      <div className="flex shrink-0 items-center gap-2 text-[11.5px]">
+        <span className="hidden text-slate-400 sm:inline">{area}</span>
+        <span className="rounded-md bg-[#D96B52]/12 px-2 py-0.5 font-semibold text-[#B9523B] dark:text-[#E28672]">
+          {formatPrice(current.price, current.currency)}
+        </span>
+        {validItems.length > 1 && (
+          <span className="text-[10.5px] text-slate-400">
+            {activeIndex + 1}/{validItems.length}
+          </span>
+        )}
+      </div>
+    </div>
+  )
+}
+
 function looksLikeEnglish(text: string): boolean {
   const lower = text.toLowerCase()
   const englishHits = [
@@ -410,6 +477,9 @@ async function parseAiError(err: unknown): Promise<AiErrorInfo> {
 }
 
 export default function AISearch() {
+  const navigate = useNavigate()
+  const location = useLocation()
+
   const [query, setQuery] = useState("")
   const [chatHistory, setChatHistory] = useState<ChatMessage[]>([])
   const [savedConversations, setSavedConversations] = useState<ChatSession[]>([])
@@ -420,12 +490,14 @@ export default function AISearch() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [userId, setUserId] = useState<string | null>(null)
   const [userMemory, setUserMemory] = useState("")
+  const [ambientListings, setAmbientListings] = useState<Listing[]>([])
 
   const heroTextareaRef = useRef<HTMLTextAreaElement>(null)
   const dockedTextareaRef = useRef<HTMLTextAreaElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const recognitionRef = useRef<any>(null)
 
+  const consumedInitialQueryRef = useRef(false)
   const storageKey = `kugurisha_ai_conversations_${userId || "guest"}`
 
   useEffect(() => {
@@ -452,6 +524,20 @@ export default function AISearch() {
       console.error("Failed to save chat history:", e)
     }
   }
+
+  useEffect(() => {
+    let active = true
+    async function loadAmbientCatalog() {
+      const catalog = await fetchActiveListingsCatalog(14)
+      if (active && catalog.length > 0) {
+        setAmbientListings(catalog)
+      }
+    }
+    void loadAmbientCatalog()
+    return () => {
+      active = false
+    }
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -880,6 +966,22 @@ export default function AISearch() {
     }
   }
 
+  useEffect(() => {
+    const state = location.state as { initialQuery?: string } | null
+    const initialQuery = state?.initialQuery?.trim()
+    if (!initialQuery || consumedInitialQueryRef.current) return
+
+    consumedInitialQueryRef.current = true
+    navigate(location.pathname, { replace: true, state: {} })
+
+    const t = setTimeout(() => {
+      void sendMessage(initialQuery)
+    }, 0)
+
+    return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.state])
+
   function handleComposerKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault()
@@ -952,24 +1054,51 @@ export default function AISearch() {
   const isInitialState = chatHistory.length === 0 && !loading
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-[#f8fafc] text-slate-900 dark:bg-[#0b1015] dark:text-slate-100 font-sans antialiased">
+    <div className="flex h-screen w-full overflow-hidden bg-[#F4F5F7] text-slate-900 dark:bg-[#0B0D11] dark:text-slate-100 font-sans antialiased">
+      <style>{`
+        .kug-ai-rim {
+          padding: 1.5px;
+          background: linear-gradient(
+            95deg,
+            rgba(74, 179, 158, 0.56) 0%,
+            rgba(116, 158, 198, 0.48) 36%,
+            rgba(217, 107, 82, 0.56) 72%,
+            rgba(224, 146, 108, 0.58) 100%
+          );
+          box-shadow: 0 12px 30px -14px rgba(217, 107, 82, 0.16);
+        }
+        @keyframes slowListingDrift {
+          0% { opacity: 0; transform: translateY(6px); }
+          14% { opacity: 1; transform: translateY(0); }
+          86% { opacity: 1; transform: translateY(0); }
+          100% { opacity: 0; transform: translateY(-6px); }
+        }
+        .animate-slow-listing {
+          animation: slowListingDrift 4.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .animate-slow-listing { animation: none !important; }
+        }
+      `}</style>
+
       {/* Sidebar History */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-slate-200/80 bg-white/95 backdrop-blur-md transition-transform duration-200 dark:border-slate-800/70 dark:bg-[#101720] lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-slate-200/90 bg-[#FAFBFD] transition-transform duration-200 dark:border-[#242934] dark:bg-[#10131A] lg:static lg:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="flex h-16 items-center justify-between border-b border-slate-100 px-5 dark:border-slate-800/60">
+        <div className="flex h-16 items-center justify-between border-b border-slate-200/70 px-5 dark:border-[#242934]">
           <Link
             to="/"
-            className="flex items-center gap-2 text-base font-bold tracking-tight text-[#3d7a96] dark:text-[#63a9c9]"
+            className="flex items-center gap-2 text-base font-bold tracking-tight text-slate-900 dark:text-white"
           >
+            
             <span>Kugurisha AI</span>
           </Link>
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
-            className="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 lg:hidden"
+            className="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-[#171B24] lg:hidden"
           >
             <Icon.ArrowLeft className="h-5 w-5" />
           </button>
@@ -979,9 +1108,9 @@ export default function AISearch() {
           <button
             type="button"
             onClick={resetChat}
-            className="flex w-full items-center justify-center gap-2.5 rounded-full border border-[#52555c] bg-[#3f4146] px-5 py-3 text-sm font-medium text-white shadow-xs transition duration-150 hover:bg-[#494c52] active:scale-[0.98]"
+            className="flex w-full items-center justify-center gap-2.5 rounded-full bg-[#D96B52] px-5 py-3 text-sm font-semibold text-white shadow-[0_6px_18px_-6px_rgba(180,82,60,0.40)] transition duration-150 hover:bg-[#C65B43] active:scale-[0.98]"
           >
-            <Icon.NewChatBubble className="h-5 w-5 text-white" />
+            <Icon.NewChatBubble className="h-4 w-4 text-white" />
             <span>Ikiganiro gishya</span>
           </button>
         </div>
@@ -989,7 +1118,7 @@ export default function AISearch() {
         <div className="flex-1 overflow-y-auto px-3 pb-4">
           {savedConversations.length > 0 ? (
             <>
-              <div className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              <div className="mb-2 px-3 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
                 Ibiganiro byabitswe
               </div>
               <div className="space-y-1">
@@ -1000,8 +1129,8 @@ export default function AISearch() {
                       key={session.id}
                       className={`group flex items-center justify-between rounded-xl px-3 py-2.5 transition duration-150 ${
                         isActive
-                          ? "bg-[#3d7a96]/12 text-[#326780] dark:bg-[#3d7a96]/20 dark:text-[#78bddc]"
-                          : "hover:bg-slate-100/80 dark:hover:bg-slate-800/50"
+                          ? "bg-[#D96B52]/12 text-[#B9523B] dark:bg-[#D96B52]/20 dark:text-[#E28672]"
+                          : "hover:bg-slate-100/90 dark:hover:bg-[#171B24]"
                       }`}
                     >
                       <button
@@ -1009,13 +1138,13 @@ export default function AISearch() {
                         onClick={() => openConversation(session)}
                         className={`flex flex-1 items-center gap-2.5 truncate text-left text-sm ${
                           isActive
-                            ? "font-semibold text-[#326780] dark:text-[#78bddc]"
+                            ? "font-semibold text-[#B9523B] dark:text-[#E28672]"
                             : "text-slate-600 dark:text-slate-300"
                         }`}
                       >
                         <Icon.History
                           className={`h-3.5 w-3.5 shrink-0 ${
-                            isActive ? "text-[#3d7a96] dark:text-[#78bddc]" : "text-slate-400"
+                            isActive ? "text-[#D96B52]" : "text-slate-400"
                           }`}
                         />
                         <span className="truncate">{session.title}</span>
@@ -1037,7 +1166,7 @@ export default function AISearch() {
               </div>
             </>
           ) : (
-            <div className="mt-4 rounded-xl border border-dashed border-slate-200 px-4 py-6 text-center text-xs leading-relaxed text-slate-400 dark:border-slate-800 dark:text-slate-500">
+            <div className="mt-4 rounded-xl border border-dashed border-slate-200 px-4 py-6 text-center text-xs leading-relaxed text-slate-400 dark:border-[#242934] dark:text-slate-500">
               Ibiganiro byawe bizajya bibikwa hano iyo utangiye ikiganiro gishya.
             </div>
           )}
@@ -1052,45 +1181,17 @@ export default function AISearch() {
       )}
 
       {/* Main Workspace */}
-      <main className="relative flex flex-1 flex-col overflow-hidden bg-gradient-to-b from-[#f8fafc] via-white to-[#f8fafc] dark:from-[#0b1015] dark:via-[#0e141b] dark:to-[#0b1015]">
-        {/* Mobile Header */}
-        <header className="flex h-14 shrink-0 items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur dark:border-slate-800/70 dark:bg-[#101720]/90 lg:hidden">
-          <button
-            type="button"
-            onClick={() => setSidebarOpen(true)}
-            className="rounded-lg p-1.5 text-slate-600 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
-          >
-            <Icon.Menu className="h-5 w-5" />
-          </button>
-          <span className="text-sm font-bold tracking-tight text-[#3d7a96] dark:text-[#63a9c9]">
-            Kugurisha AI
-          </span>
-          <Link
-            to="/"
-            className="rounded-lg p-1.5 text-slate-600 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
-          >
-            <Icon.ArrowLeft className="h-5 w-5" />
-          </Link>
-        </header>
-
-        {/* Desktop Top Bar */}
-        <div className="hidden h-14 shrink-0 items-center justify-between px-8 lg:flex">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-500 transition hover:bg-slate-100 hover:text-[#3d7a96] dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-[#63a9c9]"
-          >
-            <Icon.ArrowLeft className="h-3.5 w-3.5" />
-            <span>Subira ku isoko</span>
-          </Link>
-        </div>
+      <main className="relative flex flex-1 flex-col overflow-hidden bg-[#F4F5F7] dark:bg-[#0B0D11]">
+       
 
         {/* Scrollable Content */}
         <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-6 sm:px-8">
           <div className="mx-auto w-full max-w-3xl">
             {isInitialState && (
               <div className="flex min-h-[68vh] flex-col items-center justify-center">
-                <div className="mb-3 inline-flex items-center rounded-full border border-[#3d7a96]/25 bg-[#3d7a96]/8 px-3.5 py-1 text-xs font-semibold text-[#326780] dark:border-[#63a9c9]/25 dark:bg-[#3d7a96]/15 dark:text-[#78bddc]">
-                  Ubufasha bwihuse ku isoko
+                <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-[#4AB39E]/30 bg-[#4AB39E]/10 px-3.5 py-1 text-xs font-semibold text-[#2E8F7C] dark:text-[#66C7B3]">
+                  <Icon.Spark className="h-3.5 w-3.5" />
+                  <span>Ubufasha bwihuse ku isoko</span>
                 </div>
                 <h1 className="text-center text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-[34px]">
                   Twaganira iki uyu munsi?
@@ -1100,12 +1201,8 @@ export default function AISearch() {
                 </p>
 
                 {/* Hero Composer */}
-                <div className="group relative mt-8 w-full">
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -inset-[1.5px] rounded-[24px] bg-gradient-to-r from-[#3d7a96]/65 via-[#5296b5]/55 to-[#2b5b72]/65 opacity-75 blur-[2px] transition duration-300 group-focus-within:opacity-100 group-focus-within:blur-[3.5px]"
-                  />
-                  <div className="relative rounded-[23px] border border-slate-200/80 bg-white px-5 pb-3.5 pt-4 shadow-[0_12px_32px_-12px_rgba(61,122,150,0.18)] dark:border-slate-700/70 dark:bg-[#131b24] dark:shadow-[0_14px_36px_-12px_rgba(0,0,0,0.65)]">
+                <div className="kug-ai-rim group relative mt-8 w-full rounded-[24px]">
+                  <div className="relative rounded-[22.5px] bg-white px-5 pb-3.5 pt-4 dark:bg-[#161A22]">
                     <textarea
                       ref={heroTextareaRef}
                       rows={2}
@@ -1114,12 +1211,12 @@ export default function AISearch() {
                       onKeyDown={handleComposerKeyDown}
                       placeholder="Ndashaka Telephone nziza kuri make..."
                       style={{ outline: "none", boxShadow: "none" }}
-                      className="max-h-44 min-h-[72px] w-full resize-none border-0 bg-transparent text-[15px] leading-relaxed text-slate-900 outline-none ring-0 focus:border-0 focus:outline-none focus:ring-0 focus-visible:outline-none placeholder:text-slate-400 dark:text-white"
+                      className="max-h-44 min-h-[72px] w-full resize-none border-0 bg-transparent text-[15px] leading-relaxed text-slate-900 outline-none ring-0 placeholder:text-slate-400 dark:text-white"
                     />
 
-                    <div className="mt-3 flex items-center justify-between gap-3 border-t border-slate-100 pt-2.5 dark:border-slate-800/70">
+                    <div className="mt-3 flex items-center justify-between gap-3 border-t border-slate-100 pt-2.5 dark:border-[#242934]">
                       <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                        <Icon.Languages className="h-4 w-4 text-[#3d7a96] dark:text-[#63a9c9]" />
+                        <Icon.Languages className="h-4 w-4 text-[#3B708B] dark:text-[#7BB1CC]" />
                         <span>Andika mu Kinyarwanda cyangwa Icyongereza</span>
                       </div>
 
@@ -1131,8 +1228,8 @@ export default function AISearch() {
                           aria-label="Vuga ubutumwa"
                           className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition ${
                             listening
-                              ? "border-[#3d7a96] bg-[#3d7a96]/12 text-[#3d7a96] dark:bg-[#3d7a96]/25 dark:text-[#78bddc]"
-                              : "border-slate-200 bg-slate-50 text-slate-600 hover:border-[#3d7a96]/40 hover:bg-white hover:text-[#3d7a96] dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300 dark:hover:text-[#78bddc]"
+                              ? "border-[#D96B52] bg-[#D96B52]/12 text-[#D96B52]"
+                              : "border-slate-200 bg-slate-50 text-slate-600 hover:border-[#D96B52]/40 hover:bg-white hover:text-[#D96B52] dark:border-[#242934] dark:bg-[#0F1218] dark:text-slate-300"
                           }`}
                         >
                           <Icon.Mic className="h-4 w-4" />
@@ -1143,7 +1240,7 @@ export default function AISearch() {
                           onClick={() => void sendMessage()}
                           disabled={!query.trim() || loading}
                           aria-label="Ohereza"
-                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#3d7a96] text-white shadow-xs transition hover:bg-[#326780] disabled:bg-slate-200 disabled:text-slate-400 dark:disabled:bg-slate-800 dark:disabled:text-slate-600"
+                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#D96B52] text-white shadow-xs transition hover:bg-[#C65B43] disabled:bg-slate-200 disabled:text-slate-400 dark:disabled:bg-[#242934] dark:disabled:text-slate-600"
                         >
                           <Icon.ArrowUp className="h-4 w-4" />
                         </button>
@@ -1152,14 +1249,21 @@ export default function AISearch() {
                   </div>
                 </div>
 
+                {/* Slow-motion active listing names ticker */}
+                {ambientListings.length > 0 && (
+                  <div className="mt-5 w-full">
+                    <SlowListingMarquee items={ambientListings} />
+                  </div>
+                )}
+
                 {/* Starter Chips */}
-                <div className="mt-6 flex flex-wrap justify-center gap-2">
+                <div className="mt-5 flex flex-wrap justify-center gap-2">
                   {starters.map((item) => (
                     <button
                       key={item.prompt}
                       type="button"
                       onClick={() => void sendMessage(item.prompt)}
-                      className="rounded-full border border-slate-200/90 bg-white px-4 py-1.5 text-xs font-medium text-slate-600 shadow-2xs transition hover:border-[#3d7a96]/50 hover:bg-[#3d7a96]/5 hover:text-[#326780] dark:border-slate-800 dark:bg-[#131b24] dark:text-slate-300 dark:hover:border-[#63a9c9]/40 dark:hover:bg-[#3d7a96]/15 dark:hover:text-[#78bddc]"
+                      className="rounded-full border border-slate-200/90 bg-white px-4 py-1.5 text-xs font-medium text-slate-600 shadow-2xs transition hover:border-[#D96B52]/50 hover:text-[#B9523B] dark:border-[#242934] dark:bg-[#161A22] dark:text-slate-300 dark:hover:text-[#E28672]"
                     >
                       {item.label}
                     </button>
@@ -1168,68 +1272,77 @@ export default function AISearch() {
               </div>
             )}
 
-            {/* Chat Thread (All Avatars Removed) */}
+            {/* Chat Thread */}
             {chatHistory.map((msg, idx) => (
               <div key={idx} className="mb-6">
                 {msg.role === "user" ? (
                   <div className="flex justify-end">
-                    <div className="max-w-[82%] whitespace-pre-wrap rounded-full border border-[#52555c] bg-[#3f4146] px-5 py-2.5 text-[15px] leading-relaxed text-white shadow-xs">
+                    <div className="max-w-[82%] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-[#3B708B] px-5 py-2.5 text-[15px] leading-relaxed text-white shadow-xs">
                       {msg.content}
                     </div>
                   </div>
                 ) : (
                   <div className="min-w-0 flex-1 space-y-4">
                     {msg.content && (
-                      <div className="max-w-[94%] rounded-2xl rounded-tl-sm border border-slate-200/80 bg-white px-5 py-4 shadow-2xs dark:border-slate-800/80 dark:bg-[#131b24]">
+                      <div className="max-w-[94%] rounded-2xl rounded-tl-sm border border-slate-200/90 bg-white px-5 py-4 shadow-2xs dark:border-[#242934] dark:bg-[#161A22]">
                         <FormattedAIMessage content={msg.content} />
                       </div>
                     )}
 
                     {msg.results && msg.results.length > 0 && (
-                      <div className="grid gap-3.5 sm:grid-cols-2">
-                        {msg.results.map((listing) => {
-                          const thumb = getListingThumbnail(listing)
-                          return (
-                            <Link
-                              key={listing.id}
-                              to={`/listing/${listing.id}`}
-                              className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/85 bg-white shadow-2xs transition duration-200 hover:-translate-y-0.5 hover:border-[#3d7a96]/50 hover:shadow-md dark:border-slate-800 dark:bg-[#131b24]"
-                            >
-                              <div className="relative flex h-36 items-center justify-center overflow-hidden bg-slate-100 dark:bg-slate-800/70">
-                                {thumb ? (
-                                  <img
-                                    src={thumb}
-                                    alt={listing.title}
-                                    loading="lazy"
-                                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                                  />
-                                ) : (
-                                  <Icon.Image className="h-7 w-7 text-slate-400" />
-                                )}
-                                {listing.category?.name && (
-                                  <span className="absolute left-2.5 top-2.5 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-medium text-slate-700 backdrop-blur-xs dark:bg-slate-900/85 dark:text-slate-200">
-                                    {listing.category.name}
-                                  </span>
-                                )}
-                              </div>
-                              <div className="flex flex-1 flex-col p-3.5">
-                                <h3 className="line-clamp-2 text-sm font-semibold text-slate-900 transition-colors group-hover:text-[#3d7a96] dark:text-white dark:group-hover:text-[#63a9c9]">
-                                  {listing.title}
-                                </h3>
-                                <p className="mt-1.5 text-sm font-bold text-[#3d7a96] dark:text-[#63a9c9]">
-                                  {formatPrice(listing.price, listing.currency)}
-                                </p>
-                                <div className="mt-auto flex items-center gap-1 pt-2.5 text-xs text-slate-500 dark:text-slate-400">
-                                  <Icon.Pin className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-                                  <span className="truncate">
-                                    {listing.location?.district || listing.location?.province || "Rwanda"}
-                                  </span>
+                      <>
+                        {msg.results.length > 1 && (
+                          <SlowListingMarquee
+                            items={msg.results}
+                            label="Ibyabonetse"
+                          />
+                        )}
+
+                        <div className="grid gap-3.5 sm:grid-cols-2">
+                          {msg.results.map((listing) => {
+                            const thumb = getListingThumbnail(listing)
+                            return (
+                              <Link
+                                key={listing.id}
+                                to={`/listing/${listing.id}`}
+                                className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xs transition duration-200 hover:-translate-y-0.5 hover:border-[#D96B52]/60 hover:shadow-md dark:border-[#242934] dark:bg-[#161A22]"
+                              >
+                                <div className="relative flex h-36 items-center justify-center overflow-hidden bg-slate-100 dark:bg-[#0F1218]">
+                                  {thumb ? (
+                                    <img
+                                      src={thumb}
+                                      alt={listing.title}
+                                      loading="lazy"
+                                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                    />
+                                  ) : (
+                                    <Icon.Image className="h-7 w-7 text-slate-400" />
+                                  )}
+                                  {listing.category?.name && (
+                                    <span className="absolute left-2.5 top-2.5 rounded-full bg-black/65 px-2.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-xs">
+                                      {listing.category.name}
+                                    </span>
+                                  )}
                                 </div>
-                              </div>
-                            </Link>
-                          )
-                        })}
-                      </div>
+                                <div className="flex flex-1 flex-col p-3.5">
+                                  <h3 className="line-clamp-2 text-sm font-semibold text-slate-900 transition-colors group-hover:text-[#D96B52] dark:text-white dark:group-hover:text-[#E28672]">
+                                    {listing.title}
+                                  </h3>
+                                  <p className="mt-1.5 text-sm font-bold text-[#D96B52] dark:text-[#E28672]">
+                                    {formatPrice(listing.price, listing.currency)}
+                                  </p>
+                                  <div className="mt-auto flex items-center gap-1 pt-2.5 text-xs text-slate-500 dark:text-slate-400">
+                                    <Icon.Pin className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                                    <span className="truncate">
+                                      {listing.location?.district || listing.location?.province || "Rwanda"}
+                                    </span>
+                                  </div>
+                                </div>
+                              </Link>
+                            )
+                          })}
+                        </div>
+                      </>
                     )}
 
                     {msg.sources && msg.sources.length > 0 && (
@@ -1240,7 +1353,7 @@ export default function AISearch() {
                             href={src.uri}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-[#3d7a96] transition hover:border-[#3d7a96]/40 hover:bg-[#3d7a96]/5 dark:border-slate-800 dark:bg-[#131b24] dark:text-[#63a9c9] dark:hover:bg-[#3d7a96]/15"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-[#3B708B] transition hover:border-[#3B708B]/50 hover:bg-[#3B708B]/5 dark:border-[#242934] dark:bg-[#161A22] dark:text-[#7BB1CC]"
                           >
                             <Icon.Globe className="h-3 w-3" />
                             <span className="max-w-[180px] truncate">{src.title}</span>
@@ -1260,13 +1373,13 @@ export default function AISearch() {
               </div>
             ))}
 
-            {/* Loading Indicator: Only 3 Small Circles (No Avatar) */}
+            {/* Loading Indicator */}
             {loading && (
               <div className="mb-6 flex items-center">
-                <div className="inline-flex items-center gap-1 rounded-2xl border border-slate-200/80 bg-white px-3 py-2 shadow-2xs dark:border-slate-800 dark:bg-[#131b24]">
-                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#3d7a96] [animation-delay:-0.2s]" />
-                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#3d7a96] [animation-delay:-0.1s]" />
-                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#3d7a96]" />
+                <div className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-200/90 bg-white px-3.5 py-2.5 shadow-2xs dark:border-[#242934] dark:bg-[#161A22]">
+                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#D96B52] [animation-delay:-0.2s]" />
+                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#3B708B] [animation-delay:-0.1s]" />
+                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#4AB39E]" />
                 </div>
               </div>
             )}
@@ -1281,14 +1394,10 @@ export default function AISearch() {
 
         {/* Docked Bottom Composer (Active Conversation) */}
         {!isInitialState && (
-          <div className="shrink-0 bg-gradient-to-t from-[#f8fafc] via-[#f8fafc]/95 to-transparent px-4 pb-4 pt-2 dark:from-[#0b1015] dark:via-[#0b1015]/95 sm:px-8">
+          <div className="shrink-0 bg-gradient-to-t from-[#F4F5F7] via-[#F4F5F7]/95 to-transparent px-4 pb-4 pt-2 dark:from-[#0B0D11] dark:via-[#0B0D11]/95 sm:px-8">
             <div className="mx-auto max-w-3xl">
-              <div className="group relative">
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -inset-[1px] rounded-[22px] bg-gradient-to-r from-[#3d7a96]/55 via-[#5296b5]/45 to-[#2b5b72]/55 opacity-70 blur-[1.5px] transition duration-300 group-focus-within:opacity-100 group-focus-within:blur-[2.5px]"
-                />
-                <div className="relative rounded-[21px] border border-slate-200/80 bg-white px-4 pb-2.5 pt-3 shadow-[0_8px_24px_-10px_rgba(61,122,150,0.16)] dark:border-slate-700/70 dark:bg-[#131b24] dark:shadow-[0_10px_28px_-10px_rgba(0,0,0,0.65)]">
+              <div className="kug-ai-rim group relative rounded-[22px]">
+                <div className="relative rounded-[20.5px] bg-white px-4 pb-2.5 pt-3 dark:bg-[#161A22]">
                   <textarea
                     ref={dockedTextareaRef}
                     rows={1}
@@ -1297,7 +1406,7 @@ export default function AISearch() {
                     onKeyDown={handleComposerKeyDown}
                     placeholder="Andika ubutumwa bwawe..."
                     style={{ outline: "none", boxShadow: "none" }}
-                    className="max-h-40 min-h-[44px] w-full resize-none border-0 bg-transparent px-1 text-[15px] leading-relaxed text-slate-900 outline-none ring-0 focus:border-0 focus:outline-none focus:ring-0 focus-visible:outline-none placeholder:text-slate-400 dark:text-white"
+                    className="max-h-40 min-h-[44px] w-full resize-none border-0 bg-transparent px-1 text-[15px] leading-relaxed text-slate-900 outline-none ring-0 placeholder:text-slate-400 dark:text-white"
                   />
 
                   <div className="mt-1.5 flex items-center justify-between pt-1">
@@ -1305,7 +1414,7 @@ export default function AISearch() {
                       type="button"
                       onClick={resetChat}
                       title="Bika iki kiganiro utangire gishya"
-                      className="inline-flex items-center gap-1.5 rounded-full border border-[#52555c] bg-[#3f4146] px-4 py-1.5 text-xs font-medium text-white shadow-2xs transition hover:bg-[#494c52]"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#3B708B] px-4 py-1.5 text-xs font-medium text-white shadow-2xs transition hover:bg-[#2F5C73]"
                     >
                       <Icon.NewChatBubble className="h-4 w-4 text-white" />
                       <span>Ikiganiro gishya</span>
@@ -1314,26 +1423,11 @@ export default function AISearch() {
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
-                        onClick={toggleVoiceInput}
-                        title={listening ? "Hagarika kuvuga" : "Vuga ubutumwa"}
-                        aria-label="Vuga ubutumwa"
-                        style={{ outline: "none", boxShadow: "none" }}
-                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition ${
-                          listening
-                            ? "border-[#3d7a96] bg-[#3d7a96]/12 text-[#3d7a96] dark:bg-[#3d7a96]/25 dark:text-[#78bddc]"
-                            : "border-slate-200/90 bg-slate-50 text-slate-600 hover:border-[#3d7a96]/40 hover:bg-white hover:text-[#3d7a96] dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300 dark:hover:text-[#78bddc]"
-                        }`}
-                      >
-                        <Icon.Mic className="h-4 w-4" />
-                      </button>
-
-                      <button
-                        type="button"
                         onClick={() => void sendMessage()}
                         disabled={!query.trim() || loading}
                         aria-label="Ohereza"
                         style={{ outline: "none", boxShadow: "none" }}
-                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#3d7a96] text-white transition hover:bg-[#326780] disabled:bg-slate-200/90 disabled:text-slate-400 dark:disabled:bg-slate-800 dark:disabled:text-slate-600"
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#D96B52] text-white transition hover:bg-[#C65B43] disabled:bg-slate-200/90 disabled:text-slate-400 dark:disabled:bg-[#242934] dark:disabled:text-slate-600"
                       >
                         <Icon.ArrowUp className="h-4 w-4" />
                       </button>

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="100%" height="100%">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="85 90 340 340" width="512" height="512">
   <!-- Definitions for gradients, filters, and shadows -->
   <defs>
     <!-- Background Glow Effect (Optional subtle depth behind shapes) -->
@@ -62,11 +62,13 @@
     <g filter="url(#drop-shadow)">
       <!-- Central Horizontal Bar extending out of the G -->
       <path fill="url(#g-gradient)" d="
-        M -20,-12 
-        L 135,-12 
-        C 146,-12 155,-3 155,8 
-        C 155,19 146,28 135,28 
-        L -20,28 
+        M -20,-12
+        L 135,-12
+        C 146,-12 155,-3 155,8
+        C 155,19 146,28 135,28
+        L -20,28
+        C -31,28 -40,19 -40,8
+        C -40,-3 -31,-12 -20,-12
         Z
       " />
 

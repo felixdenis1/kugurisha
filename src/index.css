@@ -1,30 +1,25 @@
 /* =========================================================
    KUGURISHA.COM — PREMIUM DESIGN SYSTEM V3
    React + Vite + Tailwind CSS v4
-   Font Stack: Space Grotesk (display) + Plus Jakarta Sans (body)
+   Font Stack: Nunito Sans (closest stand-in to cropped sample)
    Responsive: Mobile / Tablet / Desktop
    ========================================================= */
 
 /* 01. TYPOGRAPHY */
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800&display=swap');
 
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
-  /* Explicit breakpoints — prevents Tailwind v4 from silently dropping
-     defaults when any single breakpoint is redefined. */
-  --breakpoint-xs: 30rem;   /* 480px */
-  --breakpoint-sm: 40rem;   /* 640px */
-  --breakpoint-md: 48rem;   /* 768px */
-  --breakpoint-lg: 64rem;   /* 1024px */
-  --breakpoint-xl: 80rem;   /* 1280px */
-  --breakpoint-2xl: 96rem;  /* 1536px */
-}
+  --breakpoint-xs: 30rem;
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-2xl: 96rem;
 
-/* 02. TAILWIND THEME */
-@theme {
   --color-emerald-50: #f2f7f9;
   --color-emerald-100: #e1edf2;
   --color-emerald-200: #c5dce6;
@@ -41,15 +36,16 @@
   --color-blue-600: #427c94;
   --color-blue-700: #36677b;
 
-  --color-brand: #c66d37;
-  --color-brand-hover: #a95729;
-  --color-brand-light: #e6a16e;
-  --color-brand-dark: #874321;
+  /* Brand colors */
+  --color-brand: #F55036;
+  --color-brand-hover: #E03E25;
+  --color-brand-light: #FF7A29;
+  --color-brand-dark: #B8301E;
 
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system,
+  --font-sans: "Nunito Sans", ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", Roboto, sans-serif;
-  --font-display: "Space Grotesk", "Plus Jakarta Sans", ui-sans-serif,
-    system-ui, sans-serif;
+  --font-display: "Nunito Sans", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, sans-serif;
 }
 
 /* 03. LIGHT THEME */
@@ -57,10 +53,9 @@
 :root[data-theme="light"] {
   color-scheme: light;
 
-  /* ═══ CHANGED TO PREMIUM GREY ═══ */
-  --bg: #f4f5f7;           /* Main body background */
-  --bg-secondary: #eceef1; /* Slightly darker grey for sections */
-  --surface: #ffffff;      /* Cards/Panels stay white to pop */
+  --bg: #e5e6e8;
+  --bg-secondary: #eceef1;
+  --surface: #ffffff;
   --surface-hover: #fafafa;
 
   --text: #0f172a;
@@ -94,13 +89,13 @@
   --warning-border: #fde68a;
   --warning-text: #b45309;
 
-  --primary: #c66d37;
-  --primary-hover: #a95729;
-  --primary-light: #e6a16e;
+  --primary: #F55036;
+  --primary-hover: #E03E25;
+  --primary-light: #FF7A29;
 
   --navy: #182337;
   --navy-soft: #28374e;
-  --accent: #c66d37;
+  --accent: #F55036;
 
   --glass-bg: rgba(255, 255, 255, 0.85);
   --glass-soft-bg: rgba(255, 255, 255, 0.65);
@@ -110,10 +105,10 @@
   --scrollbar-thumb: rgba(15, 23, 42, 0.2);
   --scrollbar-thumb-hover: rgba(15, 23, 42, 0.35);
 
-  --selection-bg: rgba(198, 109, 55, 0.22);
+  --selection-bg: rgba(245, 80, 54, 0.22);
   --selection-text: #0f172a;
 
-  --glow-color: rgba(198, 109, 55, 0.16);
+  --glow-color: rgba(245, 80, 54, 0.16);
 
   --card-shadow: 0 4px 20px -8px rgba(15, 23, 42, 0.08);
   --card-shadow-lg: 0 12px 40px -12px rgba(15, 23, 42, 0.12);
@@ -160,13 +155,13 @@
   --warning-border: rgba(245, 158, 11, 0.23);
   --warning-text: #fcd34d;
 
-  --primary: #e6a16e;
-  --primary-hover: #f0b486;
-  --primary-light: #f3c49f;
+  --primary: #F55036;
+  --primary-hover: #FF6B4A;
+  --primary-light: #FFA066;
 
   --navy: #f1f5f9;
   --navy-soft: #29384f;
-  --accent: #e6a16e;
+  --accent: #F55036;
 
   --glass-bg: rgba(32, 45, 65, 0.88);
   --glass-soft-bg: rgba(32, 45, 65, 0.7);
@@ -176,10 +171,10 @@
   --scrollbar-thumb: rgba(255, 255, 255, 0.15);
   --scrollbar-thumb-hover: rgba(255, 255, 255, 0.26);
 
-  --selection-bg: rgba(230, 161, 110, 0.25);
+  --selection-bg: rgba(245, 80, 54, 0.25);
   --selection-text: #ffffff;
 
-  --glow-color: rgba(230, 161, 110, 0.17);
+  --glow-color: rgba(245, 80, 54, 0.17);
 
   --card-shadow: 0 12px 35px -15px rgba(0, 0, 0, 0.35);
   --card-shadow-lg: 0 22px 58px -30px rgba(0, 0, 0, 0.55);
@@ -197,10 +192,9 @@ html {
   min-height: 100%;
   background: var(--bg);
   color: var(--text);
-
+  font-family: var(--font-sans);
   scroll-behavior: smooth;
   scroll-padding-top: 100px;
-
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -211,27 +205,22 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-
   background: var(--bg);
   color: var(--text);
-
   font-family: var(--font-sans);
   font-size: 14.5px;
   font-weight: 500;
   line-height: 1.6;
   letter-spacing: -0.011em;
-
   overflow-x: clip;
-
-  transition:
-    background-color 0.25s ease,
-    color 0.25s ease;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 #root {
   min-height: 100vh;
   background: var(--bg);
   color: var(--text);
+  font-family: var(--font-sans);
 }
 
 button,
@@ -239,6 +228,7 @@ input,
 textarea,
 select {
   font: inherit;
+  font-family: var(--font-sans);
 }
 
 button {
@@ -265,12 +255,7 @@ a {
 }
 
 /* 06. TYPOGRAPHY SYSTEM */
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
+h1, h2, h3, h4, h5, h6 {
   color: inherit;
   font-family: var(--font-display);
   font-weight: 600;
@@ -278,22 +263,9 @@ h6 {
   line-height: 1.12;
 }
 
-h1 {
-  font-weight: 700;
-  letter-spacing: -0.038em;
-  line-height: 1.04;
-}
-
-h2 {
-  font-weight: 600;
-  letter-spacing: -0.032em;
-}
-
-h3,
-h4 {
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
+h1 { font-weight: 700; letter-spacing: -0.038em; line-height: 1.04; }
+h2 { font-weight: 600; letter-spacing: -0.032em; }
+h3, h4 { font-weight: 600; letter-spacing: -0.02em; }
 
 .kg-display {
   font-family: var(--font-display);
@@ -302,39 +274,19 @@ h4 {
 }
 
 .kg-gradient-text {
-  background: linear-gradient(
-    120deg,
-    #c66d37 0%,
-    #e6a16e 48%,
-    #a95729 100%
-  );
+  background: linear-gradient(120deg, #F55036 0%, #FF7A29 48%, #E03E25 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
-.kg-accent-text {
-  color: var(--primary);
-}
+.kg-accent-text { color: var(--primary); }
 
 /* 07. SCROLLBAR */
-::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--scrollbar-thumb);
-  border-radius: 999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--scrollbar-thumb-hover);
-}
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); }
 
 /* 08. GLOBAL UTILITIES */
 .kg-bg { background: var(--bg); }
@@ -351,16 +303,10 @@ h4 {
   color: var(--input-text);
   border-color: var(--border);
   caret-color: var(--primary);
-
-  transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease,
-    background-color 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
-.kg-input::placeholder {
-  color: var(--input-placeholder);
-}
+.kg-input::placeholder { color: var(--input-placeholder); }
 
 .kg-input:focus {
   outline: none;
@@ -374,39 +320,22 @@ h4 {
 }
 
 /* 09. GLASS SYSTEM */
-.glass,
-.glass-soft,
-.glass-strong {
+.glass, .glass-soft, .glass-strong {
   border: 1px solid var(--glass-border);
   -webkit-backdrop-filter: blur(20px) saturate(150%);
   backdrop-filter: blur(20px) saturate(150%);
 }
 
-.glass {
-  background: var(--glass-bg);
-  box-shadow: var(--card-shadow);
-}
-
-.glass-soft {
-  background: var(--glass-soft-bg);
-}
-
-.glass-strong {
-  background: var(--glass-strong-bg);
-  box-shadow: var(--card-shadow);
-}
+.glass { background: var(--glass-bg); box-shadow: var(--card-shadow); }
+.glass-soft { background: var(--glass-soft-bg); }
+.glass-strong { background: var(--glass-strong-bg); box-shadow: var(--card-shadow); }
 
 /* 10. INTERACTIVE CARDS */
 .kg-card-interactive {
-  transition:
-    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.3s ease,
-    border-color 0.3s ease;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, border-color 0.3s ease;
 }
 
-.kg-glow-pill {
-  box-shadow: 0 0 20px var(--glow-color);
-}
+.kg-glow-pill { box-shadow: 0 0 20px var(--glow-color); }
 
 @media (hover: hover) and (pointer: fine) {
   .kg-card-interactive:hover {
@@ -427,33 +356,21 @@ h4 {
   outline-offset: 3px;
 }
 
-/* =========================================================
-   11b. DARK SURFACE CONTEXT
-   ========================================================= */
-.kg-on-dark {
-  color: #f1f5f9;
-}
+/* 11b. DARK SURFACE CONTEXT */
+.kg-on-dark { color: #f1f5f9; }
 
 .kg-on-dark :is(h1, h2, h3, h4, h5, h6),
 .kg-on-dark .kg-text,
-.kg-on-dark .kg-text-secondary {
-  color: #f1f5f9;
-}
+.kg-on-dark .kg-text-secondary { color: #f1f5f9; }
 
 .kg-on-dark .kg-text-muted,
-.kg-on-dark .kg-h-tagline {
-  color: #c0cad8;
-}
+.kg-on-dark .kg-h-tagline { color: #c0cad8; }
 
-.kg-on-dark a:not(.kg-h-sell):not([class*="bg-"]) {
-  color: #e6a16e;
-}
+.kg-on-dark a:not(.kg-h-sell):not([class*="bg-"]) { color: #FF7A29; }
 
 .kg-on-dark .kg-border,
 .kg-on-dark .kg-h-divider,
-.kg-on-dark hr {
-  border-color: rgba(255, 255, 255, 0.14);
-}
+.kg-on-dark hr { border-color: rgba(255, 255, 255, 0.14); }
 
 .kg-on-dark .kg-input {
   background: rgba(255, 255, 255, 0.06);
@@ -461,58 +378,28 @@ h4 {
   border-color: rgba(255, 255, 255, 0.14);
 }
 
-.kg-on-dark .kg-input::placeholder {
-  color: #8997aa;
-}
+.kg-on-dark .kg-input::placeholder { color: #8997aa; }
 
 .kg-on-dark .glass,
 .kg-on-dark .glass-soft,
-.kg-on-dark .glass-strong {
-  border-color: rgba(255, 255, 255, 0.1);
-}
+.kg-on-dark .glass-strong { border-color: rgba(255, 255, 255, 0.1); }
 
 /* Auto-readability for common dark Tailwind bg utilities in LIGHT mode. */
 :root:not(.dark):not([data-theme="dark"])
-  :is(
-    .bg-slate-900, .bg-slate-800, .bg-slate-950,
-    .bg-gray-900, .bg-gray-800, .bg-gray-950,
-    .bg-zinc-900, .bg-zinc-800,
-    .bg-neutral-900, .bg-neutral-800,
-    .bg-emerald-900, .bg-emerald-950,
-    .bg-brand-dark, .bg-\[#182337\], .bg-\[#111827\]
-  ) {
+  :is(.bg-slate-900, .bg-slate-800, .bg-slate-950, .bg-gray-900, .bg-gray-800, .bg-gray-950, .bg-zinc-900, .bg-zinc-800, .bg-neutral-900, .bg-neutral-800, .bg-emerald-900, .bg-emerald-950, .bg-brand-dark, .bg-\[#182337\], .bg-\[#111827\]) {
   color: #f1f5f9;
 }
 
 :root:not(.dark):not([data-theme="dark"])
-  :is(
-    .bg-slate-900, .bg-slate-800, .bg-slate-950,
-    .bg-gray-900, .bg-gray-800, .bg-gray-950,
-    .bg-zinc-900, .bg-zinc-800,
-    .bg-neutral-900, .bg-neutral-800,
-    .bg-emerald-900, .bg-emerald-950,
-    .bg-brand-dark
-  )
-  :is(h1, h2, h3, h4, h5, h6, p, span, li, a, label, small, strong) {
-  color: inherit;
-}
+  :is(.bg-slate-900, .bg-slate-800, .bg-slate-950, .bg-gray-900, .bg-gray-800, .bg-gray-950, .bg-zinc-900, .bg-zinc-800, .bg-neutral-900, .bg-neutral-800, .bg-emerald-900, .bg-emerald-950, .bg-brand-dark)
+  :is(h1, h2, h3, h4, h5, h6, p, span, li, a, label, small, strong) { color: inherit; }
 
 :root:not(.dark):not([data-theme="dark"])
-  :is(
-    .bg-slate-900, .bg-slate-800, .bg-slate-950,
-    .bg-gray-900, .bg-gray-800, .bg-gray-950,
-    .bg-zinc-900, .bg-zinc-800,
-    .bg-neutral-900, .bg-neutral-800,
-    .bg-emerald-900, .bg-emerald-950,
-    .bg-brand-dark
-  )
-  :is(a, .kg-text-muted) {
-  color: #c0cad8;
-}
+  :is(.bg-slate-900, .bg-slate-800, .bg-slate-950, .bg-gray-900, .bg-gray-800, .bg-gray-950, .bg-zinc-900, .bg-zinc-800, .bg-neutral-900, .bg-neutral-800, .bg-emerald-900, .bg-emerald-950, .bg-brand-dark)
+  :is(a, .kg-text-muted) { color: #c0cad8; }
 
 /* 12. HEADER — FLOATING CAPSULE */
-.kg-header,
-.kg-h-root {
+.kg-header, .kg-h-root {
   position: relative;
   isolation: isolate;
   background: transparent;
@@ -526,33 +413,21 @@ h4 {
   color: var(--text);
 }
 
-.kg-header .kg-header-panel,
-.kg-h-panel {
+.kg-header .kg-header-panel, .kg-h-panel {
   background: var(--glass-bg);
   color: var(--text);
   border: 1px solid var(--glass-border);
   border-radius: 9999px;
-
-  box-shadow:
-    0 3px 8px rgba(15, 23, 42, 0.025),
-    0 15px 45px -30px rgba(15, 23, 42, 0.15);
-
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.025), 0 15px 45px -30px rgba(15, 23, 42, 0.15);
   -webkit-backdrop-filter: blur(24px) saturate(160%);
   backdrop-filter: blur(24px) saturate(160%);
-
-  transition:
-    background 0.3s ease,
-    border-color 0.3s ease,
-    box-shadow 0.3s ease,
-    min-height 0.3s ease;
+  transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, min-height 0.3s ease;
 }
 
 .kg-header-scrolled .kg-header-panel {
   background: var(--glass-strong-bg);
   border-color: var(--border-strong);
-  box-shadow:
-    0 16px 44px -22px rgba(0, 0, 0, 0.25),
-    0 0 22px var(--glow-color);
+  box-shadow: 0 16px 44px -22px rgba(0, 0, 0, 0.25), 0 0 22px var(--glow-color);
 }
 
 .kg-h-scrolled .kg-h-panel {
@@ -560,29 +435,13 @@ h4 {
   box-shadow: 0 8px 28px -15px rgba(15, 23, 42, 0.2);
 }
 
-.kg-header input,
-.kg-h-input {
-  color: var(--input-text);
-}
-
-.kg-header input::placeholder,
-.kg-h-input::placeholder {
-  color: var(--input-placeholder);
-}
+.kg-header input, .kg-h-input { color: var(--input-text); }
+.kg-header input::placeholder, .kg-h-input::placeholder { color: var(--input-placeholder); }
 
 /* 13. HEADER BRAND */
-.kg-h-brand {
-  text-decoration: none;
-}
-
-.kg-h-logo {
-  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.kg-h-brand-dot {
-  color: var(--primary);
-  margin-left: 1px;
-}
+.kg-h-brand { text-decoration: none; }
+.kg-h-logo { transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.kg-h-brand-dot { color: var(--primary); margin-left: 1px; }
 
 .kg-h-wordmark {
   display: block;
@@ -607,9 +466,7 @@ h4 {
 }
 
 @media (hover: hover) {
-  .kg-h-brand:hover .kg-h-logo {
-    transform: rotate(-7deg) scale(1.05);
-  }
+  .kg-h-brand:hover .kg-h-logo { transform: rotate(-7deg) scale(1.05); }
 }
 
 /* 14. HEADER NAVIGATION */
@@ -619,23 +476,17 @@ h4 {
   align-items: center;
   justify-content: center;
   gap: 6px;
-
   padding: 11px 12px;
   border-radius: 10px;
-
   color: var(--text-secondary);
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
   text-decoration: none;
-
-  transition:
-    color 0.2s ease,
-    background 0.2s ease;
+  transition: color 0.2s ease, background 0.2s ease;
 }
 
-.kg-h-navlink:hover,
-.kg-h-navlink.is-active {
+.kg-h-navlink:hover, .kg-h-navlink.is-active {
   color: var(--text);
   background: var(--soft-bg-hover);
 }
@@ -645,18 +496,14 @@ h4 {
   position: absolute;
   left: 50%;
   bottom: 3px;
-
   width: 17px;
   height: 2px;
-
   border-radius: 4px;
   background: var(--primary);
   transform: translateX(-50%);
 }
 
-.kg-h-ai svg {
-  color: var(--primary);
-}
+.kg-h-ai svg { color: var(--primary); }
 
 /* 15. HEADER ACTIONS */
 .kg-h-action {
@@ -664,12 +511,7 @@ h4 {
   border: 1px solid transparent;
   background: transparent;
   cursor: pointer;
-
-  transition:
-    color 0.2s ease,
-    background 0.2s ease,
-    border-color 0.2s ease,
-    transform 0.2s ease;
+  transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
 .kg-h-action:hover {
@@ -679,35 +521,23 @@ h4 {
   transform: translateY(-1px);
 }
 
-.kg-h-login {
-  color: var(--text);
-  transition: background 0.2s ease;
-}
-
-.kg-h-login:hover {
-  background: var(--soft-bg-hover);
-}
+.kg-h-login { color: var(--text); transition: background 0.2s ease; }
+.kg-h-login:hover { background: var(--soft-bg-hover); }
 
 .kg-h-sell {
   color: #ffffff;
-  background: #a95729;
+  background: #F55036;
   border: 1px solid transparent;
   border-radius: 999px;
-
-  box-shadow: 0 5px 15px -8px rgba(169, 87, 41, 0.45);
-
+  box-shadow: 0 5px 15px -8px rgba(245, 80, 54, 0.45);
   text-decoration: none;
-
-  transition:
-    transform 0.2s ease,
-    filter 0.2s ease,
-    box-shadow 0.2s ease;
+  transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
 }
 
 .kg-h-sell:hover {
   transform: translateY(-1px);
   filter: brightness(1.08);
-  box-shadow: 0 9px 20px -10px rgba(169, 87, 41, 0.55);
+  box-shadow: 0 9px 20px -10px rgba(245, 80, 54, 0.55);
 }
 
 .kg-h-dropdown {
@@ -717,19 +547,9 @@ h4 {
   box-shadow: 0 18px 55px -25px rgba(15, 23, 42, 0.25);
 }
 
-.kg-h-divider {
-  border-top: 1px solid var(--glass-border);
-}
-
-.kg-h-menuitem {
-  color: var(--text-secondary);
-  transition: color 0.2s ease, background 0.2s ease;
-}
-
-.kg-h-menuitem:hover {
-  color: var(--text);
-  background: var(--soft-bg-hover);
-}
+.kg-h-divider { border-top: 1px solid var(--glass-border); }
+.kg-h-menuitem { color: var(--text-secondary); transition: color 0.2s ease, background 0.2s ease; }
+.kg-h-menuitem:hover { color: var(--text); background: var(--soft-bg-hover); }
 
 /* 16. MOBILE NAVIGATION */
 .kg-h-mobilelink {
@@ -737,20 +557,16 @@ h4 {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-
   padding: 12px 14px;
   border-radius: 12px;
-
   color: var(--text-secondary);
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
-
   transition: color 0.2s ease, background 0.2s ease;
 }
 
-.kg-h-mobilelink:hover,
-.kg-h-mobilelink.is-active {
+.kg-h-mobilelink:hover, .kg-h-mobilelink.is-active {
   color: var(--text);
   background: var(--soft-bg-hover);
 }
@@ -773,39 +589,18 @@ h4 {
   color: var(--text);
 }
 
-.kg-home .kg-theme-divider {
-  border-color: var(--border);
-}
-
-.kg-home .kg-theme-icon {
-  background: var(--surface);
-  color: var(--text-muted);
-  border: 1px solid var(--border);
-}
+.kg-home .kg-theme-divider { border-color: var(--border); }
+.kg-home .kg-theme-icon { background: var(--surface); color: var(--text-muted); border: 1px solid var(--border); }
 
 :root.dark .kg-home a.bg-emerald-500,
 :root.dark .kg-home button.bg-emerald-500,
 :root[data-theme="dark"] .kg-home a.bg-emerald-500,
-:root[data-theme="dark"] .kg-home button.bg-emerald-500 {
-  color: #ffffff;
-}
+:root[data-theme="dark"] .kg-home button.bg-emerald-500 { color: #ffffff; }
 
 /* 18. HOMESTORY FOUNDATION */
-.kg-story-section {
-  isolation: isolate;
-}
-
-.kg-story-stack {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 24px;
-  max-width: 1020px;
-  margin-inline: auto;
-}
-
-.kg-story-step {
-  position: sticky;
-}
+.kg-story-section { isolation: isolate; }
+.kg-story-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; max-width: 1020px; margin-inline: auto; }
+.kg-story-step { position: sticky; }
 
 .kg-story-step-inner {
   display: grid;
@@ -816,41 +611,30 @@ h4 {
   margin-inline: auto;
 }
 
-/* Story cards */
 .kg-story-card {
   position: sticky;
   top: calc(104px + var(--stack-index, 0) * 13px);
   z-index: calc(20 + var(--stack-index, 0));
-
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
   align-items: center;
-
   gap: clamp(16px, 3vw, 44px);
   min-height: 310px;
-
   margin-bottom: 24vh;
   padding: clamp(22px, 4vw, 44px);
-
   border-radius: 28px;
   overflow: hidden;
-
   background: var(--surface);
   border: 1px solid var(--glass-border);
-
   box-shadow: var(--card-shadow-lg);
-
   transform: scale(calc(0.976 + var(--stack-index, 0) * 0.012));
   transform-origin: center top;
   isolation: isolate;
 }
 
-.kg-story-card:last-child {
-  margin-bottom: 0;
-}
+.kg-story-card:last-child { margin-bottom: 0; }
 
-.kg-story-copy,
-.kg-story-visual {
+.kg-story-copy, .kg-story-visual {
   min-width: 0;
   border: 1px solid var(--glass-border);
   border-radius: 25px;
@@ -861,17 +645,14 @@ h4 {
   display: flex;
   flex-direction: column;
   justify-content: center;
-
   max-width: 440px;
   padding: clamp(24px, 4vw, 48px);
-
   background: var(--surface);
   color: var(--text);
   text-align: left;
 }
 
-.kg-story-number,
-.kg-story-eyebrow {
+.kg-story-number, .kg-story-eyebrow {
   color: var(--primary);
   font-size: 11px;
   font-weight: 700;
@@ -879,8 +660,7 @@ h4 {
   text-transform: uppercase;
 }
 
-.kg-story-title,
-.kg-story-heading {
+.kg-story-title, .kg-story-heading {
   margin-top: 18px;
   color: var(--text);
   font-family: var(--font-display);
@@ -912,10 +692,8 @@ h4 {
 .kg-story-visual {
   display: grid;
   place-items: center;
-
   min-height: 255px;
   padding: 14px;
-
   overflow: hidden;
   background: var(--bg-secondary);
 }
@@ -925,26 +703,14 @@ h4 {
   display: flex;
   align-items: center;
   justify-content: center;
-
   min-height: 235px;
   width: 100%;
-
   border-radius: 24px;
-  background: linear-gradient(
-    145deg,
-    rgba(198, 109, 55, 0.12),
-    rgba(198, 109, 55, 0.035)
-  );
-
+  background: linear-gradient(145deg, rgba(245, 80, 54, 0.12), rgba(245, 80, 54, 0.035));
   overflow: hidden;
 }
 
-.kg-story-scene-svg {
-  display: block;
-  width: 100%;
-  max-width: 360px;
-  height: auto;
-}
+.kg-story-scene-svg { display: block; width: 100%; max-width: 360px; height: auto; }
 
 .kg-story-scene__halo {
   position: absolute;
@@ -976,154 +742,51 @@ h4 {
 }
 
 /* 20. STORY ANIMATIONS */
-@keyframes kg-story-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-9px); }
-}
+@keyframes kg-story-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+@keyframes kg-story-focus { 0%, 100% { opacity: 0.5; transform: scale(0.88); } 50% { opacity: 1; transform: scale(1.12); } }
+@keyframes kg-story-chat { 0%, 12% { opacity: 0; transform: translateY(9px); } 27%, 82% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; } }
+@keyframes kg-story-tick { 0%, 20% { opacity: 0.25; } 40%, 85% { opacity: 1; } 100% { opacity: 0.25; } }
 
-@keyframes kg-story-focus {
-  0%, 100% { opacity: 0.5; transform: scale(0.88); }
-  50% { opacity: 1; transform: scale(1.12); }
-}
+.kg-story-float { animation: kg-story-float 3.2s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+.kg-story-focus { animation: kg-story-focus 3s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+.kg-story-chat-one { animation: kg-story-chat 4s ease-in-out infinite; }
+.kg-story-chat-two { animation: kg-story-chat 4s ease-in-out 0.6s infinite; }
+.kg-story-tick { animation: kg-story-tick 2.5s ease-in-out infinite; }
 
-@keyframes kg-story-chat {
-  0%, 12% { opacity: 0; transform: translateY(9px); }
-  27%, 82% { opacity: 1; transform: translateY(0); }
-  100% { opacity: 0; }
-}
+@keyframes kg-scene-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes kg-scene-pulse { 0%, 100% { transform: scale(0.9); opacity: 0.6; } 50% { transform: scale(1.1); opacity: 1; } }
+@keyframes kg-scene-arrow { 0%, 100% { opacity: 0.5; transform: translateX(0); } 50% { opacity: 1; transform: translateX(7px); } }
+@keyframes kg-scene-reply { 0%, 20%, 100% { opacity: 0.6; transform: translateY(6px); } 40%, 85% { opacity: 1; transform: translateY(0); } }
 
-@keyframes kg-story-tick {
-  0%, 20% { opacity: 0.25; }
-  40%, 85% { opacity: 1; }
-  100% { opacity: 0.25; }
-}
-
-.kg-story-float {
-  animation: kg-story-float 3.2s ease-in-out infinite;
-  transform-origin: center;
-  transform-box: fill-box;
-}
-
-.kg-story-focus {
-  animation: kg-story-focus 3s ease-in-out infinite;
-  transform-origin: center;
-  transform-box: fill-box;
-}
-
-.kg-story-chat-one {
-  animation: kg-story-chat 4s ease-in-out infinite;
-}
-
-.kg-story-chat-two {
-  animation: kg-story-chat 4s ease-in-out 0.6s infinite;
-}
-
-.kg-story-tick {
-  animation: kg-story-tick 2.5s ease-in-out infinite;
-}
-
-/* Legacy story animation names */
-@keyframes kg-scene-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-7px); }
-}
-
-@keyframes kg-scene-pulse {
-  0%, 100% { transform: scale(0.9); opacity: 0.6; }
-  50% { transform: scale(1.1); opacity: 1; }
-}
-
-@keyframes kg-scene-arrow {
-  0%, 100% { opacity: 0.5; transform: translateX(0); }
-  50% { opacity: 1; transform: translateX(7px); }
-}
-
-@keyframes kg-scene-reply {
-  0%, 20%, 100% { opacity: 0.6; transform: translateY(6px); }
-  40%, 85% { opacity: 1; transform: translateY(0); }
-}
-
-.kg-scene-float {
-  animation: kg-scene-float 3.5s ease-in-out infinite;
-}
-
-.kg-scene-pulse {
-  transform-origin: 259px 100px;
-  animation: kg-scene-pulse 2.6s ease-in-out infinite;
-}
-
-.kg-scene-arrow {
-  animation: kg-scene-arrow 2s ease-in-out infinite;
-}
-
-.kg-scene-chat-reply {
-  animation: kg-scene-reply 3.5s ease-in-out infinite;
-}
+.kg-scene-float { animation: kg-scene-float 3.5s ease-in-out infinite; }
+.kg-scene-pulse { transform-origin: 259px 100px; animation: kg-scene-pulse 2.6s ease-in-out infinite; }
+.kg-scene-arrow { animation: kg-scene-arrow 2s ease-in-out infinite; }
+.kg-scene-chat-reply { animation: kg-scene-reply 3.5s ease-in-out infinite; }
 
 /* 21. GENERAL MOTION */
-@keyframes kg-fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
+@keyframes kg-fade-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes kg-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes kg-soft-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.72; } }
 
-@keyframes kg-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes kg-soft-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.72; }
-}
-
-.kg-animate-fade-up {
-  animation: kg-fade-up 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.kg-animate-fade-in {
-  animation: kg-fade-in 0.5s ease both;
-}
-
-.kg-animate-pulse {
-  animation: kg-soft-pulse 2.5s ease-in-out infinite;
-}
+.kg-animate-fade-up { animation: kg-fade-up 0.65s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.kg-animate-fade-in { animation: kg-fade-in 0.5s ease both; }
+.kg-animate-pulse { animation: kg-soft-pulse 2.5s ease-in-out infinite; }
 
 /* 22. TABLET RESPONSIVENESS */
 @media (max-width: 1024px) {
-  .kg-story-stack {
-    max-width: 100%;
-  }
-
-  .kg-story-card {
-    gap: 20px;
-    padding: 28px;
-  }
+  .kg-story-stack { max-width: 100%; }
+  .kg-story-card { gap: 20px; padding: 28px; }
 }
 
-/* =========================================================
-   23. MOBILE (≤700px)
-   ========================================================= */
+/* 23. MOBILE (<=700px) */
 @media (max-width: 700px) {
-  html {
-    scroll-padding-top: 80px;
-    -webkit-text-size-adjust: 100%;
-  }
+  html { scroll-padding-top: 80px; -webkit-text-size-adjust: 100%; }
 }
 
-/* =========================================================
-   27. INFINITE SCROLL (marquee for products) — COMPLETE
-   (duplicate @keyframes removed below — this is the canonical one)
-   ========================================================= */
-
+/* 27. INFINITE SCROLL */
 @keyframes infinite-scroll {
   from { transform: translate3d(0, 0, 0); }
-  to   { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
 }
 
 .animate-infinite-scroll {
@@ -1137,17 +800,12 @@ h4 {
 
 .animate-infinite-scroll:hover,
 .animate-infinite-scroll:focus-within,
-.animate-infinite-scroll:active {
-  animation-play-state: paused;
-}
+.animate-infinite-scroll:active { animation-play-state: paused; }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-infinite-scroll {
-    animation: none;
-  }
+  .animate-infinite-scroll { animation: none; }
 }
 
-/* ── Slider track wrapper ──────────────────────────────── */
 #home-product-slider-track {
   overflow-x: auto;
   overflow-y: visible;
@@ -1155,66 +813,25 @@ h4 {
   -ms-overflow-style: none;
 }
 
-#home-product-slider-track::-webkit-scrollbar {
-  display: none;
-}
+#home-product-slider-track::-webkit-scrollbar { display: none; }
 
-/* ── Edge fade mask (premium Apple-style) ──────────────── */
 #home-product-slider-track {
-  mask-image: linear-gradient(
-    to right,
-    transparent 0,
-    black 40px,
-    black calc(100% - 40px),
-    transparent 100%
-  );
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent 0,
-    black 40px,
-    black calc(100% - 40px),
-    transparent 100%
-  );
+  mask-image: linear-gradient(to right, transparent 0, black 40px, black calc(100% - 40px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, black 40px, black calc(100% - 40px), transparent 100%);
 }
 
-/* Ensure native form controls stay legible in dark mode */
-.dark input,
-.dark textarea,
-.dark select {
-  color-scheme: dark;
-}
-.dark input::placeholder,
-.dark textarea::placeholder {
-  color: rgb(148 163 184);
-}
-.dark input:focus,
-.dark textarea:focus,
-.dark select:focus {
+.dark input, .dark textarea, .dark select { color-scheme: dark; }
+.dark input::placeholder, .dark textarea::placeholder { color: rgb(148 163 184); }
+.dark input:focus, .dark textarea:focus, .dark select:focus {
   background-color: rgb(15 23 42);
-  color: white;
+  color: rgb(241 245 249);
 }
 
 /* Footer micro-animations */
-@keyframes footer-drift {
-  from { background-position: 0 0; }
-  to   { background-position: 320px 320px; }
-}
-
-@keyframes footer-shimmer {
-  0%, 100% { background-position: 0% 50%; }
-  50%      { background-position: 100% 50%; }
-}
-
-@keyframes footer-breathe {
-  0%, 100% { opacity: 0; transform: scale(0.95); }
-  50%      { opacity: 0.9; transform: scale(1.15); }
-}
-
-@keyframes footer-shake {
-  0%, 100% { transform: translateX(0); }
-  25%      { transform: translateX(-4px); }
-  75%      { transform: translateX(4px); }
-}
+@keyframes footer-drift { from { background-position: 0 0; } to { background-position: 320px 320px; } }
+@keyframes footer-shimmer { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@keyframes footer-breathe { 0%, 100% { opacity: 0; transform: scale(0.95); } 50% { opacity: 0.9; transform: scale(1.15); } }
+@keyframes footer-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 
 @media (prefers-reduced-motion: reduce) {
   .motion-safe\:animate-\[footer-drift_60s_linear_infinite\],
@@ -1224,75 +841,35 @@ h4 {
   }
 }
 
-/* ═══════════════════════════════════════════════════════════
-   28. MOBILE UX HARDENING  (≤ 700px)
-   ═══════════════════════════════════════════════════════════ */
-
+/* 28. MOBILE UX HARDENING (<= 700px) */
 @media (max-width: 700px) {
-  /* ── 28.1 Base font + input zoom fix ─────────────────── */
   html {
     scroll-padding-top: calc(80px + env(safe-area-inset-top, 0px));
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }
 
-  body {
-    font-size: 15.5px;
-    line-height: 1.6;
-  }
+  body { font-size: 15.5px; line-height: 1.6; }
 
-  input,
-  textarea,
-  select,
-  .kg-input {
-    font-size: max(16px, 1em);
-  }
+  input, textarea, select, .kg-input { font-size: max(16px, 1em); }
 
-  /* ── 28.2 Header: safe-area + smaller panel ──────────── */
-  .kg-header {
-    top: 0;
-    padding-top: env(safe-area-inset-top, 0px);
-  }
+  .kg-header { top: 0; padding-top: env(safe-area-inset-top, 0px); }
 
-  .kg-header .kg-header-panel,
-  .kg-h-panel {
+  .kg-header .kg-header-panel, .kg-h-panel {
     padding-inline: 0.75rem;
     border-radius: 20px;
     min-height: 60px;
-    transition: background 0.25s ease, border-color 0.25s ease,
-      box-shadow 0.25s ease;
+    transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
   }
 
-  .kg-header-scrolled .kg-header-panel,
-  .kg-h-scrolled .kg-h-panel {
-    min-height: 60px;
-  }
+  .kg-header-scrolled .kg-header-panel, .kg-h-scrolled .kg-h-panel { min-height: 60px; }
+  .kg-h-tagline { display: none; }
+  .kg-h-wordmark { font-size: 17px; letter-spacing: -0.05em; }
 
-  .kg-h-tagline {
-    display: none;
-  }
+  .kg-h-navlink { min-height: 44px; padding: 12px 14px; font-size: 13px; }
+  .kg-h-mobilelink { min-height: 48px; padding: 14px 14px; font-size: 14px; }
 
-  .kg-h-wordmark {
-    font-size: 17px;
-    letter-spacing: -0.05em;
-  }
-
-  /* ── 28.3 Touch targets ≥ 44px ───────────────────────── */
-  .kg-h-navlink {
-    min-height: 44px;
-    padding: 12px 14px;
-    font-size: 13px;
-  }
-
-  .kg-h-mobilelink {
-    min-height: 48px;
-    padding: 14px 14px;
-    font-size: 14px;
-  }
-
-  .kg-h-action,
-  .kg-h-login,
-  .kg-h-sell {
+  .kg-h-action, .kg-h-login, .kg-h-sell {
     min-height: 44px;
     min-width: 44px;
     display: inline-flex;
@@ -1300,17 +877,8 @@ h4 {
     justify-content: center;
   }
 
-  /* ── 28.4 Story cards: unstack + de-sticky ───────────── */
-  .kg-story-stack {
-    gap: 18px;
-    max-width: 100%;
-  }
-
-  .kg-story-step,
-  .kg-story-card {
-    position: relative;
-    top: auto;
-  }
+  .kg-story-stack { gap: 18px; max-width: 100%; }
+  .kg-story-step, .kg-story-card { position: relative; top: auto; }
 
   .kg-story-card {
     grid-template-columns: minmax(0, 1fr);
@@ -1321,9 +889,7 @@ h4 {
     transform: none;
   }
 
-  .kg-story-card:last-child {
-    margin-bottom: 0;
-  }
+  .kg-story-card:last-child { margin-bottom: 0; }
 
   .kg-story-copy {
     width: 100%;
@@ -1334,8 +900,7 @@ h4 {
     text-align: left;
   }
 
-  .kg-story-title,
-  .kg-story-heading {
+  .kg-story-title, .kg-story-heading {
     font-size: clamp(24px, 6vw, 34px);
     line-height: 1.08;
     margin-top: 14px;
@@ -1347,18 +912,9 @@ h4 {
     max-width: 40ch;
   }
 
-  .kg-story-visual {
-    min-height: 200px;
-    padding: 10px;
-    border-radius: 18px;
-  }
+  .kg-story-visual { min-height: 200px; padding: 10px; border-radius: 18px; }
+  .kg-story-scene { min-height: 180px; border-radius: 16px; }
 
-  .kg-story-scene {
-    min-height: 180px;
-    border-radius: 16px;
-  }
-
-  /* ── 28.5 Slider: drop mask on mobile ────────────────── */
   #home-product-slider-track {
     mask-image: none;
     -webkit-mask-image: none;
@@ -1367,110 +923,48 @@ h4 {
     overscroll-behavior-x: contain;
   }
 
-  /* ── 28.6 Glass blur is expensive on low-end Android ─── */
-  .glass,
-  .glass-soft,
-  .glass-strong {
+  .glass, .glass-soft, .glass-strong {
     -webkit-backdrop-filter: blur(12px) saturate(140%);
     backdrop-filter: blur(12px) saturate(140%);
   }
 
-  /* ── 28.7 Section paddings — cap the desktop ones ────── */
-  .kg-story-section {
-    padding-top: 3.5rem;
-    padding-bottom: 3.5rem;
-  }
+  .kg-story-section { padding-top: 3.5rem; padding-bottom: 3.5rem; }
 }
 
-/* ═══════════════════════════════════════════════════════════
-   28b. Very small phones (≤ 400px)  — tight wordmark
-   ═══════════════════════════════════════════════════════════ */
+/* 28b. Very small phones (<= 400px) */
 @media (max-width: 400px) {
-  .kg-h-wordmark {
-    font-size: 15.5px;
-  }
-
-  .kg-h-panel {
-    padding-inline: 0.5rem;
-  }
-
-  .kg-story-title,
-  .kg-story-heading {
-    font-size: clamp(21px, 6.4vw, 26px);
-  }
-
-  .kg-story-copy {
-    padding: 18px;
-  }
-
-  .kg-story-description {
-    font-size: 15px;
-  }
+  .kg-h-wordmark { font-size: 15.5px; }
+  .kg-h-panel { padding-inline: 0.5rem; }
+  .kg-story-title, .kg-story-heading { font-size: clamp(21px, 6.4vw, 26px); }
+  .kg-story-copy { padding: 18px; }
+  .kg-story-description { font-size: 15px; }
 }
 
-/* ═══════════════════════════════════════════════════════════
-   28c. Touch-only devices — remove hover-only transforms
-   ═══════════════════════════════════════════════════════════ */
+/* 28c. Touch-only devices */
 @media (hover: none) and (pointer: coarse) {
-  .kg-card-interactive:hover {
-    transform: none;
-    box-shadow: var(--card-shadow);
-  }
-  .kg-h-sell:hover {
-    transform: none;
-    filter: none;
-  }
-  .kg-h-action:hover {
-    transform: none;
-  }
+  .kg-card-interactive:hover { transform: none; box-shadow: var(--card-shadow); }
+  .kg-h-sell:hover { transform: none; filter: none; }
+  .kg-h-action:hover { transform: none; }
 }
 
-/* ═══════════════════════════════════════════════════════════
-   28d. Reduced-motion — also neutralize safe-motion classes
-   ═══════════════════════════════════════════════════════════ */
+/* 28d. Reduced-motion */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-  }
-
-  .kg-animate-fade-up,
-  .kg-animate-fade-in,
-  .kg-animate-pulse {
+  *, *::before, *::after { scroll-behavior: auto !important; }
+  .kg-animate-fade-up, .kg-animate-fade-in, .kg-animate-pulse {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
   }
 }
 
-/* ═══════════════════════════════════════════════════════════
-   29. MOBILE FIX LAYER  (append — fixes reported bugs)
-   ═══════════════════════════════════════════════════════════ */
-
-/* Root / dvh fallback chain */
-#root,
-body {
-  min-height: 100vh;    /* fallback */
-  min-height: 100dvh;   /* modern */
-}
-.kg-story-title,
-.kg-story-heading {
-  text-wrap: balance;
-}
-input:-webkit-autofill,
-input:-webkit-autofill:focus {
+/* 29. MOBILE FIX LAYER */
+#root, body { min-height: 100vh; min-height: 100dvh; }
+.kg-story-title, .kg-story-heading { text-wrap: balance; }
+input:-webkit-autofill, input:-webkit-autofill:focus {
   -webkit-text-fill-color: var(--input-text);
   transition: background-color 9999s ease-out;
 }
 
-/* ── 29.1 HEADER PILL: prevent action-cluster clipping ─────
-   Root cause: flex children default to min-width:auto, so the
-   brand + nav + actions could not shrink; the pill's rounded
-   corners then visually clipped the "Sell" button. We now
-   enforce min-width:0 on shrinkable children, flex-shrink:0 on
-   the action cluster, and let the brand truncate safely.       */
-.kg-header .kg-header-panel,
-.kg-h-panel {
+.kg-header .kg-header-panel, .kg-h-panel {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1479,28 +973,12 @@ input:-webkit-autofill:focus {
   min-width: 0;
 }
 
-/* Anything inside the pill that should be allowed to shrink */
-.kg-header .kg-header-panel > *,
-.kg-h-panel > * {
-  min-width: 0;
-}
+.kg-header .kg-header-panel > *, .kg-h-panel > * { min-width: 0; }
 
-/* Brand cluster: may shrink but never collapse to zero */
-.kg-h-brand,
-.kg-h-brand-wrap {
-  flex-shrink: 1;
-  min-width: 0;
-  overflow: hidden;
-}
+.kg-h-brand, .kg-h-brand-wrap { flex-shrink: 1; min-width: 0; overflow: hidden; }
+.kg-h-wordmark { overflow: hidden; text-overflow: ellipsis; }
 
-.kg-h-wordmark {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* Action cluster (login / sell / theme / burger): never shrink */
-.kg-h-actions,
-.kg-h-action-cluster {
+.kg-h-actions, .kg-h-action-cluster {
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
@@ -1508,194 +986,55 @@ input:-webkit-autofill:focus {
   min-width: 0;
 }
 
-/* Nav items should never push actions off-screen */
-.kg-h-nav {
-  flex-shrink: 1;
-  min-width: 0;
-  overflow: hidden;
-}
+.kg-h-nav { flex-shrink: 1; min-width: 0; overflow: hidden; }
 
-/* ── 29.2 HEADER SCROLL-CONDENSE: fix broken class pairing ──
-   The base styles define TWO variants:
-     .kg-header-scrolled .kg-header-panel
-     .kg-h-scrolled   .kg-h-panel
-   Browsers apply whichever matches; but padding never shrank,
-   so on scroll the pill "jumped". We smooth it.              */
-.kg-header-scrolled .kg-header-panel,
-.kg-h-scrolled .kg-h-panel {
+.kg-header-scrolled .kg-header-panel, .kg-h-scrolled .kg-h-panel {
   padding-block: 0.25rem;
-  transition:
-    background 0.3s ease,
-    border-color 0.3s ease,
-    box-shadow 0.3s ease,
-    min-height 0.3s ease,
-    padding 0.3s ease;
+  transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, min-height 0.3s ease, padding 0.3s ease;
 }
 
-/* ── 29.3 SAFE-AREA for sticky header ─────────────────────
-   Correct pattern: the wrapper gets padding-top so the pill
-   sits BELOW the notch, while `top: 0` keeps sticky pinned.   */
 @supports (padding: env(safe-area-inset-top)) {
-  .kg-header {
-    top: 0;
-    padding-top: env(safe-area-inset-top, 0px);
-  }
+  .kg-header { top: 0; padding-top: env(safe-area-inset-top, 0px); }
 }
 
-/* ── 29.4 TABLET TIER (701–900px) ────────────────────────
-   Previously: tagline visible, wordmark clamped at 1.5vw,
-   no shrink → header overflowed on iPad mini / landscape
-   phones. Now: tagline hidden, wordmark sized, nav compact.   */
 @media (min-width: 701px) and (max-width: 900px) {
-  .kg-h-tagline {
-    display: none;
-  }
-
-  .kg-h-wordmark {
-    font-size: 18px;
-    letter-spacing: -0.05em;
-  }
-
-  .kg-h-navlink {
-    padding: 10px 9px;
-    font-size: 12px;
-  }
-
-  .kg-header .kg-header-panel,
-  .kg-h-panel {
-    padding-inline: 0.85rem;
-  }
+  .kg-h-tagline { display: none; }
+  .kg-h-wordmark { font-size: 18px; letter-spacing: -0.05em; }
+  .kg-h-navlink { padding: 10px 9px; font-size: 12px; }
+  .kg-header .kg-header-panel, .kg-h-panel { padding-inline: 0.85rem; }
 }
 
-/* ── 29.5 MOBILE HEADER: guarantee actions fit ───────────
-   At ≤ 700px: hide "Sell" text and the inline nav; those live
-   in the mobile menu. At ≤ 380px: also drop the "Login" label,
-   keeping only icon buttons so the wordmark + burger always fit. */
 @media (max-width: 700px) {
-  /* Inline nav is replaced by the burger menu — hide it to
-     free horizontal space for the action cluster. */
-  .kg-h-nav {
-    display: none !important;
-  }
-
-  /* Sell button: compact pill, never shrinks */
-  .kg-h-sell {
-    flex-shrink: 0;
-    padding-inline: 12px;
-    font-size: 12px;
-    white-space: nowrap;
-  }
-
-  /* Ensure the panel never exceeds viewport */
-  .kg-header .kg-header-panel,
-  .kg-h-panel {
-    width: 100%;
-    max-width: 100%;
-    box-sizing: border-box;
-  }
+  .kg-h-nav { display: none !important; }
+  .kg-h-sell { flex-shrink: 0; padding-inline: 12px; font-size: 12px; white-space: nowrap; }
+  .kg-header .kg-header-panel, .kg-h-panel { width: 100%; max-width: 100%; box-sizing: border-box; }
 }
 
 @media (max-width: 380px) {
-  /* Very small: hide textual label on sell button — keep icon */
-  .kg-h-sell .kg-h-sell-label {
-    display: none;
-  }
-
-  .kg-h-wordmark {
-    font-size: 15px;
-  }
-
-  .kg-h-panel {
-    padding-inline: 0.45rem;
-    gap: 0.25rem;
-  }
-
-  .kg-h-action,
-  .kg-h-login,
-  .kg-h-sell {
-    min-width: 40px;
-    padding-inline: 8px;
-  }
+  .kg-h-sell .kg-h-sell-label { display: none; }
+  .kg-h-wordmark { font-size: 15px; }
+  .kg-h-panel { padding-inline: 0.45rem; gap: 0.25rem; }
+  .kg-h-action, .kg-h-login, .kg-h-sell { min-width: 40px; padding-inline: 8px; }
 }
 
-/* ── 29.6 STORY CARD: kill the dead 24vh gap on mobile ───
-   Root cause: base rule had margin-bottom: 24vh; mobile rule
-   set margin-bottom: 20px but .kg-story-card:last-child still
-   inherited margin-bottom: 0 from base — fine — but the 24vh
-   on non-last cards was only partially overridden because of
-   selector specificity ties. Re-assert explicitly here.       */
 @media (max-width: 700px) {
-  .kg-story-card {
-    margin-bottom: 20px !important;
-  }
-  .kg-story-card:last-child {
-    margin-bottom: 0 !important;
-  }
+  .kg-story-card { margin-bottom: 20px !important; }
+  .kg-story-card:last-child { margin-bottom: 0 !important; }
 }
 
-/* ── 29.7 OVERFLOW GUARD: stop body-level horizontal bleed ─
-   `overflow-x: clip` + `min-width: 320px` allowed content at
-   320px to push past the pill's rounded corner. We clamp
-   everything inside the header.                               */
-.kg-header,
-.kg-header .kg-header-panel,
-.kg-h-panel {
-  overflow: hidden;
-}
+.kg-header, .kg-header .kg-header-panel, .kg-h-panel { overflow: hidden; }
+.kg-h-dropdown, .kg-h-mobile-menu { overflow: visible; }
 
-/* ...but the burger dropdown menu must be able to escape the
-   pill vertically on mobile. Ensure dropdowns are rendered in
-   a portal OR set overflow: visible on the dropdown itself.    */
-.kg-h-dropdown,
-.kg-h-mobile-menu {
-  overflow: visible;
-}
-
-/* ── 29.8 WORDMARK / TAGLINE COLLISION GUARD ─────────────
-   When `.kg-h-tagline` is visible (desktop), prevent it from
-   overlapping the wordmark at tight widths.                   */
 @media (max-width: 1024px) {
-  .kg-h-tagline {
-    letter-spacing: 0.1em;
-  }
+  .kg-h-tagline { letter-spacing: 0.1em; }
 }
 
-/* ── 29.9 INPUT FOCUS: prevent layout shift on iOS ───────
-   iOS focus-zoom fires when computed font-size < 16px. We
-   already lift it, but explicitly pin `line-height` so the
-   pill doesn't jump when an input in the header gains focus.  */
-input,
-textarea,
-select,
-.kg-input {
-  line-height: 1.4;
-}
+input, textarea, select, .kg-input { line-height: 1.4; }
+html, body, #root { max-width: 100%; }
+.kg-story-visual, .kg-story-scene { max-width: 100%; }
+.kg-story-scene-svg, .kg-story-art { max-width: 100%; height: auto; }
 
-/* ── 29.10 BODY: belt-and-braces against horizontal scroll ─
-   `overflow-x: clip` is correct (doesn't create scroll ctx),
-   but some WebKit versions mis-handle it. Add `max-width`.    */
-html,
-body,
-#root {
-  max-width: 100%;
-}
-
-/* ── 29.11 STORY VISUAL: prevent SVG overflow on small ───*/
-.kg-story-visual,
-.kg-story-scene {
-  max-width: 100%;
-}
-
-.kg-story-scene-svg,
-.kg-story-art {
-  max-width: 100%;
-  height: auto;
-}
-/* ═══════════════════════════════════════════════════════════
-   HOME RENT STORY — 3D scene assets
-   ═══════════════════════════════════════════════════════════ */
-
-/* ── Shared stage ── */
+/* HOME RENT STORY — 3D scene assets */
 .kg-scene3d__stage {
   position: relative;
   display: flex;
@@ -1706,211 +1045,61 @@ body,
   perspective: 900px;
 }
 
-/* ── HOUSE ── */
-.kg-3d-house {
-  position: relative;
-  width: 110px;
-  height: 90px;
-  transform: rotateY(-12deg) rotateX(4deg);
-  animation: kg-scene-float 3.5s ease-in-out infinite;
-}
-.kg-3d-house__body {
-  position: absolute;
-  bottom: 0;
-  left: 10px;
-  width: 90px;
-  height: 58px;
-  background: linear-gradient(160deg, #f4f8fb 0%, #d7e5ee 100%);
-  border-radius: 4px;
-  box-shadow: 0 12px 24px -12px rgba(16, 36, 54, 0.35);
-}
-.kg-3d-house__roof {
-  position: absolute;
-  top: -8px;
-  left: 0;
-  width: 0;
-  height: 0;
-  border-left: 55px solid transparent;
-  border-right: 55px solid transparent;
-  border-bottom: 34px solid #39778f;
-  filter: drop-shadow(0 -3px 4px rgba(57, 119, 143, 0.35));
-}
-.kg-3d-house__door {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 20px;
-  height: 32px;
-  background: linear-gradient(180deg, #569ab5, #39778f);
-  border-radius: 2px 2px 0 0;
-}
-.kg-3d-house__window {
-  position: absolute;
-  top: 12px;
-  width: 16px;
-  height: 16px;
-  background: #6ec5c9;
-  border: 2px solid #ffffff;
-  border-radius: 2px;
-  box-shadow: inset 0 0 4px rgba(16, 36, 54, 0.2);
-}
+.kg-3d-house { position: relative; width: 110px; height: 90px; transform: rotateY(-12deg) rotateX(4deg); animation: kg-scene-float 3.5s ease-in-out infinite; }
+.kg-3d-house__body { position: absolute; bottom: 0; left: 10px; width: 90px; height: 58px; background: linear-gradient(160deg, #f4f8fb 0%, #d7e5ee 100%); border-radius: 4px; box-shadow: 0 12px 24px -12px rgba(16, 36, 54, 0.35); }
+.kg-3d-house__roof { position: absolute; top: -8px; left: 0; width: 0; height: 0; border-left: 55px solid transparent; border-right: 55px solid transparent; border-bottom: 34px solid #39778f; filter: drop-shadow(0 -3px 4px rgba(57, 119, 143, 0.35)); }
+.kg-3d-house__door { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 20px; height: 32px; background: linear-gradient(180deg, #569ab5, #39778f); border-radius: 2px 2px 0 0; }
+.kg-3d-house__window { position: absolute; top: 12px; width: 16px; height: 16px; background: #6ec5c9; border: 2px solid #ffffff; border-radius: 2px; box-shadow: inset 0 0 4px rgba(16, 36, 54, 0.2); }
 .kg-3d-house__window--l { left: 12px; }
 .kg-3d-house__window--r { right: 12px; }
-.kg-3d-house__chimney {
-  position: absolute;
-  top: -4px;
-  right: 18px;
-  width: 12px;
-  height: 20px;
-  background: #874321;
-  border-radius: 2px;
-}
+.kg-3d-house__chimney { position: absolute; top: -4px; right: 18px; width: 12px; height: 20px; background: #874321; border-radius: 2px; }
 
-/* ── CAMERA (teal variant) ── */
-.kg-3d-camera--teal {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  transform: rotate(-8deg) scale(0.85);
-  animation: kg-scene-float 3.5s ease-in-out infinite 0.6s;
-}
-.kg-3d-camera--teal .kg-3d-camera__body {
-  background: linear-gradient(150deg, #6ec5c9, #39778f);
-}
+.kg-3d-camera--teal { position: absolute; top: 12px; right: 12px; transform: rotate(-8deg) scale(0.85); animation: kg-scene-float 3.5s ease-in-out infinite 0.6s; }
+.kg-3d-camera--teal .kg-3d-camera__body { background: linear-gradient(150deg, #6ec5c9, #39778f); }
 
-/* ── BADGE (teal variant) ── */
-.kg-3d-badge--teal {
-  background: linear-gradient(150deg, #569ab5, #39778f) !important;
-  font-size: 18px !important;
-}
+.kg-3d-badge--teal { background: linear-gradient(150deg, #569ab5, #39778f) !important; font-size: 18px !important; }
+.kg-3d-card--teal { border-color: rgba(57, 119, 143, 0.25) !important; }
+.kg-3d-card__img--teal { background: linear-gradient(160deg, #d7e5ee, #b8d4e0) !important; }
+.kg-3d-card__mount--teal { background: linear-gradient(160deg, #39778f, #2a5d70) !important; }
+.kg-3d-card__sun--teal { background: radial-gradient(circle, #6ec5c9, #569ab5) !important; }
+.kg-3d-arrow--teal { background: linear-gradient(135deg, #569ab5, #39778f) !important; }
+.kg-3d-check--teal { background: linear-gradient(150deg, #6ec5c9, #569ab5) !important; }
 
-/* ── CARD (teal variant) ── */
-.kg-3d-card--teal {
-  border-color: rgba(57, 119, 143, 0.25) !important;
-}
-.kg-3d-card__img--teal {
-  background: linear-gradient(160deg, #d7e5ee, #b8d4e0) !important;
-}
-.kg-3d-card__mount--teal {
-  background: linear-gradient(160deg, #39778f, #2a5d70) !important;
-}
-.kg-3d-card__sun--teal {
-  background: radial-gradient(circle, #6ec5c9, #569ab5) !important;
-}
-
-/* ── ARROW (teal) ── */
-.kg-3d-arrow--teal {
-  background: linear-gradient(135deg, #569ab5, #39778f) !important;
-}
-
-/* ── CHECK (teal) ── */
-.kg-3d-check--teal {
-  background: linear-gradient(150deg, #6ec5c9, #569ab5) !important;
-}
-
-/* ── KEY (replaces bag) ── */
-.kg-3d-key {
-  position: absolute;
-  bottom: 14px;
-  right: 18px;
-  width: 64px;
-  height: 64px;
-  animation: kg-scene-float 3.5s ease-in-out infinite;
-}
-.kg-3d-key__ring {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 28px;
-  height: 28px;
-  border: 5px solid #c9a24a;
-  border-radius: 50%;
-  background: transparent;
-  box-shadow: 0 4px 10px -3px rgba(201, 162, 74, 0.5);
-}
-.kg-3d-key__shaft {
-  position: absolute;
-  top: 12px;
-  left: 26px;
-  width: 34px;
-  height: 6px;
-  background: linear-gradient(180deg, #e0b95a, #b8923f);
-  border-radius: 2px;
-}
-.kg-3d-key__tooth {
-  position: absolute;
-  width: 6px;
-  height: 14px;
-  background: linear-gradient(180deg, #e0b95a, #b8923f);
-  border-radius: 0 0 2px 2px;
-}
+.kg-3d-key { position: absolute; bottom: 14px; right: 18px; width: 64px; height: 64px; animation: kg-scene-float 3.5s ease-in-out infinite; }
+.kg-3d-key__ring { position: absolute; top: 0; left: 0; width: 28px; height: 28px; border: 5px solid #c9a24a; border-radius: 50%; background: transparent; box-shadow: 0 4px 10px -3px rgba(201, 162, 74, 0.5); }
+.kg-3d-key__shaft { position: absolute; top: 12px; left: 26px; width: 34px; height: 6px; background: linear-gradient(180deg, #e0b95a, #b8923f); border-radius: 2px; }
+.kg-3d-key__tooth { position: absolute; width: 6px; height: 14px; background: linear-gradient(180deg, #e0b95a, #b8923f); border-radius: 0 0 2px 2px; }
 .kg-3d-key__tooth--1 { top: 18px; left: 44px; }
 .kg-3d-key__tooth--2 { top: 18px; left: 52px; height: 10px; }
+.kg-3d-chat__avatar--landlord { background: linear-gradient(150deg, #6ec5c9, #39778f) !important; }
+.kg-3d-chat__bubble--teal { background: linear-gradient(150deg, #39778f, #2a5d70) !important; }
 
-/* ── CHAT (landlord avatar + teal bubble) ── */
-.kg-3d-chat__avatar--landlord {
-  background: linear-gradient(150deg, #6ec5c9, #39778f) !important;
-}
-.kg-3d-chat__bubble--teal {
-  background: linear-gradient(150deg, #39778f, #2a5d70) !important;
-}
-/* ═══════════════════════════════════════════════════════════
-   30. DROPDOWN / MENU CLICK FIX
-   Undoes side-effects of §29.7 that broke the account menu.
-   ═══════════════════════════════════════════════════════════ */
+/* 30. DROPDOWN / MENU CLICK FIX */
+.kg-header .kg-header-panel, .kg-h-panel { overflow: visible; }
+.kg-header { overflow-x: clip; }
 
-/* 1. DO NOT clip the pill — that was hiding absolute dropdowns.
-      Use `overflow-x: clip` on the *header section* instead. */
-.kg-header .kg-header-panel,
-.kg-h-panel {
-  overflow: visible;
-}
-
-/* 2. Belt-and-braces: the header root still prevents horizontal bleed */
-.kg-header {
-  overflow-x: clip;
-}
-
-/* 3. Any dropdown rendered inside the header must be able to escape
-      the pill vertically AND stack above page content. */
-.kg-h-dropdown,
-.kg-h-mobile-menu,
-[data-kg-dropdown] {
+.kg-h-dropdown, .kg-h-mobile-menu, [data-kg-dropdown] {
   position: absolute;
   z-index: 200;
   overflow: visible;
-  /* Safari: backdrop-filter can suppress pointer events on abs children —
-     opting these out of the parent's blur context fixes the "dead click" */
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   isolation: isolate;
 }
 
-/* 4. The button that OPENS the menu must establish a positioning
-      context so the dropdown anchors correctly, and must be above
-      neighbouring elements so its click lands. */
-.kg-h-account,
-.kg-h-account-trigger,
-.kg-h-menu-trigger {
+.kg-h-account, .kg-h-account-trigger, .kg-h-menu-trigger {
   position: relative;
   z-index: 210;
   pointer-events: auto;
   cursor: pointer;
 }
 
-/* 5. When the pill uses backdrop-filter, Safari can drop pointer
-      events on absolutely-positioned children. Neutralise that
-      for the account cluster only. */
-.kg-h-actions,
-.kg-h-action-cluster {
+.kg-h-actions, .kg-h-action-cluster {
   position: relative;
   z-index: 205;
   isolation: auto;
 }
 
-/* 6. Absolutely-ensure the account menu is hoverable + clickable
-      on all devices. */
 @media (hover: hover) and (pointer: fine) {
   .kg-h-account:hover .kg-h-dropdown,
   .kg-h-account-trigger:hover + .kg-h-dropdown {
@@ -1921,87 +1110,35 @@ body,
   }
 }
 
-/* 7. When the menu is open (class added by React), it must be
-      above everything. */
-.kg-h-dropdown.is-open,
-.kg-h-mobile-menu.is-open {
+.kg-h-dropdown.is-open, .kg-h-mobile-menu.is-open {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
   z-index: 250;
 }
 
-/* 8. Defensive: any focusable child in the menu must be reachable */
-.kg-h-dropdown :is(a, button),
-.kg-h-mobile-menu :is(a, button) {
+.kg-h-dropdown :is(a, button), .kg-h-mobile-menu :is(a, button) {
   pointer-events: auto;
   cursor: pointer;
 }
-/* ═══════════════════════════════════════════════════════════════
-   ANALYTICS CARD — animation utilities
-   ═══════════════════════════════════════════════════════════════ */
-@keyframes kgFlash {
-  0%   { opacity: 0; transform: translateX(-100%); }
-  40%  { opacity: 1; }
-  100% { opacity: 0; transform: translateX(100%); }
-}
 
-@keyframes kgBarPop {
-  from { transform: scaleY(0); opacity: 0; }
-  to   { transform: scaleY(1); opacity: 1; }
-}
+/* ANALYTICS CARD — animation utilities */
+@keyframes kgFlash { 0% { opacity: 0; transform: translateX(-100%); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateX(100%); } }
+@keyframes kgBarPop { from { transform: scaleY(0); opacity: 0; } to { transform: scaleY(1); opacity: 1; } }
+@keyframes kgScanLine { 0% { top: 0; opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+@keyframes kgTicker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
 
-@keyframes kgScanLine {
-  0%   { top: 0; opacity: 0; }
-  20%  { opacity: 1; }
-  80%  { opacity: 1; }
-  100% { top: 100%; opacity: 0; }
-}
-
-@keyframes kgTicker {
-  0%   { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-
-/* Respect reduced-motion */
 @media (prefers-reduced-motion: reduce) {
-  [class*="kgFlash"],
-  [class*="kgBarPop"],
-  [class*="kgScanLine"],
-  [class*="kgTicker"] {
-    animation: none !important;
-  }
-}
-/* ═══════════════════════════════════════════════════════════
-   31. NAV DROPDOWN VISIBILITY FIX (FINAL)
-   ═══════════════════════════════════════════════════════════ */
-
-/* Header must never clip */
-.kg-h-root,
-.kg-header {
-  overflow: visible !important;
+  [class*="kgFlash"], [class*="kgBarPop"], [class*="kgScanLine"], [class*="kgTicker"] { animation: none !important; }
 }
 
-.kg-h-panel,
-.kg-header-panel {
-  overflow: visible !important;
-}
+/* 31. NAV DROPDOWN VISIBILITY FIX (FINAL) */
+.kg-h-root, .kg-header { overflow: visible !important; }
+.kg-h-panel, .kg-header-panel { overflow: visible !important; }
+.kg-h-nav { overflow: visible !important; }
+.kg-h-nav > div { position: relative; z-index: 1; }
+.kg-h-nav > div:hover { z-index: 300; }
 
-/* Parent wrapper must be a stacking context above siblings */
-.kg-h-nav {
-  overflow: visible !important;
-}
-
-.kg-h-nav > div {
-  position: relative;
-  z-index: 1;
-}
-
-.kg-h-nav > div:hover {
-  z-index: 300;
-}
-
-/* The dropdown itself: force it visible, above everything */
 .kg-h-nav [role="menu"] {
   position: absolute !important;
   top: calc(100% + 12px) !important;
@@ -2019,7 +1156,6 @@ body,
   backdrop-filter: none !important;
 }
 
-/* Ensure children inside the dropdown render */
 .kg-h-nav [role="menu"] a {
   display: flex !important;
   visibility: visible !important;
@@ -2027,16 +1163,21 @@ body,
   pointer-events: auto !important;
 }
 
-/* Kill any ancestor transform that creates a containing block */
-.kg-h-panel,
-.kg-h-nav,
-.kg-h-nav > div {
+.kg-h-panel, .kg-h-nav, .kg-h-nav > div {
   transform: none !important;
   filter: none !important;
   perspective: none !important;
 }
 
-/* The invisible hover bridge stays */
-.kg-h-nav [role="menu"] > span[aria-hidden="true"] {
-  display: block !important;
+.kg-h-nav [role="menu"] > span[aria-hidden="true"] { display: block !important; }
+
+input[type="search"]:focus, input[type="search"]:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+.kug-story-paragraph {
+  animation: kug-story-paragraph 15s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.kug-story-underline {
+  animation: kug-story-underline 15s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
