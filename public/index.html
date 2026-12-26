@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="rw">
+  <head>
+    <meta charset="UTF-8" />
+
+    <!-- GOOGLE SEARCH CONSOLE VERIFICATION -->
+    <meta
+      name="google-site-verification"
+      content="3gKpOzqyC--DhjwHVs_4Q86-gSEwGqXubl0NWfwB9CI"
+    />
+
+    <!-- KUGURISHA FAVICONS: vector first, raster fallbacks -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    />
+
+    <meta
+      name="theme-color"
+      content="#eff0f2"
+    />
+
+    <!-- SEO META DESCRIPTIONS -->
+    <meta
+      name="description"
+      content="Gura,Gurisha,Kodesha. kugurisha.com ni urubuga ruhuza abafite ibyo bashaka kugurisha,Gukodesha..,electronics,Amazu,ubutaka ni bindi byose ,Fata amafoto werekane icyufite ubone abakigura."
+    />
+
+    <!-- OPEN GRAPH FOR SOCIAL & SEARCH BRANDING -->
+    <meta
+      property="og:title"
+      content="Kugurisha | ushyiraho ikintu cyose kikagurwa"
+    />
+    <meta
+      property="og:description"
+      content="Gura,Gurisha,Kodesha kuri kugurisha.com."
+    />
+    <meta
+      property="og:type"
+      content="website"
+    />
+    <meta
+      property="og:url"
+      content="https://www.kugurisha.com"
+    />
+    <!-- Updated to point to PNG for Google & social media -->
+    <meta
+      property="og:image"
+      content="https://www.kugurisha.com/kugurisha-logo-1024.png"
+    />
+
+    <!-- Schema.org Organization Logo (Updated to point to PNG) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "url": "https://www.kugurisha.com",
+      "logo": "https://www.kugurisha.com/kugurisha-logo-1024.png"
+    }
+    </script>
+
+    <title>Kugurisha | urubuga ushyiraho ikintu cyose kikagurwa</title>
+
+    <!--
+      Apply the saved theme BEFORE React loads.
+      Light is now the default for first-time users.
+      This prevents any theme flash on page load.
+    -->
+    <script>
+      (() => {
+        try {
+          const savedTheme =
+            localStorage.getItem("kugurisha-theme")
+
+          const theme =
+            savedTheme === "light" ||
+            savedTheme === "dark"
+              ? savedTheme
+              : "light"
+
+          document.documentElement.setAttribute(
+            "data-theme",
+            theme
+          )
+
+          document.documentElement.style.colorScheme =
+            theme
+
+          if (theme === "dark") {
+            document.documentElement.classList.add("dark")
+          } else {
+            document.documentElement.classList.remove("dark")
+          }
+
+          const themeColorMeta = document.querySelector(
+            'meta[name="theme-color"]'
+          )
+          if (themeColorMeta) {
+            themeColorMeta.setAttribute(
+              "content",
+              theme === "dark" ? "#111827" : "#eff0f2"
+            )
+          }
+        } catch {
+          document.documentElement.setAttribute(
+            "data-theme",
+            "light"
+          )
+
+          document.documentElement.style.colorScheme =
+            "light"
+
+          document.documentElement.classList.remove("dark")
+        }
+      })()
+    </script>
+
+    <style>
+      html,
+      body {
+        background-color: #eff0f2;
+      }
+
+      html.dark,
+      html.dark body {
+        background-color: #111827;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div id="root"></div>
+
+    <script
+      type="module"
+      src="/src/main.tsx"
+    ></script>
+  </body>
+</html>
