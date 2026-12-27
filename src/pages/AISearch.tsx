@@ -1,8 +1,11 @@
-import { useEffect, useState, useRef, useMemo, type KeyboardEvent, type ReactNode } from "react"
+import { useEffect, useState, useRef, useMemo, useCallback, type KeyboardEvent, type ReactNode } from "react"
 import { Link, useLocation, useNavigate } from "react-router-dom"
 import { FunctionsHttpError } from "@supabase/supabase-js"
 import { supabase } from "../services/supabase"
 
+// ---------------------------------------------------------------------------
+// TYPES
+// ---------------------------------------------------------------------------
 type ListingImage = {
   url?: string | null
   image_url?: string | null
@@ -70,45 +73,16 @@ const EMPTY_INTENT: SearchIntent = {
 }
 
 const STOP_WORDS = new Set([
-  "ndashaka",
-  "nshaka",
-  "mfite",
-  "mufite",
-  "hari",
-  "haboneka",
-  "ikintu",
-  "ibicuruzwa",
-  "byose",
-  "ubu",
-  "none",
-  "kuri",
-  "mu",
-  "ku",
-  "na",
-  "cyangwa",
-  "iri",
-  "uri",
-  "ari",
-  "nziza",
-  "cyiza",
-  "i",
-  "want",
-  "looking",
-  "for",
-  "need",
-  "have",
-  "any",
-  "all",
-  "listings",
-  "items",
-  "now",
-  "show",
-  "me",
-  "what",
-  "do",
-  "you",
+  "ndashaka", "nshaka", "mfite", "mufite", "hari", "haboneka", "ikintu",
+  "ibicuruzwa", "byose", "ubu", "none", "kuri", "mu", "ku", "na",
+  "cyangwa", "iri", "uri", "ari", "nziza", "cyiza", "i",
+  "want", "looking", "for", "need", "have", "any", "all", "listings",
+  "items", "now", "show", "me", "what", "do", "you",
 ])
 
+// ---------------------------------------------------------------------------
+// ICONS
+// ---------------------------------------------------------------------------
 type IconProps = { className?: string }
 const Icon = {
   ArrowLeft: ({ className = "w-4 h-4" }: IconProps) => (
@@ -135,9 +109,6 @@ const Icon = {
   Trash: ({ className = "w-4 h-4" }: IconProps) => (
     <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}><path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
   ),
-  Menu: ({ className = "w-4 h-4" }: IconProps) => (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}><path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
-  ),
   Pin: ({ className = "w-4 h-4" }: IconProps) => (
     <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}><path strokeLinecap="round" strokeLinejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" /></svg>
   ),
@@ -152,8 +123,20 @@ const Icon = {
   ),
 }
 
+// ---------------------------------------------------------------------------
+// FORMATTING UTILITIES
+// ---------------------------------------------------------------------------
 function stripRawStars(text: string): string {
   return text.replace(/\*\*/g, "").replace(/\*/g, "")
+}
+
+// Defense-in-depth: strip route-path leakage from AI output before render
+function sanitizeAiText(text: string): string {
+  return text
+    .replace(/\(?\s*https?:\/\/[^\s)]+\)?/gi, "")     // bare URLs
+    .replace(/(^|\s)\/[a-zA-Z][\w-]*/g, "$1")          // /route/paths
+    .replace(/\s{2,}/g, " ")
+    .trim()
 }
 
 function renderInlineFormatting(text: string): ReactNode[] {
@@ -170,8 +153,12 @@ function renderInlineFormatting(text: string): ReactNode[] {
   })
 }
 
+// ---------------------------------------------------------------------------
+// FORMATTED AI MESSAGE — clear, tiered heading sizes
+// ---------------------------------------------------------------------------
 function FormattedAIMessage({ content }: { content: string }) {
-  const normalizedLines = content
+  const safeContent = sanitizeAiText(content)
+  const normalizedLines = safeContent
     .replace(/\r\n/g, "\n")
     .split("\n")
     .map((line) => line.trim())
@@ -184,9 +171,16 @@ function FormattedAIMessage({ content }: { content: string }) {
     paragraphs: string[]
   }
 
+  type HeadingBlock = {
+    type: "heading"
+    level: 1 | 2 | 3
+    text: string
+  }
+
   type LooseBlock =
     | { type: "paragraph"; text: string }
     | { type: "bullets"; items: string[] }
+    | HeadingBlock
 
   const sections: SectionBlock[] = []
   const looseBlocks: LooseBlock[] = []
@@ -210,6 +204,19 @@ function FormattedAIMessage({ content }: { content: string }) {
   for (const rawLine of normalizedLines) {
     if (!rawLine) {
       flushLooseBullets()
+      continue
+    }
+
+    // Markdown headings: #, ##, ###
+    const headingMatch = rawLine.match(/^(#{1,3})\s+(.+)$/)
+    if (headingMatch) {
+      flushLooseBullets()
+      flushSection()
+      looseBlocks.push({
+        type: "heading",
+        level: headingMatch[1].length as 1 | 2 | 3,
+        text: headingMatch[2].trim(),
+      })
       continue
     }
 
@@ -247,9 +254,7 @@ function FormattedAIMessage({ content }: { content: string }) {
       }
     } else {
       flushLooseBullets()
-      if (currentSection && currentSection.bullets.length === 0 && currentSection.paragraphs.length === 0 && rawLine.length < 120) {
-        currentSection.paragraphs.push(rawLine)
-      } else if (currentSection) {
+      if (currentSection) {
         currentSection.paragraphs.push(rawLine)
       } else {
         looseBlocks.push({ type: "paragraph", text: rawLine })
@@ -260,9 +265,23 @@ function FormattedAIMessage({ content }: { content: string }) {
   flushLooseBullets()
   flushSection()
 
+  // Heading classes per level — clear size differences
+  const headingClass = (level: 1 | 2 | 3) => {
+    if (level === 1) return "text-xl font-bold tracking-tight text-slate-900 dark:text-white"
+    if (level === 2) return "text-[17px] font-bold tracking-tight text-slate-900 dark:text-white"
+    return "text-[15.5px] font-semibold text-slate-800 dark:text-slate-100"
+  }
+
   return (
-    <div className="space-y-4 text-[15px] leading-relaxed text-slate-800 dark:text-slate-200">
+    <div className="space-y-3.5 text-[15px] leading-relaxed text-slate-800 dark:text-slate-200">
       {looseBlocks.map((block, idx) => {
+        if (block.type === "heading") {
+          return (
+            <h3 key={`h-${idx}`} className={`pt-1 ${headingClass(block.level)}`}>
+              {renderInlineFormatting(block.text)}
+            </h3>
+          )
+        }
         if (block.type === "paragraph") {
           return (
             <p key={`p-${idx}`} className="leading-relaxed">
@@ -283,7 +302,7 @@ function FormattedAIMessage({ content }: { content: string }) {
 
       {sections.map((sec, sIdx) => (
         <div key={`sec-${sIdx}`} className="space-y-2 pt-1">
-          <h3 className="text-[16px] font-bold leading-snug text-slate-900 dark:text-white">
+          <h3 className="text-[17px] font-bold leading-snug text-slate-900 dark:text-white">
             {sec.number}. {renderInlineFormatting(sec.title)}
           </h3>
 
@@ -308,6 +327,9 @@ function FormattedAIMessage({ content }: { content: string }) {
   )
 }
 
+// ---------------------------------------------------------------------------
+// LISTING HELPERS
+// ---------------------------------------------------------------------------
 function getListingThumbnail(listing: Listing): string | null {
   if (Array.isArray(listing.listing_images) && listing.listing_images.length > 0) {
     const primary = listing.listing_images.find((img) => img.is_primary) || listing.listing_images[0]
@@ -322,6 +344,9 @@ function formatPrice(price: number | null, currency: string) {
   return `${new Intl.NumberFormat("en-RW").format(price)} ${currency}`
 }
 
+// ---------------------------------------------------------------------------
+// MARQUEE
+// ---------------------------------------------------------------------------
 function SlowListingMarquee({
   items,
   label = "Amatangazo agezweho",
@@ -386,26 +411,15 @@ function SlowListingMarquee({
   )
 }
 
+// ---------------------------------------------------------------------------
+// TEXT HELPERS
+// ---------------------------------------------------------------------------
 function looksLikeEnglish(text: string): boolean {
   const lower = text.toLowerCase()
   const englishHits = [
-    "what",
-    "which",
-    "show",
-    "list",
-    "listings",
-    "available",
-    "now",
-    "need",
-    "want",
-    "looking for",
-    "car",
-    "house",
-    "land",
-    "phone",
-    "laptop",
-    "printer",
-    "price",
+    "what", "which", "show", "list", "listings", "available", "now",
+    "need", "want", "looking for", "car", "house", "land", "phone",
+    "laptop", "printer", "price",
   ]
   return englishHits.some((w) => new RegExp(`\\b${w}\\b`, "i").test(lower))
 }
@@ -430,6 +444,9 @@ function extractSearchKeywords(text: string): string {
   return words.slice(0, 4).join(" ")
 }
 
+// ---------------------------------------------------------------------------
+// ERROR PARSING
+// ---------------------------------------------------------------------------
 type AiErrorInfo = {
   status: number | null
   isRateLimit: boolean
@@ -476,6 +493,9 @@ async function parseAiError(err: unknown): Promise<AiErrorInfo> {
   return fallback
 }
 
+// ---------------------------------------------------------------------------
+// MAIN COMPONENT
+// ---------------------------------------------------------------------------
 export default function AISearch() {
   const navigate = useNavigate()
   const location = useLocation()
@@ -496,10 +516,80 @@ export default function AISearch() {
   const dockedTextareaRef = useRef<HTMLTextAreaElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const recognitionRef = useRef<any>(null)
+  const autosaveTimerRef = useRef<number | null>(null)
+  const latestMessagesRef = useRef<ChatMessage[]>([])
+  const latestActiveIdRef = useRef<string | null>(null)
 
   const consumedInitialQueryRef = useRef(false)
   const storageKey = `kugurisha_ai_conversations_${userId || "guest"}`
 
+  // Keep refs in sync so the debounced autosave always sees the latest values
+  useEffect(() => { latestMessagesRef.current = chatHistory }, [chatHistory])
+  useEffect(() => { latestActiveIdRef.current = activeConversationId }, [activeConversationId])
+
+  // -------------------------------------------------------------------------
+  // Persistence helpers
+  // -------------------------------------------------------------------------
+  function persistConversations(sessions: ChatSession[]) {
+    setSavedConversations(sessions)
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(sessions.slice(0, 50)))
+    } catch (e) {
+      console.error("Failed to save chat history:", e)
+    }
+  }
+
+  // Auto-save: called whenever messages change (debounced)
+  const autosaveCurrentChat = useCallback(() => {
+    const messages = latestMessagesRef.current
+    if (messages.length === 0) return
+
+    const existingId = latestActiveIdRef.current
+    const firstUserMsg = messages.find((m) => m.role === "user")?.content || "Ikiganiro"
+    const sessionId = existingId || `chat_${Date.now()}`
+
+    // If this is a brand-new session, assign the id
+    if (!existingId) {
+      setActiveConversationId(sessionId)
+      latestActiveIdRef.current = sessionId
+    }
+
+    const updatedSession: ChatSession = {
+      id: sessionId,
+      title: firstUserMsg,
+      messages,
+      updatedAt: new Date().toISOString(),
+    }
+
+    setSavedConversations((prev) => {
+      const filtered = prev.filter((s) => s.id !== sessionId)
+      const next = [updatedSession, ...filtered]
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(next.slice(0, 50)))
+      } catch (e) {
+        console.error("Failed to save chat history:", e)
+      }
+      return next
+    })
+  }, [storageKey])
+
+  // Schedule autosave whenever chat history or active id changes
+  useEffect(() => {
+    if (chatHistory.length === 0) return
+    if (autosaveTimerRef.current) {
+      window.clearTimeout(autosaveTimerRef.current)
+    }
+    autosaveTimerRef.current = window.setTimeout(() => {
+      autosaveCurrentChat()
+    }, 350)
+    return () => {
+      if (autosaveTimerRef.current) {
+        window.clearTimeout(autosaveTimerRef.current)
+      }
+    }
+  }, [chatHistory, activeConversationId, autosaveCurrentChat])
+
+  // Load saved conversations for this user
   useEffect(() => {
     try {
       const raw = localStorage.getItem(storageKey)
@@ -516,15 +606,7 @@ export default function AISearch() {
     }
   }, [storageKey])
 
-  function persistConversations(sessions: ChatSession[]) {
-    setSavedConversations(sessions)
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(sessions.slice(0, 50)))
-    } catch (e) {
-      console.error("Failed to save chat history:", e)
-    }
-  }
-
+  // Ambient catalog
   useEffect(() => {
     let active = true
     async function loadAmbientCatalog() {
@@ -534,11 +616,10 @@ export default function AISearch() {
       }
     }
     void loadAmbientCatalog()
-    return () => {
-      active = false
-    }
+    return () => { active = false }
   }, [])
 
+  // User memory
   useEffect(() => {
     let active = true
     async function loadMemory() {
@@ -558,17 +639,17 @@ export default function AISearch() {
       }
     }
     void loadMemory()
-    return () => {
-      active = false
-    }
+    return () => { active = false }
   }, [])
 
+  // Auto-scroll
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight
     }
   }, [chatHistory, loading])
 
+  // Textarea sizing
   function resizeTextarea(el: HTMLTextAreaElement | null, minHeight = 68) {
     if (!el) return
     el.style.height = "auto"
@@ -580,6 +661,7 @@ export default function AISearch() {
     resizeTextarea(dockedTextareaRef.current, 44)
   }, [query, chatHistory.length])
 
+  // Voice
   function toggleVoiceInput() {
     const SpeechRecognition =
       (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
@@ -610,6 +692,7 @@ export default function AISearch() {
     recognition.start()
   }
 
+  // Latest intent from history
   function getLatestIntent(): SearchIntent {
     for (let i = chatHistory.length - 1; i >= 0; i--) {
       if (chatHistory[i].role === "assistant" && chatHistory[i].intent) {
@@ -637,25 +720,18 @@ export default function AISearch() {
     )
   }
 
+  // -------------------------------------------------------------------------
+  // Supabase listing fetchers
+  // -------------------------------------------------------------------------
   async function fetchActiveListingsCatalog(limit = 20): Promise<Listing[]> {
     const { data, error: directError } = await supabase
       .from("listings")
-      .select(
-        `
-        id,
-        title,
-        description,
-        price,
-        currency,
-        condition,
-        status,
-        listing_type,
-        image_url,
-        listing_images (url, image_url, is_primary),
+      .select(`
+        id, title, description, price, currency, condition, status, listing_type,
+        image_url, listing_images (url, image_url, is_primary),
         category:categories (name, slug),
         location:locations (province, district, sector)
-      `
-      )
+      `)
       .eq("status", "active")
       .is("deleted_at", null)
       .order("created_at", { ascending: false })
@@ -685,26 +761,15 @@ export default function AISearch() {
   async function runDirectKeywordFallback(searchText: string): Promise<Listing[]> {
     const clean = searchText.trim()
     if (!clean) return []
-
     const pattern = `%${clean}%`
     const { data, error: fallbackError } = await supabase
       .from("listings")
-      .select(
-        `
-        id,
-        title,
-        description,
-        price,
-        currency,
-        condition,
-        status,
-        listing_type,
-        image_url,
-        listing_images (url, image_url, is_primary),
+      .select(`
+        id, title, description, price, currency, condition, status, listing_type,
+        image_url, listing_images (url, image_url, is_primary),
         category:categories (name, slug),
         location:locations (province, district, sector)
-      `
-      )
+      `)
       .eq("status", "active")
       .is("deleted_at", null)
       .or(`title.ilike.${pattern},description.ilike.${pattern}`)
@@ -733,9 +798,7 @@ export default function AISearch() {
   }
 
   async function runSupabaseQuery(intent: SearchIntent, browseAll = false): Promise<Listing[]> {
-    if (browseAll) {
-      return fetchActiveListingsCatalog(24)
-    }
+    if (browseAll) return fetchActiveListingsCatalog(24)
 
     const { data, error: rpcError } = await supabase.rpc("search_ai_listings", {
       p_search_text: intent.search_text || "",
@@ -750,9 +813,7 @@ export default function AISearch() {
 
     if (rpcError) {
       console.error("RPC search error:", rpcError)
-      if (intent.search_text) {
-        return runDirectKeywordFallback(intent.search_text)
-      }
+      if (intent.search_text) return runDirectKeywordFallback(intent.search_text)
       return []
     }
 
@@ -782,7 +843,6 @@ export default function AISearch() {
     if (mapped.length === 0 && intent.search_text) {
       return runDirectKeywordFallback(intent.search_text)
     }
-
     return mapped
   }
 
@@ -811,7 +871,6 @@ export default function AISearch() {
           ? `Here are the active listings currently available on KUGURISHA.COM (${results.length} shown). Tap any item to view details.`
           : `Dore ibicuruzwa n'amatangazo bikiri ku isoko rya KUGURISHA.COM ubu (${results.length} byagaragaye). Kanda ku kintu ushaka urebe ibisobanuro byacyo.`
       }
-
       return en
         ? `I checked KUGURISHA.COM and found ${results.length} matching listing${results.length === 1 ? "" : "s"} below.`
         : `Narebye kuri KUGURISHA.COM mbona ${results.length} bihuye n'ibyo ushaka nk'uko bigaragara hepfo.`
@@ -819,14 +878,14 @@ export default function AISearch() {
 
     if (en) {
       return (
-        `Right now, we don't have an active listing matching "${userQuery}" on KUGURISHA.COM—so we won't pretend it's in stock. ` +
-        `New listings are added regularly, so please check back on KUGURISHA.COM often, browse our categories, or post what you need under Wanted (/CreatewantedAd) so sellers can reach you.`
+        `Right now, we don't have an active listing matching "${userQuery}" on KUGURISHA.COM — so we won't pretend it's in stock. ` +
+        `New listings are added regularly, so please check back often, browse the categories, or post what you need on Isoko ry'Ibyifuzo so sellers can reach you.`
       )
     }
 
     return (
-      `Kuri ubu nta tangazo rihuye neza na "${userQuery}" riri kuri KUGURISHA.COM—ntabwo tuguhimbira ko rihari. ` +
-      `Amashya ajya ageraho buri gihe, rero garuka usure KUGURISHA.COM kenshi, reba ibyiciro byacu, cyangwa uvuge icyo ushaka mu Isoko ry'Ibyifuzo (/CreatewantedAd) kugira ngo ababifite bakwandikire.`
+      `Kuri ubu nta tangazo rihuye neza na "${userQuery}" riri kuri KUGURISHA.COM — ntabwo tuguhimbira ko rihari. ` +
+      `Amashya ajya ageraho buri gihe, rero garuka usure KUGURISHA.COM kenshi, reba ibyiciro byacu, cyangwa uvuge icyo ushaka kuri Isoko ry'Ibyifuzo kugira ngo ababifite bakwandikire.`
     )
   }
 
@@ -861,6 +920,9 @@ export default function AISearch() {
     return data
   }
 
+  // -------------------------------------------------------------------------
+  // Send message
+  // -------------------------------------------------------------------------
   async function sendMessage(customQuery?: string) {
     const cleanQuery = (customQuery ?? query).trim()
     if (!cleanQuery || loading) return
@@ -892,12 +954,7 @@ export default function AISearch() {
     }
 
     try {
-      const data = await invokeAssistant(
-        cleanQuery,
-        chatHistory,
-        initialListings,
-        browseAll
-      )
+      const data = await invokeAssistant(cleanQuery, chatHistory, initialListings, browseAll)
 
       const rawAiMessage = typeof data.message === "string" ? data.message.trim() : ""
       const intent: SearchIntent = { ...EMPTY_INTENT, ...(data.intent || {}) }
@@ -908,7 +965,10 @@ export default function AISearch() {
         void saveMemoryUpdate(data.memory_update)
       }
 
-      const finalBrowseAll = browseAll || (!intent.search_text && !intent.category && !intent.location && isBrowseAllListingsQuery(cleanQuery))
+      const finalBrowseAll =
+        browseAll ||
+        (!intent.search_text && !intent.category && !intent.location && isBrowseAllListingsQuery(cleanQuery))
+
       const hasMarketplaceIntent = Boolean(
         finalBrowseAll ||
           intent.search_text ||
@@ -966,6 +1026,7 @@ export default function AISearch() {
     }
   }
 
+  // Initial query from route state
   useEffect(() => {
     const state = location.state as { initialQuery?: string } | null
     const initialQuery = state?.initialQuery?.trim()
@@ -989,28 +1050,14 @@ export default function AISearch() {
     }
   }
 
-  function saveCurrentChatToHistory(messagesToSave: ChatMessage[], existingId: string | null) {
-    if (messagesToSave.length === 0) return
-
-    const firstUserMsg = messagesToSave.find((m) => m.role === "user")?.content || "Ikiganiro"
-    const sessionId = existingId || `chat_${Date.now()}`
-
-    const updatedSession: ChatSession = {
-      id: sessionId,
-      title: firstUserMsg,
-      messages: messagesToSave,
-      updatedAt: new Date().toISOString(),
-    }
-
-    const filtered = savedConversations.filter((s) => s.id !== sessionId)
-    persistConversations([updatedSession, ...filtered])
-  }
-
+  // -------------------------------------------------------------------------
+  // Chat session actions
+  // -------------------------------------------------------------------------
   function resetChat() {
-    if (chatHistory.length > 0) {
-      saveCurrentChatToHistory(chatHistory, activeConversationId)
-    }
+    // The active conversation is already saved by autosave.
+    // If the user typed something but hasn't sent, just clear that.
     setActiveConversationId(null)
+    latestActiveIdRef.current = null
     setQuery("")
     setChatHistory([])
     setError("")
@@ -1023,10 +1070,8 @@ export default function AISearch() {
       setSidebarOpen(false)
       return
     }
-    if (chatHistory.length > 0) {
-      saveCurrentChatToHistory(chatHistory, activeConversationId)
-    }
     setActiveConversationId(session.id)
+    latestActiveIdRef.current = session.id
     setChatHistory(session.messages)
     setQuery("")
     setError("")
@@ -1039,6 +1084,7 @@ export default function AISearch() {
 
     if (activeConversationId === sessionId) {
       setActiveConversationId(null)
+      latestActiveIdRef.current = null
       setChatHistory([])
       setError("")
     }
@@ -1092,7 +1138,6 @@ export default function AISearch() {
             to="/"
             className="flex items-center gap-2 text-base font-bold tracking-tight text-slate-900 dark:text-white"
           >
-            
             <span>Kugurisha AI</span>
           </Link>
           <button
@@ -1167,7 +1212,7 @@ export default function AISearch() {
             </>
           ) : (
             <div className="mt-4 rounded-xl border border-dashed border-slate-200 px-4 py-6 text-center text-xs leading-relaxed text-slate-400 dark:border-[#242934] dark:text-slate-500">
-              Ibiganiro byawe bizajya bibikwa hano iyo utangiye ikiganiro gishya.
+              Ibiganiro byawe bizajya bibikwa hano iyo utangiye kuvugana.
             </div>
           )}
         </div>
@@ -1182,8 +1227,6 @@ export default function AISearch() {
 
       {/* Main Workspace */}
       <main className="relative flex flex-1 flex-col overflow-hidden bg-[#F4F5F7] dark:bg-[#0B0D11]">
-       
-
         {/* Scrollable Content */}
         <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-6 sm:px-8">
           <div className="mx-auto w-full max-w-3xl">
@@ -1249,14 +1292,12 @@ export default function AISearch() {
                   </div>
                 </div>
 
-                {/* Slow-motion active listing names ticker */}
                 {ambientListings.length > 0 && (
                   <div className="mt-5 w-full">
                     <SlowListingMarquee items={ambientListings} />
                   </div>
                 )}
 
-                {/* Starter Chips */}
                 <div className="mt-5 flex flex-wrap justify-center gap-2">
                   {starters.map((item) => (
                     <button
@@ -1292,10 +1333,7 @@ export default function AISearch() {
                     {msg.results && msg.results.length > 0 && (
                       <>
                         {msg.results.length > 1 && (
-                          <SlowListingMarquee
-                            items={msg.results}
-                            label="Ibyabonetse"
-                          />
+                          <SlowListingMarquee items={msg.results} label="Ibyabonetse" />
                         )}
 
                         <div className="grid gap-3.5 sm:grid-cols-2">
@@ -1392,7 +1430,7 @@ export default function AISearch() {
           </div>
         </div>
 
-        {/* Docked Bottom Composer (Active Conversation) */}
+        {/* Docked Bottom Composer */}
         {!isInitialState && (
           <div className="shrink-0 bg-gradient-to-t from-[#F4F5F7] via-[#F4F5F7]/95 to-transparent px-4 pb-4 pt-2 dark:from-[#0B0D11] dark:via-[#0B0D11]/95 sm:px-8">
             <div className="mx-auto max-w-3xl">
@@ -1413,7 +1451,7 @@ export default function AISearch() {
                     <button
                       type="button"
                       onClick={resetChat}
-                      title="Bika iki kiganiro utangire gishya"
+                      title="Tangira ikiganiro gishya"
                       className="inline-flex items-center gap-1.5 rounded-full bg-[#3B708B] px-4 py-1.5 text-xs font-medium text-white shadow-2xs transition hover:bg-[#2F5C73]"
                     >
                       <Icon.NewChatBubble className="h-4 w-4 text-white" />
