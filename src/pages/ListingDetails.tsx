@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { Link, useNavigate, useParams } from "react-router-dom"
 import { supabase } from "../services/supabase"
+import { trackListingEvent } from "../services/listingEvents"
 
 type Listing = {
   id: string
@@ -287,6 +288,7 @@ function TypewriterHeadline({ highlights }: { highlights: string[] }) {
 export default function ListingDetails() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const trackedViewIdRef = useRef<string | null>(null)
 
   const [listing, setListing] = useState<Listing | null>(null)
   const [images, setImages] = useState<ListingImage[]>([])
@@ -313,6 +315,7 @@ export default function ListingDetails() {
 
   useEffect(() => {
     if (!id) return
+    trackedViewIdRef.current = null
     void loadListing()
     void checkUser()
     void checkFavorite()
@@ -393,6 +396,15 @@ export default function ListingDetails() {
       setListing(normalizedListing)
       if (activePhoneNumber) setNewPhoneNumber(activePhoneNumber)
 
+      if (trackedViewIdRef.current !== normalizedListing.id) {
+        trackedViewIdRef.current = normalizedListing.id
+        void trackListingEvent({
+          listingId: normalizedListing.id,
+          sellerId: normalizedListing.seller_id,
+          eventType: "view",
+        })
+      }
+
       const { data: imageData, error: imageError } = await supabase
         .from("listing_images")
         .select("id, image_url, sort_order")
@@ -450,12 +462,22 @@ export default function ListingDetails() {
           .eq("listing_id", id)
         if (error) throw error
         setFavorite(false)
+        void trackListingEvent({
+          listingId: id,
+          sellerId: listing?.seller_id ?? null,
+          eventType: "favorite_remove",
+        })
       } else {
         const { error } = await supabase
           .from("favorites")
           .insert({ user_id: user.id, listing_id: id })
         if (error) throw error
         setFavorite(true)
+        void trackListingEvent({
+          listingId: id,
+          sellerId: listing?.seller_id ?? null,
+          eventType: "favorite_add",
+        })
       }
     } catch (err) {
       console.error(err)
@@ -495,6 +517,12 @@ export default function ListingDetails() {
       if (existingError) throw existingError
 
       if (existingConversation) {
+        void trackListingEvent({
+          listingId: listing.id,
+          sellerId: listing.seller_id,
+          eventType: "chat_start",
+          metadata: { conversation_id: existingConversation.id, existing: true },
+        })
         navigate(`/messages/${existingConversation.id}`)
         return
       }
@@ -510,6 +538,12 @@ export default function ListingDetails() {
         .single()
       if (createError) throw createError
 
+      void trackListingEvent({
+        listingId: listing.id,
+        sellerId: listing.seller_id,
+        eventType: "chat_start",
+        metadata: { conversation_id: newConversation.id, existing: false },
+      })
       navigate(`/messages/${newConversation.id}`)
     } catch (err) {
       console.error(err)
@@ -524,12 +558,22 @@ export default function ListingDetails() {
 
   function handleCallClick() {
     if (!listing?.contact_phone_number) return
+    const normalizedPhone = listing.contact_phone_number.trim()
     const isMobile =
       /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
         navigator.userAgent
       )
+
+    void trackListingEvent({
+      listingId: listing.id,
+      sellerId: listing.seller_id,
+      eventType: "call_click",
+      phoneNumber: normalizedPhone,
+      metadata: { channel: isMobile ? "mobile_tel" : "desktop_reveal" },
+    })
+
     if (isMobile) {
-      window.location.href = `tel:${listing.contact_phone_number.replace(/\s+/g, "")}`
+      window.location.href = `tel:${normalizedPhone.replace(/\s+/g, "")}`
     } else {
       setShowDesktopPhone((prev) => !prev)
     }
@@ -537,9 +581,17 @@ export default function ListingDetails() {
 
   function copyPhoneNumber() {
     if (listing?.contact_phone_number) {
-      navigator.clipboard.writeText(listing.contact_phone_number)
+      const normalizedPhone = listing.contact_phone_number.trim()
+      navigator.clipboard.writeText(normalizedPhone)
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
+
+      void trackListingEvent({
+        listingId: listing.id,
+        sellerId: listing.seller_id,
+        eventType: "phone_copy",
+        phoneNumber: normalizedPhone,
+      })
     }
   }
 
@@ -601,12 +653,20 @@ export default function ListingDetails() {
       }
 
       setReportLoading(true)
+      const trimmedReason = reportReason.trim()
       const { error } = await supabase.from("reports").insert({
         reporter_id: user.id,
         listing_id: listing.id,
-        reason: reportReason.trim(),
+        reason: trimmedReason,
       })
       if (error) throw error
+
+      void trackListingEvent({
+        listingId: listing.id,
+        sellerId: listing.seller_id,
+        eventType: "report_submit",
+        metadata: { reason: trimmedReason },
+      })
 
       setReportReason("")
       setReportOpen(false)
@@ -918,7 +978,6 @@ export default function ListingDetails() {
 
         {/* Main Split Grid */}
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_350px]">
-          {/* Left Column: Full Uncropped Gallery + Full Description */}
           <div className="space-y-4">
             <div className="kug-gray-surface overflow-hidden rounded-[26px] border border-zinc-300/80 dark:border-zinc-800/90">
               <div className="relative flex min-h-[260px] items-center justify-center bg-[#E4E6EA]/75 p-3 dark:bg-[#0D1016] sm:min-h-[380px] sm:p-5">
@@ -1026,7 +1085,6 @@ export default function ListingDetails() {
             </div>
           </div>
 
-          {/* Right Column: Complete Properties + Pill Buttons + Reference Safety Card */}
           <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
             <div className="kug-gray-surface overflow-hidden rounded-[26px] border border-zinc-300/80 dark:border-zinc-800/90">
               <div className="p-4">

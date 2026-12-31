@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { supabase } from "../services/supabase"
 import { logActivity } from "../services/activityLog"
+import type { ListingEventRow } from "../services/listingEvents"
 
 type Listing = {
   id: string
@@ -26,14 +27,25 @@ type Location = { id: string; province: string; district: string | null; sector:
 type ListingImage = { listing_id: string; image_url: string; sort_order: number }
 type ListingFilter = "all" | "active" | "pending" | "paused" | "sold" | "deleted"
 
+type EventSummary = {
+  calls: number
+  copies: number
+  chats: number
+  reports: number
+  views: number
+}
+
 function AdminListings() {
   const navigate = useNavigate()
+  const channelRef = useRef<any>(null)
 
   const [listings, setListings] = useState<Listing[]>([])
   const [profiles, setProfiles] = useState<Profile[]>([])
   const [categories, setCategories] = useState<Category[]>([])
   const [locations, setLocations] = useState<Location[]>([])
   const [images, setImages] = useState<ListingImage[]>([])
+  const [eventsByListing, setEventsByListing] = useState<Record<string, ListingEventRow[]>>({})
+  const [selectedListingId, setSelectedListingId] = useState<string | null>(null)
 
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
@@ -45,7 +57,54 @@ function AdminListings() {
   const [updatingId, setUpdatingId] = useState<string | null>(null)
 
   useEffect(() => {
-    checkAdminAndLoad()
+    void checkAdminAndLoad()
+  }, [])
+
+  useEffect(() => {
+    if (channelRef.current) {
+      supabase.removeChannel(channelRef.current)
+      channelRef.current = null
+    }
+
+    const channel = supabase
+      .channel("admin-listings-events")
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "listing_events" },
+        async (payload) => {
+          const ev = payload.new as ListingEventRow
+          setEventsByListing((curr) => {
+            const existing = curr[ev.listing_id] || []
+            return {
+              ...curr,
+              [ev.listing_id]: [ev, ...existing].slice(0, 100),
+            }
+          })
+
+          if (ev.actor_id) {
+            setProfiles((curr) => {
+              if (curr.some((p) => p.id === ev.actor_id)) return curr
+              return curr
+            })
+            const { data: prof } = await supabase
+              .from("profiles")
+              .select("id, full_name")
+              .eq("id", ev.actor_id)
+              .maybeSingle()
+            if (prof) {
+              setProfiles((curr) => (curr.some((p) => p.id === prof.id) ? curr : [...curr, prof]))
+            }
+          }
+        }
+      )
+      .subscribe()
+
+    channelRef.current = channel
+    return () => {
+      if (channelRef.current) {
+        supabase.removeChannel(channelRef.current)
+      }
+    }
   }, [])
 
   async function checkAdminAndLoad(isRefresh = false) {
@@ -56,9 +115,15 @@ function AdminListings() {
     setSuccess("")
 
     try {
-      const { data: { user }, error: authError } = await supabase.auth.getUser()
+      const {
+        data: { user },
+        error: authError,
+      } = await supabase.auth.getUser()
       if (authError) throw new Error(`Auth error: ${authError.message}`)
-      if (!user) { navigate("/login"); return }
+      if (!user) {
+        navigate("/login")
+        return
+      }
 
       const { data: adminProfile, error: adminError } = await supabase
         .from("profiles")
@@ -86,13 +151,35 @@ function AdminListings() {
       const listingList = listingData || []
       setListings(listingList)
 
-      const sellerIds = Array.from(new Set(listingList.map(l => l.seller_id).filter(Boolean)))
-      const categoryIds = Array.from(new Set(listingList.map(l => l.category_id).filter(Boolean)))
-      const locationIds = Array.from(new Set(listingList.map(l => l.location_id).filter(Boolean)))
-      const listingIds = listingList.map(l => l.id)
+      const sellerIds = Array.from(new Set(listingList.map((l) => l.seller_id).filter(Boolean)))
+      const categoryIds = Array.from(new Set(listingList.map((l) => l.category_id).filter(Boolean)))
+      const locationIds = Array.from(new Set(listingList.map((l) => l.location_id).filter(Boolean)))
+      const listingIds = listingList.map((l) => l.id)
 
-      if (sellerIds.length > 0) {
-        const { data } = await supabase.from("profiles").select("id, full_name").in("id", sellerIds)
+      const eventMap: Record<string, ListingEventRow[]> = {}
+      const actorIds = new Set<string>()
+
+      if (listingIds.length > 0) {
+        const { data: eventData, error: eventError } = await supabase
+          .from("listing_events")
+          .select("*")
+          .in("listing_id", listingIds)
+          .order("created_at", { ascending: false })
+          .limit(2000)
+
+        if (!eventError && eventData) {
+          for (const ev of eventData as ListingEventRow[]) {
+            if (!eventMap[ev.listing_id]) eventMap[ev.listing_id] = []
+            if (eventMap[ev.listing_id].length < 100) eventMap[ev.listing_id].push(ev)
+            if (ev.actor_id) actorIds.add(ev.actor_id)
+          }
+        }
+      }
+      setEventsByListing(eventMap)
+
+      const allProfileIds = Array.from(new Set([...sellerIds, ...actorIds]))
+      if (allProfileIds.length > 0) {
+        const { data } = await supabase.from("profiles").select("id, full_name").in("id", allProfileIds)
         setProfiles(data || [])
       }
       if (categoryIds.length > 0) {
@@ -100,7 +187,10 @@ function AdminListings() {
         setCategories(data || [])
       }
       if (locationIds.length > 0) {
-        const { data } = await supabase.from("locations").select("id, province, district, sector").in("id", locationIds)
+        const { data } = await supabase
+          .from("locations")
+          .select("id, province, district, sector")
+          .in("id", locationIds)
         setLocations(data || [])
       }
       if (listingIds.length > 0) {
@@ -136,11 +226,10 @@ function AdminListings() {
     if (error) {
       setError(error.message)
     } else {
-      setListings(curr => curr.map(l => l.id === id ? { ...l, status: newStatus } : l))
+      setListings((curr) => curr.map((l) => (l.id === id ? { ...l, status: newStatus } : l)))
       setSuccess(`Listing yahinduwe kuri status: ${newStatus}`)
       setTimeout(() => setSuccess(""), 3000)
 
-      // ✅ Log activity
       void logActivity({
         action:
           newStatus === "paused"
@@ -171,11 +260,10 @@ function AdminListings() {
       const { error } = await supabase.from("listings").delete().eq("id", id)
       if (error) throw error
 
-      setListings(curr => curr.filter(l => l.id !== id))
+      setListings((curr) => curr.filter((l) => l.id !== id))
       setSuccess("Listing yasibwe burundu.")
       setTimeout(() => setSuccess(""), 3000)
 
-      // ✅ Log activity
       void logActivity({
         action: "listing.delete",
         entity_type: "listing",
@@ -189,22 +277,40 @@ function AdminListings() {
     }
   }
 
-  // Helpers
+  function getProfileName(id: string | null) {
+    if (!id) return "Guest"
+    return profiles.find((p) => p.id === id)?.full_name || id.slice(0, 8)
+  }
   function getSellerName(id: string) {
-    return profiles.find(p => p.id === id)?.full_name || "Umukoresha"
+    return profiles.find((p) => p.id === id)?.full_name || "Umukoresha"
   }
   function getCategoryName(id: string) {
-    return categories.find(c => c.id === id)?.name || "Category"
+    return categories.find((c) => c.id === id)?.name || "Category"
   }
   function getLocationName(id: string | null) {
     if (!id) return "Aho giherereye ntihamenyekanye"
-    const loc = locations.find(l => l.id === id)
+    const loc = locations.find((l) => l.id === id)
     if (!loc) return "Aho giherereye ntihamenyekanye"
     return [loc.sector, loc.district, loc.province].filter(Boolean).join(", ")
   }
   function getListingImage(id: string) {
-    return images.find(img => img.listing_id === id)?.image_url || null
+    return images.find((img) => img.listing_id === id)?.image_url || null
   }
+  function getEventSummary(listingId: string): EventSummary {
+    const rows = eventsByListing[listingId] || []
+    return rows.reduce<EventSummary>(
+      (acc, ev) => {
+        if (ev.event_type === "call_click") acc.calls += 1
+        else if (ev.event_type === "phone_copy") acc.copies += 1
+        else if (ev.event_type === "chat_start") acc.chats += 1
+        else if (ev.event_type === "report_submit") acc.reports += 1
+        else if (ev.event_type === "view") acc.views += 1
+        return acc
+      },
+      { calls: 0, copies: 0, chats: 0, reports: 0, views: 0 }
+    )
+  }
+
   function formatPrice(price: number | null, currency: string) {
     if (price === null || price === undefined) return "Igiciro nticyashyizweho"
     return `${new Intl.NumberFormat("en-US").format(price)} ${currency || "RWF"}`
@@ -212,31 +318,60 @@ function AdminListings() {
   function formatDate(date: string) {
     return new Date(date).toLocaleDateString("rw-RW", { dateStyle: "medium" })
   }
+  function formatEventLabel(type: string) {
+    const map: Record<string, string> = {
+      call_click: "Call click (Hamagara)",
+      phone_copy: "Phone copied",
+      chat_start: "Chat started",
+      favorite_add: "Favorited",
+      favorite_remove: "Unfavorited",
+      report_submit: "Reported",
+      view: "Viewed",
+    }
+    return map[type] || type
+  }
 
   function statusLabel(status: string) {
-    const labels: Record<string, string> = { active: "Active", paused: "Paused", sold: "Sold", draft: "Pending", deleted: "Deleted" }
+    const labels: Record<string, string> = {
+      active: "Active",
+      paused: "Paused",
+      sold: "Sold",
+      draft: "Pending",
+      deleted: "Deleted",
+    }
     return labels[status] || status
   }
   function statusClasses(status: string) {
-    if (status === "active") return "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400"
-    if (status === "paused") return "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400"
-    if (status === "sold") return "border-slate-200 bg-slate-50 text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-300"
-    if (status === "draft") return "border-purple-200 bg-purple-50 text-purple-700 dark:border-purple-500/30 dark:bg-purple-500/10 dark:text-purple-400"
-    if (status === "deleted") return "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400"
+    if (status === "active")
+      return "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400"
+    if (status === "paused")
+      return "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400"
+    if (status === "sold")
+      return "border-slate-200 bg-slate-50 text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-300"
+    if (status === "draft")
+      return "border-purple-200 bg-purple-50 text-purple-700 dark:border-purple-500/30 dark:bg-purple-500/10 dark:text-purple-400"
+    if (status === "deleted")
+      return "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400"
     return "border-slate-200 bg-slate-50 text-slate-600"
   }
 
-  // Counts
   const allCount = listings.length
-  const activeCount = listings.filter(l => l.status === "active").length
-  const pendingCount = listings.filter(l => l.status === "draft").length
-  const pausedCount = listings.filter(l => l.status === "paused").length
-  const soldCount = listings.filter(l => l.status === "sold").length
-  const deletedCount = listings.filter(l => l.status === "deleted").length
+  const activeCount = listings.filter((l) => l.status === "active").length
+  const pendingCount = listings.filter((l) => l.status === "draft").length
+  const pausedCount = listings.filter((l) => l.status === "paused").length
+  const soldCount = listings.filter((l) => l.status === "sold").length
+  const deletedCount = listings.filter((l) => l.status === "deleted").length
+  const totalCalls = useMemo(
+    () =>
+      Object.values(eventsByListing)
+        .flat()
+        .filter((ev) => ev.event_type === "call_click").length,
+    [eventsByListing]
+  )
 
   const filteredListings = useMemo(() => {
     const searchText = search.trim().toLowerCase()
-    return listings.filter(listing => {
+    return listings.filter((listing) => {
       let matchesStatus = true
       if (filter === "pending") matchesStatus = listing.status === "draft"
       else if (filter !== "all") matchesStatus = listing.status === filter
@@ -254,16 +389,24 @@ function AdminListings() {
     })
   }, [listings, filter, search, profiles, categories, locations])
 
+  const selectedListing = listings.find((l) => l.id === selectedListingId) || null
+  const selectedEvents = selectedListingId ? eventsByListing[selectedListingId] || [] : []
+
   return (
     <div className="mx-auto max-w-[1400px] space-y-6">
       {/* PAGE HEADER */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white sm:text-3xl">
-            Listings Management
-          </h1>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white sm:text-3xl">
+              Listings Management
+            </h1>
+            <span className="rounded-full bg-[#3B708B]/12 px-3 py-1 text-xs font-black text-[#3B708B] dark:text-[#7BB2C7]">
+              📞 {totalCalls.toLocaleString()} call clicks
+            </span>
+          </div>
           <p className="mt-2 max-w-2xl text-sm font-medium text-slate-500 dark:text-slate-400">
-            Reba listings ziri kuri marketplace. Nk'umuyobozi, ushobora guhagarika (Pause) cyangwa ukarura (Restore) listings, cyangwa ukasiba burundu izisibwe n'abagurisha.
+            Reba listings ziri kuri marketplace, ibikorwa byose byakozweho (call clicks, copies, chats, reports), no guhagarika cyangwa gusiba listings.
           </p>
         </div>
         <button
@@ -271,8 +414,18 @@ function AdminListings() {
           disabled={refreshing}
           className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10"
         >
-          <svg className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+          <svg
+            className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`}
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2.5}
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"
+            />
           </svg>
           {refreshing ? "Biravugurura..." : "Refresh Data"}
         </button>
@@ -281,24 +434,22 @@ function AdminListings() {
       {/* SUCCESS / ERROR */}
       {success && (
         <div className="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-3 text-sm text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400">
-          <svg className="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
           <p className="font-bold">{success}</p>
-          <button onClick={() => setSuccess("")} className="ml-auto opacity-70 hover:opacity-100">×</button>
+          <button onClick={() => setSuccess("")} className="ml-auto opacity-70 hover:opacity-100">
+            ×
+          </button>
         </div>
       )}
 
       {error && (
         <div className="flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-5 py-3 text-sm text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400">
-          <svg className="mt-0.5 h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
-          </svg>
           <div className="flex-1">
             <p className="font-bold">Habaye ikibazo</p>
             <p className="mt-1">{error}</p>
           </div>
-          <button onClick={() => setError("")} className="opacity-70 hover:opacity-100">×</button>
+          <button onClick={() => setError("")} className="opacity-70 hover:opacity-100">
+            ×
+          </button>
         </div>
       )}
 
@@ -323,7 +474,9 @@ function AdminListings() {
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <p className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">{tab.label}</p>
+                  <p className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    {tab.label}
+                  </p>
                   <span className="text-lg">{tab.icon}</span>
                 </div>
                 <p className="mt-2 text-2xl font-black text-slate-900 dark:text-white">{tab.count}</p>
@@ -336,17 +489,12 @@ function AdminListings() {
       {/* SEARCH BAR */}
       {!loading && !error && (
         <div className="rounded-2xl border border-slate-200/80 bg-white/80 p-2 shadow-sm backdrop-blur-sm dark:border-white/10 dark:bg-white/[0.03]">
-          <div className="relative">
-            <svg className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-            </svg>
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Shakisha listing, umugurisha, cyangwa category..."
-              className="w-full rounded-xl border-none bg-transparent py-2.5 pl-11 pr-4 text-sm font-semibold outline-none placeholder:text-slate-400 focus:ring-0 dark:text-white"
-            />
-          </div>
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Shakisha listing, umugurisha, cyangwa category..."
+            className="w-full rounded-xl border-none bg-transparent px-4 py-2.5 text-sm font-semibold outline-none placeholder:text-slate-400 focus:ring-0 dark:text-white"
+          />
         </div>
       )}
 
@@ -354,57 +502,89 @@ function AdminListings() {
       <div className="mt-4">
         {loading ? (
           <div className="space-y-4">
-            {[1, 2, 3].map(i => <div key={i} className="h-40 animate-pulse rounded-2xl bg-white/50 dark:bg-white/5" />)}
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="h-40 animate-pulse rounded-2xl bg-white/50 dark:bg-white/5" />
+            ))}
           </div>
         ) : filteredListings.length === 0 ? (
           <div className="rounded-3xl border border-dashed border-slate-300 bg-white/50 py-20 text-center dark:border-white/10 dark:bg-white/[0.02]">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 text-3xl dark:bg-white/5">🏷️</div>
             <h3 className="mt-5 text-lg font-black text-slate-900 dark:text-white">Nta listings zabonetse</h3>
-            <p className="mx-auto mt-2 max-w-md text-sm text-slate-500">Nta listing ihuye na filter cyangwa search wahisemo.</p>
+            <p className="mx-auto mt-2 max-w-md text-sm text-slate-500">
+              Nta listing ihuye na filter cyangwa search wahisemo.
+            </p>
           </div>
         ) : (
           <div className="space-y-3">
             {filteredListings.map((listing) => {
               const image = getListingImage(listing.id)
               const isUpdating = updatingId === listing.id
+              const summary = getEventSummary(listing.id)
 
               return (
-                <div key={listing.id} className="group overflow-hidden rounded-2xl border border-slate-200/80 bg-white/80 shadow-sm backdrop-blur-sm transition hover:border-[#10b981]/30 hover:shadow-md dark:border-white/10 dark:bg-[#0f1716]/80">
+                <div
+                  key={listing.id}
+                  className="group overflow-hidden rounded-2xl border border-slate-200/80 bg-white/80 shadow-sm backdrop-blur-sm transition hover:border-[#10b981]/30 hover:shadow-md dark:border-white/10 dark:bg-[#0f1716]/80"
+                >
                   <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5">
-
-                    {/* IMAGE */}
                     <div className="h-40 w-full shrink-0 overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-800 sm:h-24 sm:w-32">
                       {image ? (
-                        <img src={image} alt={listing.title} className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
+                        <img
+                          src={image}
+                          alt={listing.title}
+                          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                        />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center text-3xl text-slate-300 dark:text-slate-600">🏷️</div>
+                        <div className="flex h-full w-full items-center justify-center text-3xl text-slate-300 dark:text-slate-600">
+                          🏷️
+                        </div>
                       )}
                     </div>
 
-                    {/* INFO */}
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className={`rounded-full border px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider ${statusClasses(listing.status)}`}>
+                        <span
+                          className={`rounded-full border px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider ${statusClasses(
+                            listing.status
+                          )}`}
+                        >
                           {statusLabel(listing.status)}
                         </span>
                         <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[10px] font-bold text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
                           {getCategoryName(listing.category_id)}
                         </span>
+                        <span className="rounded-full bg-[#3B708B]/12 px-2.5 py-0.5 text-[10px] font-black text-[#3B708B] dark:text-[#7BB2C7]">
+                          📞 {summary.calls} calls
+                        </span>
+                        {summary.chats > 0 && (
+                          <span className="rounded-full bg-purple-500/12 px-2.5 py-0.5 text-[10px] font-black text-purple-700 dark:text-purple-300">
+                            💬 {summary.chats} chats
+                          </span>
+                        )}
                       </div>
-                      <h3 className="mt-2 line-clamp-1 text-base font-black text-slate-900 dark:text-white">{listing.title}</h3>
-                      <p className="mt-1 text-sm font-black text-[#059669] dark:text-[#34d399]">{formatPrice(listing.price, listing.currency)}</p>
+                      <h3 className="mt-2 line-clamp-1 text-base font-black text-slate-900 dark:text-white">
+                        {listing.title}
+                      </h3>
+                      <p className="mt-1 text-sm font-black text-[#059669] dark:text-[#34d399]">
+                        {formatPrice(listing.price, listing.currency)}
+                      </p>
 
                       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                        <span className="flex items-center gap-1">👤 {getSellerName(listing.seller_id)}</span>
-                        <span className="flex items-center gap-1">📍 {getLocationName(listing.location_id)}</span>
-                        <span className="flex items-center gap-1">👁 {listing.views_count} views</span>
+                        <span>👤 {getSellerName(listing.seller_id)}</span>
+                        <span>📍 {getLocationName(listing.location_id)}</span>
+                        <span>👁 {listing.views_count} views</span>
                         <span>•</span>
                         <span>{formatDate(listing.created_at)}</span>
                       </div>
                     </div>
 
-                    {/* ACTIONS */}
                     <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-slate-100 pt-3 sm:border-none sm:pt-0">
+                      <button
+                        onClick={() => setSelectedListingId(listing.id)}
+                        className="rounded-xl border border-[#3B708B]/30 bg-[#3B708B]/10 px-3.5 py-2 text-xs font-bold text-[#3B708B] transition hover:bg-[#3B708B]/20 dark:text-[#7BB2C7]"
+                      >
+                        Activity ({summary.calls + summary.copies + summary.chats + summary.reports})
+                      </button>
+
                       <button
                         onClick={() => navigate(`/listing/${listing.id}`)}
                         className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10"
@@ -412,7 +592,6 @@ function AdminListings() {
                         Reba
                       </button>
 
-                      {/* ADMIN CONTROLS */}
                       {listing.status === "active" && (
                         <button
                           onClick={() => updateListingStatus(listing.id, "paused")}
@@ -433,7 +612,6 @@ function AdminListings() {
                         </button>
                       )}
 
-                      {/* ONLY SHOW REMOVE BUTTON IF DELETED */}
                       {listing.status === "deleted" && (
                         <button
                           onClick={() => permanentlyDeleteListing(listing.id, listing.title)}
@@ -451,6 +629,63 @@ function AdminListings() {
           </div>
         )}
       </div>
+
+      {/* LISTING ACTIVITY MODAL */}
+      {selectedListing && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm"
+            onClick={() => setSelectedListingId(null)}
+          />
+          <div className="relative z-10 max-h-[82vh] w-full max-w-2xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl dark:border-white/10 dark:bg-[#0f1716]">
+            <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4 dark:border-white/10">
+              <div>
+                <h2 className="text-base font-black text-slate-900 dark:text-white">
+                  Listing Activity — {selectedListing.title}
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Call clicks, phone copies, chats, and reports recorded in `listing_events`.
+                </p>
+              </div>
+              <button
+                onClick={() => setSelectedListingId(null)}
+                className="rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-600 dark:bg-white/10 dark:text-slate-300"
+              >
+                Funga
+              </button>
+            </div>
+
+            <div className="max-h-[65vh] space-y-2.5 overflow-y-auto p-6">
+              {selectedEvents.length === 0 ? (
+                <p className="rounded-2xl border border-dashed border-slate-200 py-10 text-center text-sm text-slate-400 dark:border-white/10">
+                  Nta gikorwa kirandikwa kuri iyi listing.
+                </p>
+              ) : (
+                selectedEvents.map((ev) => (
+                  <div
+                    key={ev.id}
+                    className="rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5 text-xs dark:border-white/5 dark:bg-white/[0.03]"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-black text-slate-900 dark:text-white">
+                        {formatEventLabel(ev.event_type)}
+                      </span>
+                      <span className="text-[11px] text-slate-400">
+                        {new Date(ev.created_at).toLocaleString("rw-RW")}
+                      </span>
+                    </div>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-600 dark:text-slate-300">
+                      <span>Actor: {getProfileName(ev.actor_id)} ({ev.actor_role})</span>
+                      {ev.phone_number && <span>📞 {ev.phone_number}</span>}
+                      {ev.metadata?.channel && <span>Channel: {String(ev.metadata.channel)}</span>}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {!loading && !error && filteredListings.length > 0 && (
         <p className="text-center text-xs font-bold text-slate-400">
